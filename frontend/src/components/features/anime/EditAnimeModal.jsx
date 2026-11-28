@@ -46,7 +46,7 @@ function EditAnimeModal({ anime, onClose, onSave }) {
   };
 
   return (
-    <Modal isOpen={true} onClose={onClose} title="Edit Anime">
+    <Modal open onClose={onClose} title="Edit Anime">
       {/* TITLE */}
       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
         {anime.anim_title}

@@ -86,6 +86,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 - Komponen dasar di `components/common`: Button, Card, Input, Modal, Badge, Avatar, Skeleton, plus `icons.jsx`.
 - Cincin fokus terlihat (accent) pada semua kontrol. Hormati `prefers-reduced-motion`.
 - Pindahkan komponen lama ke `features/` hanya saat file itu memang disentuh oleh chat desain.
+- Mengubah API komponen bersama (nama atau jenis prop) wajib disertai pencarian semua pemakainya dan migrasi di tugas yang sama.
 
 ## 8. Uji manual (ulang di akhir tiap chat desain)
 
@@ -106,7 +107,9 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D2   | Kerangka: header, navigasi ponsel, footer, wadah halaman              | selesai                                  |
 | D3   | Home dan katalog                                                      | selesai (D3A sampai D3D)                 |
 | D4   | Detail anime                                                          | selesai                                  |
-| D5   | MyList                                                                | belum                                    |
+| D5A  | Modal diperluas + modal edit baru (gaya gambar 3) + konfirmasi hapus  | belum                                    |
+| D5B  | MyList: tabel gabungan, select status, kartu baris di ponsel          | belum                                    |
+| D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                | belum                                    |
 | D6   | Profil, edit profil, aksen (plus backend 006)                         | belum                                    |
 | D7   | Login dan Register                                                    | belum                                    |
 | D8   | Poles: kondisi kosong, error, loading, aksesibilitas                  | belum                                    |
@@ -125,3 +128,13 @@ Urutan: baris unggulan (carousel + panel forum), hero, kotak hasil, isi.
 - Kotak hasil: bilah bg-subtle berisi ikon, label kecil, judul bagian, kontrol halaman (ikon panah, "Page N", label aksesibel), dan tombol tampilan grid/daftar. Kontrol halaman juga di bawah isi.
 - Grid kartu: 2 (default), 3 (sm), 4 (md), 6 (lg) kolom. Daftar: 1 (default), 2 (md), 3 (lg) kolom. Parameter URL: ?view=list (grid default) di samping ?q, ?page, ?filter.
 - Kartu daftar: poster di kiri; kanan: judul, lalu rows Format and Episodes, Status and season/year, Score, dan lencana genre.
+
+## 11. Halaman MyList (D5)
+
+Urutan: judul dan jumlah, Currently Watching, tabel gabungan.
+
+- Currently Watching: kartu (poster kiri, info kanan). Hanya status watching. Isi: judul (tautan ke /anime/<external_id>), tipe dan tanggal ditambahkan, My Score dan Tier di kanan atas, progres (bar, persen, sisa episode), lencana status dan tier, pratinjau catatan (2 baris) atau tautan "Add a note", tombol +1, Edit, Delete. Grid 1 kolom (di bawah lg), 2 kolom (lg).
+- Tabel gabungan: semua status; `<select>` status di kanan atas bagian (All, Watching, Completed, Plan to Watch, Dropped), URL ?status=... (default all, replace). Kolom: #, poster, judul (tautan), status (lencana token), skor, tipe, progres, tier, aksi. Di bawah lg menjadi daftar kartu baris. Keadaan kosong: belum ada anime (ajakan menjelajah) dan filter tanpa hasil.
+- Modal edit: header berlatar poster diburamkan dan digelapkan (teks putih dengan scrim, pengecualian token), poster menjorok, judul, tombol Save. Isian: Status, Score (1-10, langkah 0,5), Episode Progress (stepper, maks = total), Tier, Notes (maks 2000, penghitung). Delete di kanan bawah dengan konfirmasi. Di bawah lg: lembar penuh dengan footer lengket.
+- Modal bersama: tetap prop open; tambah prop opsional (size, header) tanpa memutus pemakai lama.
+- Tidak ada perubahan backend. Start/Finish Date, rewatches, private, favorites menunggu keputusan terpisah.
