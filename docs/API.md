@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-11-26.
+> Terakhir diperbarui: 2026-11-01.
 
 ## 1. Konvensi Umum
 
@@ -97,8 +97,8 @@ Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "er
 > Hanya mengakses data milik user yang sedang login (diambil dari JWT).
 > Param `anim_id` wajib bilangan bulat positif (GET /:anim_id, PUT, PATCH, DELETE), kalau tidak 400. Field di luar tabel akan ditolak 400 (strict).
 > Bentuk objek `Anime` (terverifikasi lewat alias SELECT dari `user_anime` + `anime_catalog`, sama untuk GET list, GET detail, POST, PUT, PATCH):
-> `{ anim_id: number (= user_anime.id), us_id: number, external_id: number, external_source: "anilist", anim_title: string, anim_img_url: string|null, anim_current_episode: number, anim_total_episode: number, anim_type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", anim_status: "watching"|"completed"|"dropped"|"plan to watch", anim_tier: "S"|"A"|"B"|"C"|"D"|null, anim_score: number|null (boleh desimal, mis. 8.5), anim_personal_notes: string|null, anim_created_at: string (ISO 8601) }`
-> Bentuk ini tidak boleh berubah.
+> `{ anim_id: number (= user_anime.id), us_id: number, external_id: number, external_source: "anilist", anim_title: string, anim_img_url: string|null, anim_current_episode: number, anim_total_episode: number, anim_type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", anim_status: "watching"|"completed"|"dropped"|"plan to watch", anim_tier: "S"|"A"|"B"|"C"|"D"|null, anim_score: number|null (boleh desimal, mis. 8.5), anim_personal_notes: string|null, anim_rewatches: number (bilangan bulat 0-999, default 0), anim_created_at: string (ISO 8601) }`
+> Bentuk ini hanya boleh bertambah (field baru); field yang ada tidak boleh diubah namanya, tipenya, atau dihapus.
 
 #### `GET /anime`
 
@@ -124,15 +124,15 @@ Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "er
 
 - **Sukses 201:** `data: Anime`
 - **Error:** 429 pembatas laju server (30 per 15 menit per user), atau AniList membatasi, 502 / 504 AniList gagal atau timeout (AniList hanya jika baris katalog belum ada)
-- **Catatan:** katalog (judul, gambar `coverImage.large`, total episode, tipe) diisi SERVER dari AniList berdasarkan `externalId`, bukan dari body. Cukup kirim `{ "externalId": 1535 }`. Format AniList dipetakan ke `type` (TV_SHORT -> TV Short, MOVIE -> Movie, format kosong -> TV). Total episode kosong menjadi 0. Baris katalog yang kosong atau lebih tua dari 7 hari disegarkan dari AniList saat ada yang menambahkan anime itu. Jika penyegaran gagal dan baris sudah ada, baris lama dipakai tanpa error. Status completed memakai total dari katalog sebagai episode. Field title, imgUrl, totalEps, dan type ditolak 400 ("Field 'title' is not recognized. The catalog is filled by the server from AniList"), Judul (`anim_title`) = romaji AniList; jika kosong memakai english, lalu native, lalu "Unknown". Aturan yang sama dipakai saat baris katalog disegarkan..
+- **Catatan:** katalog (judul, gambar `coverImage.large`, total episode, tipe) diisi SERVER dari AniList berdasarkan `externalId`, bukan dari body. Cukup kirim `{ "externalId": 1535 }`. Format AniList dipetakan ke `type` (TV_SHORT -> TV Short, MOVIE -> Movie, format kosong -> TV). Total episode kosong menjadi 0. Baris katalog yang kosong atau lebih tua dari 7 hari disegarkan dari AniList saat ada yang menambahkan anime itu. Jika penyegaran gagal dan baris sudah ada, baris lama dipakai tanpa error. Status completed memakai total dari katalog sebagai episode. Field title, imgUrl, totalEps, dan type ditolak 400 ("Field 'title' is not recognized. The catalog is filled by the server from AniList"), Judul (`anim_title`) = romaji AniList; jika kosong memakai english, lalu native, lalu "Unknown". Aturan yang sama dipakai saat baris katalog disegarkan. Field rewatches ditolak 400 (strict); item baru selalu mulai dengan anim_rewatches = 0.
 
 #### `PUT /anime/:anim_id`
 
-- **Body:** `{ eps, status, tier, score, notes }`. `teps` dan field lain di luar daftar ditolak 400 (strict).
+- **Body:** `{ eps, status, tier, score, notes, rewatches? }`. `rewatches` OPSIONAL: bilangan bulat 0-999, selain itu 400 "Rewatches must be a whole number from 0 to 999" (termasuk `null`, desimal, string). `teps` dan field lain di luar daftar ditolak 400 (strict).
 - **Aturan:** total episode diambil dari katalog (bukan dari klien). Jika total > 0 dan `eps` > total: 400 "Episodes (X) cannot exceed total episodes (Y)". Jika total > 0 dan `status` = `completed`: `eps` = total. Jika total > 0 dan `eps` >= total: status menjadi `completed`. Jika total = 0 (tidak diketahui): `eps` memakai nilai yang dikirim.
 - **Sukses 200:** `data: Anime`
 - **Error:** 400 validasi gagal atau eps melebihi total katalog, 404 tidak ditemukan
-- **Catatan:** Semua field tetap dikirim sekaligus (bukan partial update). `tier`/`score`/`notes` yang tidak dikirim menjadi null.
+- **Catatan:** Field `eps`, `status`, `tier`, `score`, `notes` tetap dikirim sekaligus (bukan partial update): `tier`/`score`/`notes` yang tidak dikirim menjadi null. Pengecualian: `rewatches`. Jika tidak dikirim, nilai di database tidak berubah (tidak ditimpa 0). `PATCH .../increment` juga tidak mengubah `rewatches`.
 
 #### `PATCH /anime/:anim_id/increment`
 
@@ -281,3 +281,4 @@ Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "er
 - 2026-11-24: Katalog (D3A): GET /catalog/anime/featured (publik, tanpa parameter, maks 8 item, cache 30 menit, description teks biasa). GET /catalog/anime menambah field per item: genres (maks 3), season, seasonYear. Kontrak lain tidak berubah.
 - 2026-11-25: Watchlist (T1): `anim_title` kini romaji (fallback english, lalu native), sebelumnya english dahulu. Bentuk objek `Anime` dan endpoint lain tidak berubah.
 - 2026-11-26: L2A: semua pesan server diterjemahkan ke bahasa Inggris (teks saja). Pesan batas laju memakai detik bila sisa waktu < 60 detik. Kode status, field, dan struktur tidak berubah.
+- 2026-12-01: Watchlist (W1): objek `Anime` bertambah `anim_rewatches` (number, 0-999, default 0) di GET list, GET detail, POST, PUT, PATCH. PUT /anime/:anim_id menerima `rewatches` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). POST /anime tetap menolak `rewatches`. Kontrak lain tidak berubah.

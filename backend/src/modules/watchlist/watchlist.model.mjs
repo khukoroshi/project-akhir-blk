@@ -18,6 +18,7 @@ const SELECT_ANIME = `
     ua.tier              AS anim_tier,
     ua.score             AS anim_score,
     ua.notes             AS anim_personal_notes,
+    ua.rewatches         AS anim_rewatches,
     ua.created_at        AS anim_created_at
   FROM user_anime ua
   JOIN anime_catalog c ON c.id = ua.anime_id`;
@@ -68,7 +69,7 @@ const Anime = {
 
   // Update detail anime menggunakan Stored Procedure
   updateWatchList: async (animId, usId, data) => {
-    const { eps, status, tier, score, notes } = data;
+    const { eps, status, tier, score, notes, rewatches } = data;
 
     const current = await Anime.getAnimeById(animId, usId);
     if (!current) return null;
@@ -90,11 +91,15 @@ const Anime = {
       finalStatus = "completed";
     }
 
+    // Optional field: when not sent, keep the stored value (never reset to 0).
+    const finalRewatches = rewatches ?? current.anim_rewatches;
+
     await db.execute(
       `UPDATE user_anime
-       SET episodes_watched = ?, status = ?, tier = ?, score = ?, notes = ?
+       SET episodes_watched = ?, status = ?, tier = ?, score = ?, notes = ?,
+           rewatches = ?
        WHERE id = ? AND user_id = ?`,
-      [epsReal, finalStatus, tier, score, notes, animId, usId],
+      [epsReal, finalStatus, tier, score, notes, finalRewatches, animId, usId],
     );
 
     return await Anime.getAnimeById(animId, usId);

@@ -8,7 +8,7 @@
 
 - **Phase aktif:** Phase 2 selesai. Fase desain: D0, D1, D2, D3, D4 selesai. L1 selesai (kerangka).
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D5A, D5B, D5C (MyList); lalu D6, D7, D8. Backend (opsional): lengkapi field GET /catalog/anime/:id untuk Detail, L3 (pesan 500 generik).
+- **Berikutnya:** D5A, D5B, D5C, D5D (MyList); lalu F1, D6, D7, D8. Backend (opsional): lengkapi field GET /catalog/anime/:id untuk Detail, L3 (pesan 500 generik). W1 (rewatches) selesai.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -45,6 +45,7 @@
 `src/{config, db (migrate.mjs, migrations/), integrations/anilist (anilist.client.mjs, anilist.format.mjs, index.mjs), middlewares, modules/{anime, watchlist, auth, users} (tiap modul: <nama>.{controller,service,model,routes,validator}.mjs + index.mjs), utils (validation.mjs, authCookies.mjs, ...), app.mjs}`
 
 - Modul watchlist punya service hanya untuk statistik (`watchlist.service.mjs`); controller-nya masih memanggil model langsung.
+- Watchlist (W1): objek Anime memuat anim_rewatches (alias ua.rewatches di SELECT_ANIME); updateWatchList memakai rewatches kiriman klien, atau nilai tersimpan bila tidak dikirim. Validator: rewatchesField (opsional, 0-999) hanya di updateAnimeSchema. Tes: blok "rewatches (W1)" di tests/watchlist.test.mjs dan "migration 006" di tests/db.test.mjs.
 - Aturan impor (dijaga `tests/architecture.test.mjs`): kode di luar `modules/<b>` hanya boleh mengimpor `modules/<b>/index.mjs`; `integrations/` tidak boleh mengimpor `modules/`.
 - Fitur yang ada: `auth`, `watchlist` (modul di modules/watchlist), `anime` (katalog, sudah modul di modules/anime), users (modul di modules/users: controller, service, model, routes, validator; profil dan follow).
 - `backend/public/` berisi frontend statis lama (HTML/JS/CSS), kemungkinan sudah tidak dipakai.
@@ -93,9 +94,9 @@
 
 ## 6. Database Saat Ini
 
-- Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime`, `schema_migrations`, `animes_legacy` (cadangan hasil rename migrasi 004, tidak dipakai kode), `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B)
+- Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime` (kolom rewatches INT UNSIGNED NOT NULL DEFAULT 0 sejak migrasi 006), `schema_migrations`, `animes_legacy` (cadangan hasil rename migrasi 004, tidak dipakai kode), `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B)
 - Stored procedure: hanya `sp_insert_user` (dipakai auth).
-- Migrasi: 001 sampai 005.
+- Migrasi: 001 sampai 006. Berikutnya 007 (kolom aksen profil di user_profiles, D6); tabel user_favorites memakai nomor setelahnya.
 - DROP MANUAL animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi, lalu catat di sini.
 
 ## 7. Status Checklist Phase 0
@@ -160,7 +161,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - Sidebar Detail membaca season, seasonYear, popularity, favourites, source, studios, externalLinks dari GET /catalog/anime/:id; field yang tidak dikirim server tampil "-" (kotak External & Streaming links tersembunyi). Periksa respons; bila ada yang belum dikirim, query AniList di backend perlu diperluas (tugas backend terpisah, perbarui API.md).
 - Relations dan Characters di Detail hanya kerangka ("Coming soon"), belum ada data.
 - MyList: judul dan tanggal ditambahkan perlu helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }); ditangani di D5.
-- Favorites belum ada: hati di Detail adalah placeholder. Migrasi 006 dipakai W1 (rewatches); aksen profil menjadi 007.
+- Favorites belum ada: hati di Detail adalah placeholder. Migrasi 006 sudah dipakai W1 (rewatches); aksen profil memakai migrasi 007, lalu user_favorites (F1) memakai nomor berikutnya.
+- Frontend belum mengirim atau menampilkan anim_rewatches; field itu opsional di PUT, jadi klien lama tetap aman (nilai tersimpan tidak tertimpa). Dikerjakan di D5A (modal edit).
+- Tes watchlist tidak mengecek baris lama yang sudah ada sebelum migrasi 006 (otomatis 0 lewat DEFAULT); cukup dicek manual di tiap perangkat setelah pnpm migrate.
 
 ## 9. Rencana Berikutnya (urutan disarankan)
 
@@ -187,7 +190,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
     18c. L2A: terjemahan pesan server. (selesai) L2B: perbarui tes dan koleksi Bruno ke pesan Inggris. (selesai)
     18d. L3: pesan 500 generik di produksi (log lengkap tetap di server).
 19. Phase 3 (posts, comments, likes, upload gambar, avatar dan banner).
-20. W1 (rewatches), D5A sampai D5D (MyList), F1 (favorites).
+20. W1 (rewatches, selesai); D5A sampai D5D (MyList), F1 (favorites).
 
 ## 10. Template Serah-Terima (tempel di akhir tiap tugas)
 
@@ -237,3 +240,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - File dihapus: frontend/src/features/anime/AnimeInfoGrid.jsx
   - Keputusan baru: studio animasi diutamakan, selain itu semua studio. Field yang tidak dikirim server tampil "-". Tidak ada perubahan backend, API.md, rute, atau library.
   - Berikutnya: D5 (MyList).
+- **2026-12-01** — W1 (Total Rewatches di watchlist, backend)
+  - Selesai: migrasi 006 menambah user_anime.rewatches (INT UNSIGNED NOT NULL DEFAULT 0, idempotent lewat information_schema + PREPARE). Objek Anime memuat anim_rewatches (number) di GET daftar, GET detail, POST (selalu 0), PUT, dan PATCH increment. PUT menerima rewatches opsional (bilangan bulat 0-999, pesan "Rewatches must be a whole number from 0 to 999"); bila tidak dikirim, nilai tersimpan tidak berubah. POST tetap menolak rewatches (strict). Tes diperbarui dan ditambah; API.md diperbarui.
+  - File diubah: backend/src/modules/watchlist/{watchlist.model,watchlist.validator}.mjs, backend/tests/{watchlist,db}.test.mjs, docs/API.md
+  - File baru: backend/src/db/migrations/006_add_rewatches_to_user_anime.sql
+  - Keputusan baru: rewatches hanya bisa diubah lewat PUT (bukan POST, bukan PATCH increment). Nilai null ditolak 400 (tidak ada arti "hapus"; minimal 0). Aksen profil (D6) memakai migrasi 007, bukan 006. Bentuk objek Anime kini "hanya boleh bertambah". Tanpa library baru, tanpa perubahan frontend.
+  - Berikutnya: D5A (modal edit dengan Total Rewatches), D5B, D5C, D5D; F1 (favorites).

@@ -30,6 +30,25 @@ const expectRetiredState = async () => {
   expect(await procedureExists("sp_insert_user")).toBe(true);
 };
 
+const rewatchesColumn = async () => {
+  const [rows] = await db.query(
+    `SELECT COLUMN_TYPE AS columnType, IS_NULLABLE AS isNullable,
+            COLUMN_DEFAULT AS columnDefault
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'user_anime' AND COLUMN_NAME = 'rewatches'`,
+  );
+  return rows;
+};
+
+const expectRewatchesColumn = async () => {
+  const rows = await rewatchesColumn();
+  expect(rows).toHaveLength(1);
+  expect(rows[0].columnType).toMatch(/^int(\(\d+\))? unsigned$/);
+  expect(rows[0].isNullable).toBe("NO");
+  expect(String(rows[0].columnDefault)).toBe("0");
+};
+
 describe("migration 004 (retire legacy animes)", () => {
   let connection;
 
@@ -64,5 +83,42 @@ describe("migration 004 (retire legacy animes)", () => {
       runMigrations(connection, { log: () => {} }),
     ).resolves.not.toThrow();
     await expectRetiredState();
+  });
+});
+
+describe("migration 006 (user_anime.rewatches)", () => {
+  let connection;
+
+  afterAll(async () => {
+    if (connection) await connection.end();
+  });
+
+  it("adds rewatches as INT UNSIGNED NOT NULL DEFAULT 0", async () => {
+    await expectRewatchesColumn();
+  });
+
+  it("running migrations again does not error or change state", async () => {
+    connection = await createConnectionFromEnv();
+    const [[{ name }]] = await connection.query("SELECT DATABASE() AS name");
+    assertSafeDatabaseName(name);
+
+    await expect(
+      runMigrations(connection, { log: () => {} }),
+    ).resolves.not.toThrow();
+    await expectRewatchesColumn();
+  });
+
+  it("file 006 itself is idempotent when forced to run again", async () => {
+    connection ??= await createConnectionFromEnv();
+    const [[{ name }]] = await connection.query("SELECT DATABASE() AS name");
+    assertSafeDatabaseName(name);
+
+    await connection.query(
+      "DELETE FROM schema_migrations WHERE filename LIKE '006_%'",
+    );
+    await expect(
+      runMigrations(connection, { log: () => {} }),
+    ).resolves.not.toThrow();
+    await expectRewatchesColumn();
   });
 });

@@ -55,6 +55,14 @@ const notesField = z
 
 const epsMsg = (name) => `${name} must be a whole number of 0 or more`;
 
+const rewatchesMsg = "Rewatches must be a whole number from 0 to 999";
+
+const rewatchesField = z
+  .int({ error: rewatchesMsg })
+  .min(0, rewatchesMsg)
+  .max(999, rewatchesMsg)
+  .optional(); // no default: absent means "keep the stored value"
+
 // ---------- params ----------
 export const animIdParamSchema = z.strictObject(
   {
@@ -95,6 +103,7 @@ export const updateAnimeSchema = z.strictObject(
     tier: tierField,
     score: scoreField,
     notes: notesField,
+    rewatches: rewatchesField,
   },
   strictOptions,
 );

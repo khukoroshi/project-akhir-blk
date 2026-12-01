@@ -107,14 +107,14 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D2   | Kerangka: header, navigasi ponsel, footer, wadah halaman                                     | selesai                                  |
 | D3   | Home dan katalog                                                                             | selesai (D3A sampai D3D)                 |
 | D4   | Detail anime                                                                                 | selesai                                  |
-| W1   | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                            | belum                                    |
+| W1   | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                            | selesai                                  |
 | D5A  | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus | belum                                    |
 | D5B  | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel              | belum                                    |
 | D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | belum                                    |
 | D5D  | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | belum                                    |
 | D4B  | (opsional) field tambahan Detail di backend                                                  | belum                                    |
 | F1   | Favorites: backend dan hati yang berfungsi di Detail dan modal                               | belum                                    |
-| D6   | Profil, edit profil, aksen (plus backend 006)                                                | belum                                    |
+| D6   | Profil, edit profil, aksen (plus backend 007)                                                | belum                                    |
 | D7   | Login dan Register                                                                           | belum                                    |
 | D8   | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
 | T1   | Judul romaji di server (skrip catalog:refresh)                                               | selesai                                  |

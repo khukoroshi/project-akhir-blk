@@ -25,6 +25,7 @@ const ANIME_KEYS = [
   "anim_tier",
   "anim_score",
   "anim_personal_notes",
+  "anim_rewatches",
   "anim_created_at",
 ].sort();
 
@@ -148,6 +149,7 @@ describe("POST /api/anime", () => {
       anim_tier: null,
       anim_score: null,
       anim_personal_notes: null,
+      anim_rewatches: 0,
     });
     expect(typeof res.body.data.anim_created_at).toBe("string");
     expect(res.body.data.anim_created_at).toMatch(/^\d{4}-\d{2}-\d{2}T/);
@@ -373,6 +375,7 @@ describe("PUT /api/anime/:anim_id", () => {
       anim_tier: "S",
       anim_score: 9.5,
       anim_personal_notes: "Mantap",
+      anim_rewatches: 0,
     });
     expect(typeof res.body.data.anim_score).toBe("number");
 
@@ -556,6 +559,143 @@ describe("PATCH /api/anime/:anim_id/increment", () => {
     const res = await send("patch", `${ANIME}/999999/increment`, token);
 
     expectError(res, 404);
+  });
+});
+
+describe("rewatches (W1)", () => {
+  it("bentuk objek Anime memuat anim_rewatches = 0 di POST, GET daftar, GET detail", async () => {
+    const { token } = await createUserAndLogin();
+
+    const created = await send("post", ANIME, token, validBody());
+    const list = await send("get", ANIME, token);
+    const one = await getOne(token, created.body.data.anim_id);
+
+    expect(Object.keys(created.body.data).sort()).toEqual(ANIME_KEYS);
+    expect(typeof created.body.data.anim_rewatches).toBe("number");
+    expect(created.body.data.anim_rewatches).toBe(0);
+    expect(Object.keys(list.body.data[0]).sort()).toEqual(ANIME_KEYS);
+    expect(list.body.data[0].anim_rewatches).toBe(0);
+    expect(Object.keys(one.body.data).sort()).toEqual(ANIME_KEYS);
+    expect(one.body.data.anim_rewatches).toBe(0);
+  });
+
+  it("400: POST tidak menerima rewatches", async () => {
+    const { token } = await createUserAndLogin();
+
+    const res = await send("post", ANIME, token, validBody({ rewatches: 2 }));
+
+    expectError(res, 400);
+    expect(await countWatchlist()).toBe(0);
+  });
+
+  it.each([0, 3, 999])("200: PUT rewatches %s tersimpan", async (value) => {
+    const { token } = await createUserAndLogin();
+    const created = await addAnime(token);
+
+    const res = await send(
+      "put",
+      `${ANIME}/${created.anim_id}`,
+      token,
+      putBody({ rewatches: value }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body.data).sort()).toEqual(ANIME_KEYS);
+    expect(typeof res.body.data.anim_rewatches).toBe("number");
+    expect(res.body.data.anim_rewatches).toBe(value);
+    const persisted = await getOne(token, created.anim_id);
+    expect(persisted.body.data.anim_rewatches).toBe(value);
+  });
+
+  it.each([
+    ["-1", -1],
+    ["1000", 1000],
+    ["1.5", 1.5],
+    ["string 'a'", "a"],
+    ["null", null],
+  ])("400: PUT rewatches %s, data tidak berubah", async (_label, value) => {
+    const { token } = await createUserAndLogin();
+    const created = await addAnime(token);
+
+    const res = await send(
+      "put",
+      `${ANIME}/${created.anim_id}`,
+      token,
+      putBody({ rewatches: value }),
+    );
+
+    expectError(res, 400);
+    expect(res.body.message).toBe(
+      "Rewatches must be a whole number from 0 to 999",
+    );
+    const after = await getOne(token, created.anim_id);
+    expect(after.body.data).toEqual(created);
+  });
+
+  it("PUT tanpa rewatches membiarkan nilai tersimpan (3 tetap 3)", async () => {
+    const { token } = await createUserAndLogin();
+    const created = await addAnime(token);
+    const url = `${ANIME}/${created.anim_id}`;
+
+    await send("put", url, token, putBody({ rewatches: 3 }));
+    const res = await send("put", url, token, putBody({ eps: 5 }));
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.anim_current_episode).toBe(5);
+    expect(res.body.data.anim_rewatches).toBe(3);
+    expect(
+      (await getOne(token, created.anim_id)).body.data.anim_rewatches,
+    ).toBe(3);
+  });
+
+  it("PATCH increment tidak mengubah rewatches", async () => {
+    const { token } = await createUserAndLogin();
+    const created = await addAnime(token);
+    await send(
+      "put",
+      `${ANIME}/${created.anim_id}`,
+      token,
+      putBody({ eps: 1, rewatches: 4 }),
+    );
+
+    const res = await send(
+      "patch",
+      `${ANIME}/${created.anim_id}/increment`,
+      token,
+    );
+
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body.data).sort()).toEqual(ANIME_KEYS);
+    expect(res.body.data.anim_rewatches).toBe(4);
+  });
+
+  it("data user lain tidak berubah", async () => {
+    const { a, b } = await twoUsers();
+    const itemA = await addAnime(a.token, { externalId: 1 });
+    const itemB = await addAnime(b.token, { externalId: 1 });
+
+    // A updates own item; B's item with the same anime stays at 0.
+    await send(
+      "put",
+      `${ANIME}/${itemA.anim_id}`,
+      a.token,
+      putBody({ rewatches: 5 }),
+    );
+    // B tries to update A's item: 404, A's value stays 5.
+    const denied = await send(
+      "put",
+      `${ANIME}/${itemA.anim_id}`,
+      b.token,
+      putBody({ rewatches: 9 }),
+    );
+
+    expectError(denied, 404);
+    expect(
+      (await getOne(b.token, itemB.anim_id)).body.data.anim_rewatches,
+    ).toBe(0);
+    expect(
+      (await getOne(a.token, itemA.anim_id)).body.data.anim_rewatches,
+    ).toBe(5);
   });
 });
 
