@@ -60,6 +60,7 @@ The current `animes` table blends master anime data with user progress. We decou
 - `anime_catalog`: `external_id` INT UNSIGNED, kolom tambahan `anim_type` (TV, Movie, OVA, ONA, Special, TV Short, Music), kolom `synced_at` (penyegaran dari AniList), diisi server dari AniList, bukan dari klien.
 - `user_anime`: status memakai spasi (`'plan to watch'`, `'on hold'`), `score` DECIMAL(3,1) dengan CHECK 1-10 dan boleh NULL, `tier` ENUM('S','A','B','C','D'), ada kolom `created_at`, dan `id` sama dengan `anim_id` lama.
 - `user_profiles` dan `follows`: kolom user memakai `INT UNSIGNED` yang merujuk `users(us_id)`; `follows` punya CHECK (follower_id <> following_id). Avatar dan banner belum bisa diubah (Phase 3).
+- user_anime.rewatches (INT UNSIGNED, default 0) dan tabel user_favorites.
 
 ```
 [USERS] 1 ─── 1 [USER_PROFILES]
@@ -241,6 +242,9 @@ frontend/src/
 - `PUT /api/users/profile` — Update display name, bio, privacy (avatar dan banner: Phase 3).
 - `POST /api/users/:username/follow` — Follow (idempotent)
 - `DELETE /api/users/:username/follow` — Unfollow (idempotent)
+- `PUT /api/favorites/:animeId` — Add favorite (idempotent)
+- `DELETE /api/favorites/:animeId` — Remove favorite (idempotent)
+- `GET /api/favorites` — List my favorites
 
 ### Anime Catalog & Watchlist
 
@@ -283,6 +287,10 @@ frontend/src/
 1. Implement User Profile schema and endpoints.
 2. Build Profile page UI with stats summary (total watched, episodes, score distribution).
 3. Implement Follow/Unfollow API and action controls on profile pages.
+
+### Phase 2.5: Favorites
+
+1. Total rewatches pada watchlist
 
 ### Phase 3: Community Feed Implementation
 

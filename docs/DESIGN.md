@@ -56,7 +56,7 @@ Status watchlist: watching = accent, completed = success, dropped = danger, plan
 
 ## 5. Aksen profil
 
-- Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, migrasi 006). Nilai warna tidak pernah datang dari pengguna.
+- Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, migrasi berikutnya (007 setelah W1)). Nilai warna tidak pernah datang dari pengguna.
 - Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global.
 - Dipakai untuk elemen dekoratif (garis header, batang statistik, tombol di halaman itu). Bukan untuk teks panjang.
 
@@ -100,22 +100,26 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 
 ## 9. Status chat desain
 
-| Chat | Isi                                                                   | Status                                   |
-| ---- | --------------------------------------------------------------------- | ---------------------------------------- |
-| D0   | DESIGN.md                                                             | selesai                                  |
-| D1   | Fondasi: tema, token, komponen dasar, ikon                            | selesai                                  |
-| D2   | Kerangka: header, navigasi ponsel, footer, wadah halaman              | selesai                                  |
-| D3   | Home dan katalog                                                      | selesai (D3A sampai D3D)                 |
-| D4   | Detail anime                                                          | selesai                                  |
-| D5A  | Modal diperluas + modal edit baru (gaya gambar 3) + konfirmasi hapus  | belum                                    |
-| D5B  | MyList: tabel gabungan, select status, kartu baris di ponsel          | belum                                    |
-| D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                | belum                                    |
-| D6   | Profil, edit profil, aksen (plus backend 006)                         | belum                                    |
-| D7   | Login dan Register                                                    | belum                                    |
-| D8   | Poles: kondisi kosong, error, loading, aksesibilitas                  | belum                                    |
-| T1   | Judul romaji di server (skrip catalog:refresh)                        | selesai                                  |
-| L1   | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat | selesai (kerangka; MainLayout menyusul). |
-| L2   | Terjemahan pesan server ke bahasa Inggris                             | selesai                                  |
+| Chat | Isi                                                                                          | Status                                   |
+| ---- | -------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| D0   | DESIGN.md                                                                                    | selesai                                  |
+| D1   | Fondasi: tema, token, komponen dasar, ikon                                                   | selesai                                  |
+| D2   | Kerangka: header, navigasi ponsel, footer, wadah halaman                                     | selesai                                  |
+| D3   | Home dan katalog                                                                             | selesai (D3A sampai D3D)                 |
+| D4   | Detail anime                                                                                 | selesai                                  |
+| W1   | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                            | belum                                    |
+| D5A  | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus | belum                                    |
+| D5B  | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel              | belum                                    |
+| D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | belum                                    |
+| D5D  | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | belum                                    |
+| D4B  | (opsional) field tambahan Detail di backend                                                  | belum                                    |
+| F1   | Favorites: backend dan hati yang berfungsi di Detail dan modal                               | belum                                    |
+| D6   | Profil, edit profil, aksen (plus backend 006)                                                | belum                                    |
+| D7   | Login dan Register                                                                           | belum                                    |
+| D8   | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
+| T1   | Judul romaji di server (skrip catalog:refresh)                                               | selesai                                  |
+| L1   | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat                        | selesai (kerangka; MainLayout menyusul). |
+| L2   | Terjemahan pesan server ke bahasa Inggris                                                    | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -134,7 +138,8 @@ Urutan: baris unggulan (carousel + panel forum), hero, kotak hasil, isi.
 Urutan: judul dan jumlah, Currently Watching, tabel gabungan.
 
 - Currently Watching: kartu (poster kiri, info kanan). Hanya status watching. Isi: judul (tautan ke /anime/<external_id>), tipe dan tanggal ditambahkan, My Score dan Tier di kanan atas, progres (bar, persen, sisa episode), lencana status dan tier, pratinjau catatan (2 baris) atau tautan "Add a note", tombol +1, Edit, Delete. Grid 1 kolom (di bawah lg), 2 kolom (lg).
-- Tabel gabungan: semua status; `<select>` status di kanan atas bagian (All, Watching, Completed, Plan to Watch, Dropped), URL ?status=... (default all, replace). Kolom: #, poster, judul (tautan), status (lencana token), skor, tipe, progres, tier, aksi. Di bawah lg menjadi daftar kartu baris. Keadaan kosong: belum ada anime (ajakan menjelajah) dan filter tanpa hasil.
-- Modal edit: header berlatar poster diburamkan dan digelapkan (teks putih dengan scrim, pengecualian token), poster menjorok, judul, tombol Save. Isian: Status, Score (1-10, langkah 0,5), Episode Progress (stepper, maks = total), Tier, Notes (maks 2000, penghitung). Delete di kanan bawah dengan konfirmasi. Di bawah lg: lembar penuh dengan footer lengket.
+- Tabel gabungan: semua status; `<select>` status di kanan atas bagian (All, Watching, Completed, Plan to Watch, Dropped), URL ?status=... (default all, replace). Kolom: #, poster, judul (tautan), status (lencana token), skor, tipe, progres, tier, aksi. Di bawah lg menjadi daftar kartu baris. Keadaan kosong: belum ada anime (ajakan menjelajah) dan filter tanpa hasil. Urut seperti file explorer: klik nama kolom (Title, Status, Score, Type, Progress, Tier) bergantian asc dan desc, aria-sort pada kolom aktif; ?sort=...&dir=... (default added, desc, parameter dihilangkan). Kolom kosong selalu di akhir. Di bawah lg: select "Sort by" dan tombol arah di samping select status.
+- Modal edit: header berlatar poster diburamkan dan digelapkan (teks putih dengan scrim, pengecualian token), poster menjorok, judul, tombol Save. Isian: Status, Score (1-10, langkah 0,5), Episode Progress (stepper, maks = total), Tier, Notes (maks 2000, penghitung), Total Rewatches (bilangan bulat 0-999), hati placeholder (Coming soon) di samping Save, aktif di F1. Delete di kanan bawah dengan konfirmasi. Di bawah lg: lembar penuh dengan footer lengket.
 - Modal bersama: tetap prop open; tambah prop opsional (size, header) tanpa memutus pemakai lama.
 - Tidak ada perubahan backend. Start/Finish Date, rewatches, private, favorites menunggu keputusan terpisah.
+- Favorites (F1): hati di Detail dan modal edit; backend user_favorites dan /api/favorites; tampil di profil (D6).

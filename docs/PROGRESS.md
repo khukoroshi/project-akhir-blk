@@ -160,6 +160,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - Sidebar Detail membaca season, seasonYear, popularity, favourites, source, studios, externalLinks dari GET /catalog/anime/:id; field yang tidak dikirim server tampil "-" (kotak External & Streaming links tersembunyi). Periksa respons; bila ada yang belum dikirim, query AniList di backend perlu diperluas (tugas backend terpisah, perbarui API.md).
 - Relations dan Characters di Detail hanya kerangka ("Coming soon"), belum ada data.
 - MyList: judul dan tanggal ditambahkan perlu helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }); ditangani di D5.
+- Favorites belum ada: hati di Detail adalah placeholder. Migrasi 006 dipakai W1 (rewatches); aksen profil menjadi 007.
 
 ## 9. Rencana Berikutnya (urutan disarankan)
 
@@ -186,6 +187,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
     18c. L2A: terjemahan pesan server. (selesai) L2B: perbarui tes dan koleksi Bruno ke pesan Inggris. (selesai)
     18d. L3: pesan 500 generik di produksi (log lengkap tetap di server).
 19. Phase 3 (posts, comments, likes, upload gambar, avatar dan banner).
+20. W1 (rewatches), D5A sampai D5D (MyList), F1 (favorites).
 
 ## 10. Template Serah-Terima (tempel di akhir tiap tugas)
 
