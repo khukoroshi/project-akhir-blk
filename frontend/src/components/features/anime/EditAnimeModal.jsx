@@ -1,32 +1,99 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import Modal from "../../common/Modal";
-import Input from "../../common/Input";
+import Button from "../../common/Button";
+import Select from "../../common/Select";
+import Textarea from "../../common/Textarea";
+import NumberStepper from "../../common/NumberStepper";
+import { Heart, X } from "../../common/icons";
+import cx from "../../../utils/cx";
 
-function EditAnimeModal({ anime, onClose, onSave }) {
+const WHOLE = /^\d+$/;
+
+function validate(form, total) {
+  const errors = {};
+
+  if (!WHOLE.test(form.eps)) {
+    errors.eps = "Episodes must be a whole number";
+  } else if (total > 0 && Number(form.eps) > total) {
+    errors.eps = `Episodes (${Number(form.eps)}) cannot exceed total episodes (${total})`;
+  }
+
+  if (form.score !== "") {
+    const n = Number(form.score);
+    const valid =
+      Number.isFinite(n) &&
+      n >= 1 &&
+      n <= 10 &&
+      Math.abs(n * 10 - Math.round(n * 10)) < 1e-9;
+    if (!valid) {
+      errors.score = "Score must be between 1 and 10 with at most 1 decimal";
+    }
+  }
+
+  if (!WHOLE.test(form.rewatches) || Number(form.rewatches) > 999) {
+    errors.rewatches = "Rewatches must be a whole number from 0 to 999";
+  }
+
+  return errors;
+}
+
+function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
+  const uid = useId();
+  const formId = `${uid}-form`;
+  const total = Number(anime.anim_total_episode) || 0;
+  const hasImage = Boolean(anime.anim_img_url);
+
   const [form, setForm] = useState({
-    eps: anime.anim_current_episode ?? 0,
     status: anime.anim_status ?? "watching",
+    score: anime.anim_score == null ? "" : String(Number(anime.anim_score)),
+    eps: String(anime.anim_current_episode ?? 0),
     tier: anime.anim_tier ?? "",
-    score: anime.anim_score ?? "",
+    rewatches: String(anime.anim_rewatches ?? 0),
     notes: anime.anim_personal_notes ?? "",
   });
-
+  const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState("");
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const busyRef = useRef(false);
+  const deleteRef = useRef(null);
+  const cancelRemoveRef = useRef(null);
 
+  useEffect(() => {
+    if (confirmingDelete) cancelRemoveRef.current?.focus();
+  }, [confirmingDelete]);
+
+  const errors = submitted ? validate(form, total) : {};
+
+  const setField = (name, value) =>
+    setForm((prev) => ({ ...prev, [name]: value }));
+
+  const handleStatusChange = (event) => {
+    const status = event.target.value;
     setForm((prev) => ({
       ...prev,
-      [name]: value,
+      status,
+      eps: status === "completed" && total > 0 ? String(total) : prev.eps,
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (busyRef.current) return;
 
+    setSubmitted(true);
+    const found = validate(form, total);
+    const firstInvalid = ["score", "eps", "rewatches"].find((k) => found[k]);
+    if (firstInvalid) {
+      document.getElementById(`${uid}-${firstInvalid}`)?.focus();
+      return;
+    }
+
+    busyRef.current = true;
     setSaving(true);
     setError("");
 
@@ -36,284 +103,305 @@ function EditAnimeModal({ anime, onClose, onSave }) {
         status: form.status,
         tier: form.tier || null,
         score: form.score === "" ? null : Number(form.score),
-        notes: form.notes || null,
+        notes: form.notes.trim() ? form.notes : null,
+        rewatches: Number(form.rewatches),
       });
     } catch (err) {
-      setError(err.response?.data?.message || err.message);
+      setError(err.message || "Failed to update anime");
     } finally {
+      busyRef.current = false;
       setSaving(false);
     }
   };
 
-  return (
-    <Modal open onClose={onClose} title="Edit Anime">
-      {/* TITLE */}
-      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        {anime.anim_title}
-      </p>
+  const handleRemove = async () => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setRemoving(true);
+    setRemoveError("");
 
-      {/* ERROR */}
-      {error && (
-        <div
-          className="
-            mt-4
-            rounded-lg
-            border
-            border-red-200
-            bg-red-50
-            p-3
-            text-sm
-            text-red-700
+    try {
+      await onDelete(anime.anim_id);
+    } catch (err) {
+      setRemoveError(err.message || "Failed to delete anime");
+    } finally {
+      busyRef.current = false;
+      setRemoving(false);
+    }
+  };
 
-            dark:border-red-500/20
-            dark:bg-red-500/10
-            dark:text-red-400
-          "
-        >
-          {error}
+  const cancelRemove = () => {
+    setConfirmingDelete(false);
+    setRemoveError("");
+    requestAnimationFrame(() => deleteRef.current?.focus());
+  };
+
+  const renderHeader = ({ titleId, onClose: close }) => (
+    <div
+      className={cx(
+        "relative z-10 shrink-0 border-b border-border",
+        hasImage ? "text-white" : "bg-subtle text-fg",
+      )}
+    >
+      {hasImage && (
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <img
+            src={anime.anim_img_url}
+            alt=""
+            className="size-full scale-125 object-cover blur-xl"
+          />
+          <div className="absolute inset-0 bg-black/65" />
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        {/* EPISODE */}
-        <Input
-          label="Current Episode"
-          type="number"
-          name="eps"
-          step={1}
-          min={0}
-          max={anime.anim_total_episode || undefined}
-          value={form.eps}
-          onChange={handleChange}
-          className="w-full"
+      <div className="relative flex items-end gap-3 px-4 py-4">
+        <div className="-mb-8 w-20 shrink-0 sm:w-24">
+          {hasImage ? (
+            <img
+              src={anime.anim_img_url}
+              alt=""
+              className="aspect-[2/3] w-full rounded-md border border-border object-cover shadow-md"
+            />
+          ) : (
+            <div className="aspect-[2/3] w-full rounded-md border border-border bg-canvas" />
+          )}
+        </div>
+
+        <h2
+          id={titleId}
+          className="line-clamp-2 min-w-0 flex-1 text-base font-semibold sm:text-lg"
         >
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Total: {anime.anim_total_episode || "Unknown"}
-          </p>
-        </Input>
+          {anime.anim_title}
+        </h2>
 
-        {/* STATUS */}
-        <div>
-          <label
-            htmlFor="status"
-            className="
-              mb-1
-              block
-              text-sm
-              font-medium
-              text-slate-700
+        <div className="flex shrink-0 items-center gap-1 self-start">
+          <div className="group relative">
+            <button
+              type="button"
+              aria-disabled="true"
+              aria-label="Favorites (coming soon)"
+              onClick={(event) => event.preventDefault()}
+              className={cx(
+                "inline-flex size-11 cursor-not-allowed items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent lg:size-8",
+                hasImage ? "text-white/70" : "text-muted",
+              )}
+            >
+              <Heart size={18} aria-hidden="true" />
+            </button>
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute top-full right-0 z-20 mt-1 hidden rounded-md border border-border bg-canvas px-2 py-1 text-xs whitespace-nowrap text-fg shadow-md group-focus-within:block group-hover:block"
+            >
+              Favorites coming soon
+            </span>
+          </div>
 
-              dark:text-slate-300
-            "
-          >
-            Status
-          </label>
+          <div className="hidden lg:block">
+            <Button
+              type="submit"
+              form={formId}
+              loading={saving}
+              disabled={removing}
+            >
+              {saving ? "Saving..." : "Save"}
+            </Button>
+          </div>
 
-          <select
-            id="status"
-            name="status"
-            value={form.status}
-            onChange={handleChange}
-            className="
-              w-full
-              rounded-lg
-              border
-              border-slate-300
-              bg-white
-              px-3 py-2
-              text-slate-900
-              outline-none
-              transition
-
-              focus:border-indigo-500
-              focus:ring-2
-              focus:ring-indigo-500/20
-
-              dark:border-slate-700
-              dark:bg-slate-950
-              dark:text-white
-            "
-          >
-            <option value="watching">Watching</option>
-
-            <option value="completed">Completed</option>
-
-            <option value="dropped">Dropped</option>
-
-            <option value="plan to watch">Plan to Watch</option>
-          </select>
-        </div>
-
-        {/* TIER */}
-        <div>
-          <label
-            htmlFor="tier"
-            className="
-              mb-1
-              block
-              text-sm
-              font-medium
-              text-slate-700
-
-              dark:text-slate-300
-            "
-          >
-            Tier
-          </label>
-
-          <select
-            id="tier"
-            name="tier"
-            value={form.tier}
-            onChange={handleChange}
-            className="
-              w-full
-              rounded-lg
-              border
-              border-slate-300
-              bg-white
-              px-3 py-2
-              text-slate-900
-              outline-none
-              transition
-
-              focus:border-indigo-500
-              focus:ring-2
-              focus:ring-indigo-500/20
-
-              dark:border-slate-700
-              dark:bg-slate-950
-              dark:text-white
-            "
-          >
-            <option value="">No Tier</option>
-
-            <option value="S">S</option>
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-            <option value="D">D</option>
-          </select>
-        </div>
-
-        {/* SCORE */}
-        <Input
-          label="My Score"
-          type="number"
-          name="score"
-          step={0.1}
-          min={1}
-          max={10}
-          value={form.score}
-          placeholder="1 - 10"
-          onChange={handleChange}
-          className="w-full"
-        />
-
-        {/* NOTES */}
-        <div>
-          <label
-            htmlFor="notes"
-            className="
-              mb-1
-              block
-              text-sm
-              font-medium
-              text-slate-700
-
-              dark:text-slate-300
-            "
-          >
-            Notes
-          </label>
-
-          <textarea
-            id="notes"
-            name="notes"
-            rows="4"
-            value={form.notes}
-            onChange={handleChange}
-            maxLength={2000}
-            placeholder="Tulis catatan tentang anime ini..."
-            className="
-              w-full
-              resize-none
-              rounded-lg
-              border
-              border-slate-300
-              bg-white
-              px-3 py-2
-              text-slate-900
-              outline-none
-              transition
-
-              placeholder:text-slate-400
-
-              focus:border-indigo-500
-              focus:ring-2
-              focus:ring-indigo-500/20
-
-              dark:border-slate-700
-              dark:bg-slate-950
-              dark:text-white
-              dark:placeholder:text-slate-600
-            "
-          />
-        </div>
-
-        {/* BUTTON */}
-        <div className="flex justify-end gap-2 pt-2">
           <button
             type="button"
-            onClick={onClose}
-            disabled={saving}
-            className="
-              rounded-lg
-              border
-              border-slate-300
-              bg-white
-              px-4 py-2
-              text-sm
-              font-medium
-              text-slate-700
-              transition
-              hover:bg-slate-50
-              disabled:cursor-not-allowed
-              disabled:opacity-50
-
-              dark:border-slate-700
-              dark:bg-slate-900
-              dark:text-slate-300
-              dark:hover:bg-slate-800
-            "
+            aria-label="Close"
+            onClick={close}
+            className={cx(
+              "inline-flex size-11 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent lg:size-8",
+              hasImage
+                ? "text-white hover:bg-white/15"
+                : "text-muted hover:bg-border/40 hover:text-fg",
+            )}
           >
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="
-              rounded-lg
-              bg-slate-900
-              px-4 py-2
-              text-sm
-              font-medium
-              text-white
-              transition
-              hover:bg-slate-700
-              disabled:cursor-not-allowed
-              disabled:opacity-50
-
-              dark:bg-white
-              dark:text-slate-900
-              dark:hover:bg-slate-200
-            "
-          >
-            {saving ? "Saving..." : "Save Changes"}
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title={anime.anim_title}
+      size="xl"
+      sheetOnMobile
+      header={renderHeader}
+      footerClassName="lg:hidden"
+      footer={
+        <>
+          <Button
+            variant="secondary"
+            onClick={onClose}
+            disabled={saving || removing}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            className="flex-1"
+            loading={saving}
+            disabled={removing}
+          >
+            {saving ? "Saving..." : "Save"}
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        onSubmit={handleSubmit}
+        noValidate
+        className="space-y-4 pt-4"
+      >
+        {error && (
+          <div
+            role="alert"
+            className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Select
+            id={`${uid}-status`}
+            label="Status"
+            name="status"
+            value={form.status}
+            onChange={handleStatusChange}
+            data-autofocus
+          >
+            <option value="watching">Watching</option>
+            <option value="completed">Completed</option>
+            <option value="plan to watch">Plan to Watch</option>
+            <option value="dropped">Dropped</option>
+          </Select>
+
+          <NumberStepper
+            id={`${uid}-score`}
+            label="Score"
+            value={form.score}
+            onChange={(v) => setField("score", v)}
+            min={1}
+            max={10}
+            step={0.5}
+            allowEmpty
+            placeholder="Not rated"
+            decreaseLabel="Decrease score"
+            increaseLabel="Increase score"
+            error={errors.score}
+          />
+
+          <NumberStepper
+            id={`${uid}-eps`}
+            label="Episode progress"
+            value={form.eps}
+            onChange={(v) => setField("eps", v)}
+            min={0}
+            max={total > 0 ? total : undefined}
+            step={1}
+            suffix={total > 0 ? `/ ${total}` : undefined}
+            hint={total > 0 ? undefined : "Total unknown"}
+            decreaseLabel="Decrease episode"
+            increaseLabel="Increase episode"
+            error={errors.eps}
+          />
+
+          <Select
+            id={`${uid}-tier`}
+            label="Tier"
+            name="tier"
+            value={form.tier}
+            onChange={(e) => setField("tier", e.target.value)}
+          >
+            <option value="">None</option>
+            {["S", "A", "B", "C", "D"].map((tier) => (
+              <option key={tier} value={tier}>
+                {tier}
+              </option>
+            ))}
+          </Select>
+
+          <NumberStepper
+            id={`${uid}-rewatches`}
+            label="Total rewatches"
+            value={form.rewatches}
+            onChange={(v) => setField("rewatches", v)}
+            min={0}
+            max={999}
+            step={1}
+            decreaseLabel="Decrease rewatches"
+            increaseLabel="Increase rewatches"
+            error={errors.rewatches}
+          />
+
+          <Textarea
+            id={`${uid}-notes`}
+            label="Notes"
+            className="lg:col-span-3"
+            rows={4}
+            maxLength={2000}
+            showCount
+            value={form.notes}
+            onChange={(e) => setField("notes", e.target.value)}
+            placeholder="Write a note about this anime..."
+          />
+        </div>
       </form>
+
+      {/* DELETE (inline confirmation, no stacked modal) */}
+      <div className="mt-6 flex justify-end border-t border-border pt-4">
+        {confirmingDelete ? (
+          <div
+            role="group"
+            aria-labelledby={`${uid}-remove-q`}
+            className="flex w-full flex-col gap-3 rounded-md border border-danger/40 p-3 sm:w-auto"
+          >
+            <p id={`${uid}-remove-q`} className="font-medium text-fg">
+              Remove this anime from your list?
+            </p>
+            {removeError && (
+              <p role="alert" className="text-xs font-medium text-danger">
+                {removeError}
+              </p>
+            )}
+            <div className="flex justify-end gap-2">
+              <Button
+                ref={cancelRemoveRef}
+                variant="secondary"
+                onClick={cancelRemove}
+                disabled={removing}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                onClick={handleRemove}
+                loading={removing}
+              >
+                {removing ? "Removing..." : "Remove"}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Button
+            ref={deleteRef}
+            variant="danger"
+            onClick={() => setConfirmingDelete(true)}
+            disabled={saving}
+          >
+            Delete
+          </Button>
+        )}
+      </div>
     </Modal>
   );
 }

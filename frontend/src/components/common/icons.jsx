@@ -27,4 +27,6 @@ export {
   Play,
   Bookmark,
   ExternalLink,
+  Minus,
+  Heart,
 } from "lucide-react";

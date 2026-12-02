@@ -108,7 +108,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D3   | Home dan katalog                                                                             | selesai (D3A sampai D3D)                 |
 | D4   | Detail anime                                                                                 | selesai                                  |
 | W1   | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                            | selesai                                  |
-| D5A  | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus | belum                                    |
+| D5A  | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus | selesai                                  |
 | D5B  | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel              | belum                                    |
 | D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | belum                                    |
 | D5D  | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | belum                                    |

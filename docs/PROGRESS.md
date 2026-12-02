@@ -8,7 +8,7 @@
 
 - **Phase aktif:** Phase 2 selesai. Fase desain: D0, D1, D2, D3, D4 selesai. L1 selesai (kerangka).
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D5A, D5B, D5C, D5D (MyList); lalu F1, D6, D7, D8. Backend (opsional): lengkapi field GET /catalog/anime/:id untuk Detail, L3 (pesan 500 generik). W1 (rewatches) selesai.
+- **Berikutnya:** D5B, D5C, D5D (MyList); lalu F1, D6, D7, D8.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -64,6 +64,7 @@
 - Home (D3C): tampilan grid/daftar lewat ?view=list (grid default, nilai lain dianggap grid). `components/common/{AnimeListItem, ViewToggle}.jsx` baru; DaftarAnime dan AnimeGridSkeleton menerima prop view. `utils/catalogLayout.js` (kelas grid bersama), `utils/catalogFilters.js` memuat buildCatalogPath dan parseCatalogView (semua URL katalog dibangun lewat sini). `utils/animeLabels.js` memuat getAnimeTitle dan seasonLabel; label status berbahasa Inggris.
 - Home (D3D): `features/anime/{useFeatured.js, FeaturedCarousel.jsx, FeaturedSlide.jsx, FeaturedRow.jsx}, features/watchlist/useAddToList.js, features/community/ForumPanel.jsx, hooks/usePrefersReducedMotion.js`. icons.jsx menambah MessagesSquare, Pause, Play. Baris unggulan tampil di atas hero hanya bila tanpa ?q= dan page = 1.
 - Detail (D4): `features/anime/{useAnimeDetail.js, AnimeHero.jsx, AnimeScoreCard.jsx, ComingSoonButton.jsx, AnimeSynopsis.jsx, AnimeInfoSidebar.jsx, AnimeExternalLinks.jsx, AnimeRelations.jsx, AnimeCharacters.jsx, AnimeDetailSkeleton.jsx}`. pages/AnimeDetail.jsx hanya merangkai hook dan komponen (MainLayout username tetap dipakai).
+- MyList (D5A): `components/common/{Select, Textarea, NumberStepper, ConfirmDialog}.jsx` baru; `Modal` kini punya prop opsional size (md/lg/xl), header (fungsi ({ titleId, onClose })), footer lengket di luar area gulir, footerClassName, sheetOnMobile, dan fokus awal lewat atribut data-autofocus. `icons.jsx` menambah Minus dan Heart. `components/features/anime/EditAnimeModal.jsx` ditulis ulang (props: anime, onClose, onSave, onDelete); AnimeList memakai ConfirmDialog (state deleteTarget) untuk hapus dari baris.
 - Halaman: `Home`, `MyList` (protected), `AnimeDetail`, `Profile` (publik, /u/:username), `ProfileEdit` (protected, /profile/edit), `NotFound`. Login dan Register berupa komponen form yang dipakai langsung sebagai route.
 - Fitur profil: `features/profile/{profileApi.js, profileErrors.js, useProfile.js, ProfileHeader.jsx, ProfileStats.jsx, ScoreDistribution.jsx, ProfileStatus.jsx, ProfileEditForm.jsx, FollowButton.jsx}`. `pages/Profile.jsx` dan `pages/ProfileEdit.jsx` hanya merangkai hook dan komponen.
 - Baru `features/profile` yang mengikuti struktur PRD; komponen lama di `components/features/{anime,aunt,user}` dipindahkan saat fase desain.
@@ -144,7 +145,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - Halaman lama masih memakai warna mentah (`slate-*`, `bg-white`) dan belum memakai token; dirapikan di D3 sampai D7.
 - utils/formatStatus.js dan utils/formatValue.js tidak lagi diimpor AnimeDetail (kini memakai animeLabels.js); berkas belum dihapus dan pemakai lain belum diperiksa.
 - AnimeListItem memakai div dengan kelas yang sama seperti CardImage, bukan komponen Card. Samakan ke Card di D8 bila Card cocok.
-- Teks antarmuka Inggris sudah mencakup Home, FilterTabs, Pagination, CardImage, animeLabels, komponen D3C, Header, NavDrawer, Footer, ThemeToggle, Modal, ErrorApiPage, NotFound, dan formatDate (L1), AnimeDetail (D4). Masih memuat teks Indonesia: layouts/MainLayout.jsx ("Skip to content"), features/profile/\*, pages/Profile.jsx, pages/ProfileEdit.jsx, LoginForm dan form Register (components/features/aunt), MyList, components/features/{anime,user}, ProtectedRoute.jsx. Dirapikan per chat desain.
+- Teks antarmuka Inggris sudah mencakup Home, FilterTabs, Pagination, CardImage, animeLabels, komponen D3C, Header, NavDrawer, Footer, ThemeToggle, Modal, ErrorApiPage, NotFound, dan formatDate (L1), AnimeDetail (D4). Masih memuat teks Indonesia: layouts/MainLayout.jsx ("Skip to content"), features/profile/\*, pages/Profile.jsx, pages/ProfileEdit.jsx, LoginForm dan form Register (components/features/aunt), ProtectedRoute.jsx. Dirapikan per chat desain. AnimeCard, AnimeTable, dan komponen lain di components/features/{anime,user} masih menunggu D5B/D5C.
 - Pemanggil formatDate (ProfileHeader, MyList) perlu dicek saat berkasnya disentuh. formatDate hanya menerima { year, month, day }; periksa apakah joinedAt (string ISO) di ProfileHeader benar-benar lewat fungsi ini.
 - getAnimeTitle dipakai di Home, carousel, dan Detail. Tinggal tempat lain yang menampilkan judul AniList (MyList memakai anim_title dari server).
 - AnimeDetail.jsx masih memiliki handleAddToList sendiri (kata-kata Indonesia, mengirim tier/score/notes null). Dialihkan ke useAddToList di D4.
@@ -162,8 +163,10 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - Relations dan Characters di Detail hanya kerangka ("Coming soon"), belum ada data.
 - MyList: judul dan tanggal ditambahkan perlu helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }); ditangani di D5.
 - Favorites belum ada: hati di Detail adalah placeholder. Migrasi 006 sudah dipakai W1 (rewatches); aksen profil memakai migrasi 007, lalu user_favorites (F1) memakai nomor berikutnya.
-- Frontend belum mengirim atau menampilkan anim_rewatches; field itu opsional di PUT, jadi klien lama tetap aman (nilai tersimpan tidak tertimpa). Dikerjakan di D5A (modal edit).
+- anim_rewatches dikirim dan ditampilkan di modal edit (D5A); tampil di tabel MyList di D5B.
 - Tes watchlist tidak mengecek baris lama yang sudah ada sebelum migrasi 006 (otomatis 0 lewat DEFAULT); cukup dicek manual di tiap perangkat setelah pnpm migrate.
+- Menutup modal edit (Esc, klik latar, Cancel) tidak meminta konfirmasi bila ada perubahan yang belum disimpan (D8).
+- Tombol hati di modal edit hanya placeholder (tooltip CSS "Favorites coming soon"); aktif di F1.
 
 ## 9. Rencana Berikutnya (urutan disarankan)
 
@@ -190,7 +193,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
     18c. L2A: terjemahan pesan server. (selesai) L2B: perbarui tes dan koleksi Bruno ke pesan Inggris. (selesai)
     18d. L3: pesan 500 generik di produksi (log lengkap tetap di server).
 19. Phase 3 (posts, comments, likes, upload gambar, avatar dan banner).
-20. W1 (rewatches, selesai); D5A sampai D5D (MyList), F1 (favorites).
+20. W1 (rewatches, selesai); D5A (selesai), D5B, D5C, D5D (MyList), F1 (favorites).
 
 ## 10. Template Serah-Terima (tempel di akhir tiap tugas)
 
@@ -246,3 +249,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - File baru: backend/src/db/migrations/006_add_rewatches_to_user_anime.sql
   - Keputusan baru: rewatches hanya bisa diubah lewat PUT (bukan POST, bukan PATCH increment). Nilai null ditolak 400 (tidak ada arti "hapus"; minimal 0). Aksen profil (D6) memakai migrasi 007, bukan 006. Bentuk objek Anime kini "hanya boleh bertambah". Tanpa library baru, tanpa perubahan frontend.
   - Berikutnya: D5A (modal edit dengan Total Rewatches), D5B, D5C, D5D; F1 (favorites).
+- **2026-12-02** — D5A (Modal diperluas, modal edit baru, konfirmasi hapus)
+  - Selesai: Modal mendukung size, header kustom, footer lengket, sheetOnMobile (lembar penuh di bawah lg) tanpa memutus pemakai lama. Komponen baru Select, Textarea, NumberStepper, ConfirmDialog. EditAnimeModal baru: header berlatar poster diburamkan, poster menjorok, hati placeholder, Save di header (lg) atau footer lengket (di bawah lg), grid 3 kolom, validasi klien (episode, skor, rewatches), payload memuat rewatches, Delete dengan konfirmasi sebaris. AnimeList: hapus dari baris lewat ConfirmDialog (tanpa window.confirm dan alert hapus), pesan error berbahasa Inggris.
+  - File diubah: frontend/src/components/common/{Modal,icons}.jsx, frontend/src/components/features/anime/{EditAnimeModal,AnimeList}.jsx
+  - File baru: frontend/src/components/common/{Select,Textarea,NumberStepper,ConfirmDialog}.jsx
+  - Keputusan baru: NumberStepper bernilai string (onChange(string)) dan menerima koma desimal; menekan minus di batas bawah pada kolom yang boleh kosong mengosongkan nilai. Modal punya footerClassName dan data-autofocus (tambahan kecil di luar spesifikasi). Tidak ada perubahan backend, API.md, rute, atau library. Pratinjau /design tidak diperbarui, Modal: requestClose memakai prop onClose langsung (bukan ref) agar lolos aturan refs React Compiler; AnimeList: throw new Error memakai { cause: err }.
+  - Berikutnya: D5B (tabel gabungan MyList), D5C, D5D, F1.

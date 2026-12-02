@@ -5,6 +5,7 @@ import AnimeSection from "./AnimeSection";
 import AnimeCard from "./AnimeCard";
 import AnimeTable from "./AnimeTable";
 import EditAnimeModal from "./EditAnimeModal";
+import ConfirmDialog from "../../common/ConfirmDialog";
 
 import LoadingPage from "../../common/LoadingPage";
 import ErrorApiPage from "../../common/ErrorApiPage";
@@ -14,6 +15,10 @@ function AnimeList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingAnime, setEditingAnime] = useState(null);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     const fetchAnimeList = async () => {
@@ -25,11 +30,9 @@ function AnimeList() {
 
         setAnimeList(response.data.data || []);
       } catch (err) {
-        console.error("Gagal mengambil anime list:", err);
+        console.error("Failed to load anime list:", err);
 
-        setError(
-          err.response?.data?.message || "Gagal mengambil daftar anime.",
-        );
+        setError(err.response?.data?.message || "Failed to load your list.");
       } finally {
         setLoading(false);
       }
@@ -43,7 +46,6 @@ function AnimeList() {
   const handleIncrement = async (animId) => {
     try {
       const response = await api.patch(`/anime/${animId}/increment`);
-
       const updatedAnime = response.data.data;
 
       setAnimeList((prev) =>
@@ -52,31 +54,62 @@ function AnimeList() {
         ),
       );
     } catch (err) {
-      console.error("Gagal menambah episode:", err);
-
-      alert(err.response?.data?.message || "Gagal menambah episode.");
+      console.error("Failed to increment episode:", err);
+      alert(err.response?.data?.message || "Failed to increment episode.");
     }
   };
 
   // =========================
   // DELETE
   // =========================
-  const handleDelete = async (animId) => {
-    const confirmed = window.confirm(
-      "Yakin ingin menghapus anime ini dari My List?",
-    );
-
-    if (!confirmed) return;
-
+  // Performs the request and updates the list. Throws Error(message) on failure.
+  const deleteAnime = async (animId) => {
     try {
       await api.delete(`/anime/${animId}`);
-
-      setAnimeList((prev) => prev.filter((anime) => anime.anim_id !== animId));
     } catch (err) {
-      console.error("Gagal menghapus anime:", err);
-
-      alert(err.response?.data?.message || "Gagal menghapus anime.");
+      console.error("Failed to delete anime:", err);
+      throw new Error(err.response?.data?.message || "Failed to delete anime", {
+        cause: err,
+      });
     }
+
+    setAnimeList((prev) => prev.filter((anime) => anime.anim_id !== animId));
+  };
+
+  // Row/card delete: only opens the confirmation dialog.
+  const handleDelete = (animId) => {
+    const target = animeList.find((anime) => anime.anim_id === animId);
+    if (!target) return;
+    setDeleteError("");
+    setDeleteTarget(target);
+  };
+
+  const cancelDelete = () => {
+    if (deleting) return;
+    setDeleteTarget(null);
+    setDeleteError("");
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleting) return;
+
+    setDeleting(true);
+    setDeleteError("");
+
+    try {
+      await deleteAnime(deleteTarget.anim_id);
+      setDeleteTarget(null);
+    } catch (err) {
+      setDeleteError(err.message);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  // Delete from inside the edit modal (the modal shows its own inline confirmation).
+  const handleDeleteFromModal = async (animId) => {
+    await deleteAnime(animId);
+    setEditingAnime(null);
   };
 
   // =========================
@@ -85,7 +118,6 @@ function AnimeList() {
   const handleUpdate = async (animId, formData) => {
     try {
       const response = await api.put(`/anime/${animId}`, formData);
-
       const updatedAnime = response.data.data;
 
       setAnimeList((prev) =>
@@ -96,11 +128,11 @@ function AnimeList() {
 
       setEditingAnime(null);
     } catch (err) {
-      console.error("Gagal memperbarui anime:", err);
+      console.error("Failed to update anime:", err);
 
-      throw new Error(
-        err.response?.data?.message || "Gagal memperbarui anime.",
-      );
+      throw new Error(err.response?.data?.message || "Failed to update anime", {
+        cause: err,
+      });
     }
   };
 
@@ -143,11 +175,9 @@ function AnimeList() {
   if (animeList.length === 0) {
     return (
       <div className="rounded-xl bg-white p-10 text-center shadow-sm">
-        <h2 className="text-xl font-semibold">My List masih kosong</h2>
+        <h2 className="text-xl font-semibold">Your list is empty</h2>
 
-        <p className="mt-2 text-gray-500">
-          Tambahkan anime yang ingin kamu tonton.
-        </p>
+        <p className="mt-2 text-gray-500">Add anime you want to watch.</p>
       </div>
     );
   }
@@ -217,8 +247,24 @@ function AnimeList() {
           anime={editingAnime}
           onClose={() => setEditingAnime(null)}
           onSave={handleUpdate}
+          onDelete={handleDeleteFromModal}
         />
       )}
+
+      {/* DELETE CONFIRMATION */}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remove anime"
+        message={`Remove "${deleteTarget?.anim_title ?? ""}" from your list?`}
+        confirmLabel={deleting ? "Removing..." : "Remove"}
+        cancelLabel="Cancel"
+        danger
+        loading={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </>
   );
 }

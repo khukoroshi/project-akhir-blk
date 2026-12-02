@@ -1,11 +1,28 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import cx from "../../utils/cx";
 import { X } from "./icons";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-export default function Modal({ open, onClose, title, children, footer }) {
+const SIZES = {
+  md: "max-w-lg",
+  lg: "max-w-2xl",
+  xl: "max-w-4xl",
+};
+
+export default function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  footerClassName = "",
+  size = "md",
+  header,
+  sheetOnMobile = false,
+}) {
   const titleId = useId();
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -28,7 +45,12 @@ export default function Modal({ open, onClose, title, children, footer }) {
         (el) => el.getClientRects().length > 0,
       );
 
-    (getFocusable()[0] ?? dialog).focus();
+    // Initial focus: element marked data-autofocus, otherwise the first control.
+    const preferred = dialog.querySelector("[data-autofocus]");
+    (preferred instanceof HTMLElement
+      ? preferred
+      : (getFocusable()[0] ?? dialog)
+    ).focus();
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
@@ -70,11 +92,18 @@ export default function Modal({ open, onClose, title, children, footer }) {
 
   if (!open) return null;
 
+  const requestClose = () => onClose?.();
+
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className={cx(
+        "fixed inset-0 z-50 flex justify-center bg-black/50",
+        sheetOnMobile
+          ? "items-stretch lg:items-center lg:p-4"
+          : "items-end sm:items-center sm:p-4",
+      )}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCloseRef.current?.();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <div
@@ -83,24 +112,41 @@ export default function Modal({ open, onClose, title, children, footer }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-md border border-border bg-canvas text-fg shadow-lg outline-none sm:rounded-md"
+        className={cx(
+          "flex w-full flex-col overflow-hidden border border-border bg-canvas text-fg shadow-lg outline-none",
+          SIZES[size] ?? SIZES.md,
+          sheetOnMobile
+            ? "h-dvh rounded-none lg:h-auto lg:max-h-[90dvh] lg:rounded-md"
+            : "max-h-[90dvh] rounded-t-md sm:rounded-md",
+        )}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
-          <h2 id={titleId} className="text-base font-semibold">
-            {title}
-          </h2>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={() => onCloseRef.current?.()}
-            className="inline-flex size-11 items-center justify-center rounded-md text-muted hover:bg-border/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-accent lg:size-8"
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+        {typeof header === "function" ? (
+          header({ titleId, onClose: requestClose })
+        ) : (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
+            <h2 id={titleId} className="text-base font-semibold">
+              {title}
+            </h2>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={requestClose}
+              className="inline-flex size-11 items-center justify-center rounded-md text-muted hover:bg-border/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-accent lg:size-8"
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 text-sm">
+          {children}
         </div>
-        <div className="px-4 py-4 text-sm">{children}</div>
         {footer && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border bg-subtle px-4 py-3">
+          <div
+            className={cx(
+              "flex shrink-0 flex-wrap justify-end gap-2 border-t border-border bg-subtle px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+              footerClassName,
+            )}
+          >
             {footer}
           </div>
         )}
