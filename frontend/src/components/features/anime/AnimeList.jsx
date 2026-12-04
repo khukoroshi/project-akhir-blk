@@ -1,14 +1,22 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../../../services/api";
 
-import AnimeSection from "./AnimeSection";
 import AnimeCard from "./AnimeCard";
-import AnimeTable from "./AnimeTable";
 import EditAnimeModal from "./EditAnimeModal";
+import Button from "../../common/Button";
+import Card from "../../common/Card";
 import ConfirmDialog from "../../common/ConfirmDialog";
-
-import LoadingPage from "../../common/LoadingPage";
 import ErrorApiPage from "../../common/ErrorApiPage";
+
+import MyListCardRow from "../../../features/watchlist/MyListCardRow";
+import MyListControls from "../../../features/watchlist/MyListControls";
+import MyListSkeleton from "../../../features/watchlist/MyListSkeleton";
+import MyListTable from "../../../features/watchlist/MyListTable";
+import useMyListView, {
+  STATUS_FILTERS,
+} from "../../../features/watchlist/useMyListView";
+import { sortAnime } from "../../../features/watchlist/sortAnime";
 
 function AnimeList() {
   const [animeList, setAnimeList] = useState([]);
@@ -19,6 +27,7 @@ function AnimeList() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const view = useMyListView();
 
   useEffect(() => {
     const fetchAnimeList = async () => {
@@ -137,47 +146,68 @@ function AnimeList() {
   };
 
   // =========================
-  // LOADING
+  // LOADING / ERROR
   // =========================
   if (loading) {
-    return <LoadingPage />;
+    return (
+      <div className="space-y-8">
+        <PageHeader count={null} />
+        <MyListSkeleton />
+      </div>
+    );
   }
 
-  // =========================
-  // ERROR
-  // =========================
   if (error) {
-    return <ErrorApiPage error={error} />;
+    return (
+      <div className="space-y-8">
+        <PageHeader count={null} />
+        <ErrorApiPage error={error} />
+      </div>
+    );
   }
 
   // =========================
-  // FILTER BERDASARKAN STATUS
+  // DERIVED VIEW DATA
   // =========================
   const watchingAnime = animeList.filter(
     (anime) => anime.anim_status === "watching",
   );
 
-  const completedAnime = animeList.filter(
-    (anime) => anime.anim_status === "completed",
+  const counts = Object.fromEntries(
+    STATUS_FILTERS.map((filter) => [
+      filter.value,
+      filter.apiStatus
+        ? animeList.filter((anime) => anime.anim_status === filter.apiStatus)
+            .length
+        : animeList.length,
+    ]),
   );
 
-  const planToWatchAnime = animeList.filter(
-    (anime) => anime.anim_status === "plan to watch",
+  const activeFilter = STATUS_FILTERS.find(
+    (filter) => filter.value === view.status,
   );
-
-  const droppedAnime = animeList.filter(
-    (anime) => anime.anim_status === "dropped",
-  );
+  const filteredAnime = activeFilter.apiStatus
+    ? animeList.filter((anime) => anime.anim_status === activeFilter.apiStatus)
+    : animeList;
+  const visibleAnime = sortAnime(filteredAnime, view.sort, view.dir);
 
   // =========================
   // EMPTY
   // =========================
   if (animeList.length === 0) {
     return (
-      <div className="rounded-xl bg-white p-10 text-center shadow-sm">
-        <h2 className="text-xl font-semibold">Your list is empty</h2>
-
-        <p className="mt-2 text-gray-500">Add anime you want to watch.</p>
+      <div className="space-y-8">
+        <PageHeader count={0} />
+        <Card className="p-10 text-center">
+          <h2 className="text-xl font-semibold text-fg">Your list is empty</h2>
+          <p className="mt-2 text-muted">Add anime you want to watch.</p>
+          <Link
+            to="/"
+            className="mt-4 inline-block rounded-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            Browse anime
+          </Link>
+        </Card>
       </div>
     );
   }
@@ -185,10 +215,16 @@ function AnimeList() {
   return (
     <>
       <div className="space-y-10">
-        {/* CURRENTLY WATCHING */}
+        <PageHeader count={animeList.length} />
 
+        {/* CURRENTLY WATCHING */}
         {watchingAnime.length > 0 && (
-          <AnimeSection title="Currently Watching" count={watchingAnime.length}>
+          <section aria-labelledby="mylist-watching-heading">
+            <SectionHeader
+              id="mylist-watching-heading"
+              title="Currently Watching"
+              count={watchingAnime.length}
+            />
             <div className="space-y-4">
               {watchingAnime.map((anime) => (
                 <AnimeCard
@@ -200,48 +236,65 @@ function AnimeList() {
                 />
               ))}
             </div>
-          </AnimeSection>
+          </section>
         )}
 
-        {/* COMPLETED */}
-
-        {completedAnime.length > 0 && (
-          <AnimeSection title="Completed" count={completedAnime.length}>
-            <AnimeTable
-              animeList={completedAnime}
-              onEdit={setEditingAnime}
-              onDelete={handleDelete}
+        {/* ALL STATUSES */}
+        <section aria-labelledby="mylist-table-heading">
+          <SectionHeader
+            id="mylist-table-heading"
+            title={activeFilter.heading}
+            count={filteredAnime.length}
+          >
+            <MyListControls
+              status={view.status}
+              counts={counts}
+              onStatusChange={view.setStatus}
+              sort={view.sort}
+              dir={view.dir}
+              onSortChange={view.setSort}
+              onToggleDir={view.toggleDir}
             />
-          </AnimeSection>
-        )}
+          </SectionHeader>
 
-        {/* PLAN TO WATCH */}
+          {filteredAnime.length === 0 ? (
+            <Card className="p-8 text-center">
+              <p className="font-semibold text-fg">No anime with this status</p>
+              <Button
+                variant="secondary"
+                className="mt-4"
+                onClick={() => view.setStatus("all")}
+              >
+                Show all
+              </Button>
+            </Card>
+          ) : (
+            <>
+              <MyListTable
+                animeList={visibleAnime}
+                sort={view.sort}
+                dir={view.dir}
+                onSort={view.toggleSort}
+                onEdit={setEditingAnime}
+                onDelete={handleDelete}
+              />
 
-        {planToWatchAnime.length > 0 && (
-          <AnimeSection title="Plan to Watch" count={planToWatchAnime.length}>
-            <AnimeTable
-              animeList={planToWatchAnime}
-              onEdit={setEditingAnime}
-              onDelete={handleDelete}
-            />
-          </AnimeSection>
-        )}
-
-        {/* DROPPED */}
-
-        {droppedAnime.length > 0 && (
-          <AnimeSection title="Dropped" count={droppedAnime.length}>
-            <AnimeTable
-              animeList={droppedAnime}
-              onEdit={setEditingAnime}
-              onDelete={handleDelete}
-            />
-          </AnimeSection>
-        )}
+              <ul className="space-y-3 lg:hidden">
+                {visibleAnime.map((anime) => (
+                  <MyListCardRow
+                    key={anime.anim_id}
+                    anime={anime}
+                    onEdit={setEditingAnime}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
       </div>
 
       {/* EDIT MODAL */}
-
       {editingAnime && (
         <EditAnimeModal
           anime={editingAnime}
@@ -252,7 +305,6 @@ function AnimeList() {
       )}
 
       {/* DELETE CONFIRMATION */}
-
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Remove anime"
@@ -266,6 +318,33 @@ function AnimeList() {
         onCancel={cancelDelete}
       />
     </>
+  );
+}
+
+function PageHeader({ count }) {
+  return (
+    <header>
+      <h1 className="text-3xl font-bold tracking-tight text-fg">My List</h1>
+      {count !== null && (
+        <p className="mt-1 text-sm text-muted">{count} anime</p>
+      )}
+    </header>
+  );
+}
+
+function SectionHeader({ id, title, count, children }) {
+  return (
+    <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <h2 id={id} className="text-2xl font-bold text-fg">
+          {title}
+        </h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-accent">
+          {count} anime
+        </p>
+      </div>
+      {children}
+    </div>
   );
 }
 export default AnimeList;

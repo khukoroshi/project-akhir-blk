@@ -29,4 +29,6 @@ export {
   ExternalLink,
   Minus,
   Heart,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";

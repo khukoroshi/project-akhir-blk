@@ -66,3 +66,15 @@ export function sourceLabel(source) {
   if (!source) return null;
   return SOURCE_LABELS[source] ?? source.replaceAll("_", " ");
 }
+
+const WATCH_STATUS = {
+  watching: { label: "Watching", tone: "accent" },
+  completed: { label: "Completed", tone: "success" },
+  "plan to watch": { label: "Plan to Watch", tone: "attention" },
+  dropped: { label: "Dropped", tone: "danger" },
+};
+
+// Watchlist status (user_anime), not the AniList airing status.
+export function watchStatus(status) {
+  return WATCH_STATUS[status] ?? { label: status || "-", tone: "neutral" };
+}

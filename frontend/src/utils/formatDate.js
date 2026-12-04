@@ -25,4 +25,12 @@ function formatDate(date) {
   return FULL.format(toUtcDate(date.year, date.month, date.day));
 }
 
+// Input: ISO 8601 string (e.g. anim_created_at). Example: "Nov 25, 2026". Empty or invalid: "-".
+export function formatIsoDate(iso) {
+  if (!iso) return "-";
+  const value = new Date(iso);
+  if (Number.isNaN(value.getTime())) return "-";
+  return FULL.format(value);
+}
+
 export default formatDate;

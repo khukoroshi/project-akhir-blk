@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0, D1, D2, D3, D4 selesai. L1 selesai (kerangka).
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0, D1, D2, D3, D4, D5A, D5B selesai. L1 selesai (kerangka).
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D5B, D5C, D5D (MyList); lalu F1, D6, D7, D8.
+- **Berikutnya:** D5C, D5D (MyList); lalu F1, D6, D7, D8.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -41,7 +41,7 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru).
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan). lalu hapus butir 1 (D5B) dan nomori ulang butir sisanya (D5C jadi 1, dst.).
 
 Urutan yang tersisa:
 
@@ -64,7 +64,7 @@ Urutan yang tersisa:
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik).
 - Detail (D4B): sidebar membaca season, seasonYear, popularity, favourites, source, studios, externalLinks (dan trailer) dari GET /catalog/anime/:id; bila tampil "-" untuk anime yang seharusnya punya data, perluas query AniList di backend dan perbarui API.md. Trailer, Relations, Characters, dan Favorites masih placeholder.
 - Detail belum tahu apakah anime sudah ada di list saat dibuka ("In your list" muncul setelah tambah atau 409). Ditangani D5D.
-- MyList: judul dan tanggal ditambahkan butuh helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }).
+- AnimeCard (Currently Watching) masih memakai warna mentah slate/dark:, diperbaiki di D5C.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 
@@ -86,13 +86,6 @@ Urutan yang tersisa:
 - Refactor: pensiun tabel animes (animes_legacy), modules/ (16A sampai 16D). Phase 2: profil dan follow (2A sampai 2D).
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c). Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 
-- **2026-11-27** — D4c (tata letak dua kolom Detail)
-  - Selesai: dari lg, sidebar kiri (Information sebagai daftar vertikal: Format, Episodes, Duration, Status, Start Date, End Date, Season, Source, Studios, AniList Score, Popularity, Favorites; lalu kotak External & Streaming links bila ada) dan kolom kanan (Synopsis, Relations, Characters). Di bawah lg satu kolom: Synopsis, Information, Relations, Characters. Sinopsis tidak lagi dibatasi lebar. Relations dan Characters berupa kerangka dengan teks "Coming soon". Tautan eksternal hanya http(s), buka di tab baru dengan rel noopener noreferrer nofollow, yang isDisabled dilewati.
-  - File diubah: frontend/src/pages/AnimeDetail.jsx, frontend/src/features/anime/{AnimeSynopsis,AnimeDetailSkeleton}.jsx, frontend/src/utils/animeLabels.js, frontend/src/components/common/icons.jsx
-  - File baru: frontend/src/features/anime/{AnimeInfoSidebar,AnimeExternalLinks,AnimeRelations,AnimeCharacters}.jsx
-  - File dihapus: frontend/src/features/anime/AnimeInfoGrid.jsx
-  - Keputusan baru: studio animasi diutamakan, selain itu semua studio. Field yang tidak dikirim server tampil "-". Tidak ada perubahan backend, API.md, rute, atau library.
-  - Berikutnya: D5 (MyList).
 - **2026-12-01** — W1 (Total Rewatches di watchlist, backend)
   - Selesai: migrasi 006 menambah user_anime.rewatches (INT UNSIGNED NOT NULL DEFAULT 0, idempotent lewat information_schema + PREPARE). Objek Anime memuat anim_rewatches (number) di GET daftar, GET detail, POST (selalu 0), PUT, dan PATCH increment. PUT menerima rewatches opsional (bilangan bulat 0-999, pesan "Rewatches must be a whole number from 0 to 999"); bila tidak dikirim, nilai tersimpan tidak berubah. POST tetap menolak rewatches (strict). Tes diperbarui dan ditambah; API.md diperbarui.
   - File diubah: backend/src/modules/watchlist/{watchlist.model,watchlist.validator}.mjs, backend/tests/{watchlist,db}.test.mjs, docs/API.md
@@ -105,3 +98,10 @@ Urutan yang tersisa:
   - File baru: frontend/src/components/common/{Select,Textarea,NumberStepper,ConfirmDialog}.jsx
   - Keputusan baru: NumberStepper bernilai string (onChange(string)) dan menerima koma desimal; menekan minus di batas bawah pada kolom yang boleh kosong mengosongkan nilai. Modal punya footerClassName dan data-autofocus (tambahan kecil di luar spesifikasi). Tidak ada perubahan backend, API.md, rute, atau library. Pratinjau /design tidak diperbarui, Modal: requestClose memakai prop onClose langsung (bukan ref) agar lolos aturan refs React Compiler; AnimeList: throw new Error memakai { cause: err }.
   - Berikutnya: D5B (tabel gabungan MyList), D5C, D5D, F1.
+- **2026-12-04** — D5B (MyList: tabel gabungan, filter status, urut, kartu baris)
+  - Selesai: MyList memuat judul "My List" dan jumlah, bagian Currently Watching (AnimeCard tidak berubah), dan satu bagian tabel berisi semua status. Select Status memuat jumlah per status. Urutan mengikuti perilaku file explorer (klik kolom baru = naik, klik lagi = bergantian); skor dan tier kosong selalu di akhir; keadaan (?status, ?sort, ?dir) disimpan di URL dengan replace, parameter default dihilangkan. Di lg ke atas: tabel semantik (caption sr-only, aria-sort, tombol header). Di bawah lg: kartu baris dan select "Sort by" dengan tombol arah. Keadaan loading (Skeleton), kosong, dan filter tanpa hasil. formatIsoDate ditambahkan.
+  - File diubah: frontend/src/components/features/anime/AnimeList.jsx, frontend/src/pages/MyList.jsx, frontend/src/components/common/icons.jsx (ArrowUp, ArrowDown), frontend/src/utils/{formatDate,animeLabels}.js
+  - File baru: frontend/src/features/watchlist/{MyListControls,MyListTable,MyListCardRow,MyListParts,MyListSkeleton}.jsx, frontend/src/features/watchlist/{useMyListView,sortAnime}.js
+  - File dihapus: components/features/anime/{AnimeSection,AnimeTable,AnimeTableRow}.jsx
+  - Keputusan baru: AnimeList tetap pemilik data dan aksi; judul halaman dipindah dari MyList.jsx ke AnimeList karena jumlah ada di sana. Kolom tabel kini juga memuat Rewatches dan Added, dan keduanya bisa diurutkan. Arah default: added desc, kolom lain asc; select "Sort by" memakai arah default kolom, klik header kolom baru selalu asc. Status di URL memakai kunci "plan" untuk "plan to watch". Tabel dan kartu baris sama-sama ada di DOM dan dipilih lewat lg:hidden / hidden lg:block. Tombol aksi tabel memakai min-h-11! (44px di semua lebar). watchStatus() di animeLabels.js memetakan status watchlist ke label dan nada Badge. Tanpa perubahan backend, API.md, rute, atau library.
+  - Berikutnya: D5C (Currently Watching diperkaya, 2 kolom di laptop), D5D, F1.
