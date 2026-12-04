@@ -78,29 +78,8 @@ The current `animes` table blends master anime data with user progress. We decou
 ### 3.2 SQL Schema Specification (MySQL 8.0)
 
 ```sql
--- 1. USERS & PROFILES
-CREATE TABLE IF NOT EXISTS users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(50) NOT NULL UNIQUE,
-  email VARCHAR(100) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
-  role ENUM('user', 'moderator', 'admin') DEFAULT 'user',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-);
 
-CREATE TABLE IF NOT EXISTS user_profiles (
-  user_id INT PRIMARY KEY,
-  display_name VARCHAR(100),
-  bio TEXT,
-  avatar_url VARCHAR(500),
-  banner_url VARCHAR(500),
-  is_private BOOLEAN DEFAULT FALSE,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-
-
--- 2. COMMUNITY FEED & INTERACTION
+-- COMMUNITY FEED & INTERACTION
 CREATE TABLE IF NOT EXISTS posts (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
@@ -140,16 +119,6 @@ CREATE TABLE IF NOT EXISTS post_likes (
   PRIMARY KEY (user_id, post_id),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
-);
-
--- 3. SOCIAL & REVIEWS
-CREATE TABLE IF NOT EXISTS follows (
-  follower_id INT NOT NULL,
-  following_id INT NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (follower_id, following_id),
-  FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE,
-  FOREIGN KEY (following_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
@@ -290,7 +259,8 @@ frontend/src/
 
 ### Phase 2.5: Favorites
 
-1. Total rewatches pada watchlist
+1. Total rewatches pada user_anime (W1, selesai).
+2. Favorites: tabel user_favorites, /api/favorites (F1).
 
 ### Phase 3: Community Feed Implementation
 

@@ -1,0 +1,211 @@
+# PROGRESS-DETAIL.md — AniSphere (arsip lengkap)
+
+> Berkas referensi di repo (`docs/`). Bukan untuk Project context; lampirkan ke chat hanya bila perlu (struktur kode, database, utang teknis, riwayat).
+> Dipecah dari PROGRESS.md (2026-12-02) pada 2026-12-03. Isi bagian 4 sampai 8 dan log di bawah dipindahkan apa adanya; perbarui di sini bila ada perubahan struktur.
+
+## 1. Struktur Saat Ini
+
+**Backend** (modular):
+`src/{config, db (migrate.mjs, migrations/), integrations/anilist (anilist.client.mjs, anilist.format.mjs, index.mjs), middlewares, modules/{anime, watchlist, auth, users} (tiap modul: <nama>.{controller,service,model,routes,validator}.mjs + index.mjs), utils (validation.mjs, authCookies.mjs, ...), app.mjs}`
+
+- Modul watchlist punya service hanya untuk statistik (`watchlist.service.mjs`); controller-nya masih memanggil model langsung.
+- Watchlist (W1): objek Anime memuat anim_rewatches (alias ua.rewatches di SELECT_ANIME); updateWatchList memakai rewatches kiriman klien, atau nilai tersimpan bila tidak dikirim. Validator: rewatchesField (opsional, 0-999) hanya di updateAnimeSchema. Tes: blok "rewatches (W1)" di tests/watchlist.test.mjs dan "migration 006" di tests/db.test.mjs.
+- Aturan impor (dijaga `tests/architecture.test.mjs`): kode di luar `modules/<b>` hanya boleh mengimpor `modules/<b>/index.mjs`; `integrations/` tidak boleh mengimpor `modules/`.
+- Fitur yang ada: `auth`, `watchlist` (modul di modules/watchlist), `anime` (katalog, sudah modul di modules/anime), users (modul di modules/users: controller, service, model, routes, validator; profil dan follow).
+- `backend/public/` berisi frontend statis lama (HTML/JS/CSS), kemungkinan sudah tidak dipakai.
+- `backend/api_test/` berisi koleksi uji endpoint (format YAML).
+- Tes backend: `backend/vitest.config.mjs`, `backend/tests/` (base-schema.sql, base-legacy-animes.sql, global-setup.mjs, setup.mjs, support/, {auth,auth-cookie,watchlist,catalog,catalog-featured,rateLimit,db,architecture,users,follow}.test.mjs).
+- Folder yang diizinkan di src/: config, db, integrations, middlewares, modules, utils, plus app.mjs (dijaga tests/architecture.test.mjs).
+- Katalog (T1): modules/anime/{catalog.service.mjs (toCatalogRow, aturan judul romaji), catalog.refresh.service.mjs (refreshCatalog)}; integrations/anilist menambah getAnimeBatches (id_in per 50, jeda, retry 429); CLI db/refresh-catalog.mjs (pnpm catalog:refresh [--dry-run]). Tes: tests/catalog-refresh.test.mjs.
+
+**Frontend:**
+`src/{components/common, components/features/{anime,aunt,user}, context, features/profile, hooks, layouts, pages, services, utils}`
+
+- Fondasi desain (D1): `utils/{theme.js, cx.js}`, `hooks/useTheme.js`, `components/common/{icons.jsx, Button, Card, Input, Modal, Badge, Avatar, Skeleton, ThemeToggle}.jsx`, `pages/DesignPreview.jsx` (rute /design hanya saat import.meta.env.DEV). Token warna ada di `assets/styles/index.css` (variabel `--ds-*`, dipetakan lewat @theme inline).
+- Halaman lama belum memakai token. ThemeProvider lama (kelas .dark, kunci localStorage "theme") dan @custom-variant dark lama masih aktif sampai D2.
+- Kerangka (D2): `components/common/{Header, NavDrawer, Footer, linkButtonClasses}, layouts/MainLayout.jsx` (min-h-dvh, tautan "Skip to content", wadah max-w-7xl). Tema hanya lewat `utils/theme.js` dan `hooks/useTheme.js` (kunci anisphere-theme, DEFAULT_MODE). ThemeProvider, ThemeContext, context/useTheme, ThemeSwitcher, dan Navbar sudah dihapus. @custom-variant dark berbasis data-theme.
+- Home (D3B): `components/common/{AnimeGridSkeleton, Pagination, FilterTabs, DaftarAnime, CardImage}.jsx` sudah memakai token. `utils/animeLabels.js` berisi formatLabel dan statusLabel.
+- Home (D3C): tampilan grid/daftar lewat ?view=list (grid default, nilai lain dianggap grid). `components/common/{AnimeListItem, ViewToggle}.jsx` baru; DaftarAnime dan AnimeGridSkeleton menerima prop view. `utils/catalogLayout.js` (kelas grid bersama), `utils/catalogFilters.js` memuat buildCatalogPath dan parseCatalogView (semua URL katalog dibangun lewat sini). `utils/animeLabels.js` memuat getAnimeTitle dan seasonLabel; label status berbahasa Inggris.
+- Home (D3D): `features/anime/{useFeatured.js, FeaturedCarousel.jsx, FeaturedSlide.jsx, FeaturedRow.jsx}, features/watchlist/useAddToList.js, features/community/ForumPanel.jsx, hooks/usePrefersReducedMotion.js`. icons.jsx menambah MessagesSquare, Pause, Play. Baris unggulan tampil di atas hero hanya bila tanpa ?q= dan page = 1.
+- Detail (D4): `features/anime/{useAnimeDetail.js, AnimeHero.jsx, AnimeScoreCard.jsx, ComingSoonButton.jsx, AnimeSynopsis.jsx, AnimeInfoSidebar.jsx, AnimeExternalLinks.jsx, AnimeRelations.jsx, AnimeCharacters.jsx, AnimeDetailSkeleton.jsx}`. pages/AnimeDetail.jsx hanya merangkai hook dan komponen (MainLayout username tetap dipakai).
+- MyList (D5A): `components/common/{Select, Textarea, NumberStepper, ConfirmDialog}.jsx` baru; `Modal` kini punya prop opsional size (md/lg/xl), header (fungsi ({ titleId, onClose })), footer lengket di luar area gulir, footerClassName, sheetOnMobile, dan fokus awal lewat atribut data-autofocus. `icons.jsx` menambah Minus dan Heart. `components/features/anime/EditAnimeModal.jsx` ditulis ulang (props: anime, onClose, onSave, onDelete); AnimeList memakai ConfirmDialog (state deleteTarget) untuk hapus dari baris.
+- Halaman: `Home`, `MyList` (protected), `AnimeDetail`, `Profile` (publik, /u/:username), `ProfileEdit` (protected, /profile/edit), `NotFound`. Login dan Register berupa komponen form yang dipakai langsung sebagai route.
+- Fitur profil: `features/profile/{profileApi.js, profileErrors.js, useProfile.js, ProfileHeader.jsx, ProfileStats.jsx, ScoreDistribution.jsx, ProfileStatus.jsx, ProfileEditForm.jsx, FollowButton.jsx}`. `pages/Profile.jsx` dan `pages/ProfileEdit.jsx` hanya merangkai hook dan komponen.
+- Baru `features/profile` yang mengikuti struktur PRD; komponen lama di `components/features/{anime,aunt,user}` dipindahkan saat fase desain.
+- Frontend katalog: `components/common/{Pagination,DaftarAnime,FilterTabs}.jsx`, `utils/catalogFilters.js` (daftar filter, harus sama dengan validator backend).
+
+## 2. Endpoint yang Sudah Ada (ringkas; sumber utama: API.md)
+
+| Method | Path                            | Auth     | Keterangan                                                                                                              |
+| ------ | ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`            | tidak    | daftar                                                                                                                  |
+| POST   | `/api/auth/login`               | tidak    | user di body, JWT hanya di cookie                                                                                       |
+| GET    | `/api/auth/profile`             | ya       | profil dari JWT                                                                                                         |
+| GET    | `/api/anime`                    | ya       | seluruh watchlist user                                                                                                  |
+| GET    | `/api/anime/:anim_id`           | ya       | satu item watchlist                                                                                                     |
+| POST   | `/api/anime`                    | ya       | tambah ke watchlist                                                                                                     |
+| PUT    | `/api/anime/:anim_id`           | ya       | ubah item                                                                                                               |
+| PATCH  | `/api/anime/:anim_id/increment` | ya       | tambah episode                                                                                                          |
+| DELETE | `/api/anime/:anim_id`           | ya       | hapus item                                                                                                              |
+| GET    | `/api/catalog/anime`            | tidak    | daftar top (10 filter) dan pencarian, berpaginasi (?q, ?page, ?filter); item memuat genres, season, seasonYear.         |
+| GET    | `/api/catalog/anime/featured`   | tidak    | maks 8 anime RELEASING trending untuk carousel Home (cache 30 menit, tanpa parameter)                                   |
+| GET    | `/api/catalog/anime/:id`        | tidak    | detail anime (AniList)                                                                                                  |
+| GET    | `/api/users/:username`          | opsional | profil publik + statistik + followersCount, followingCount, isFollowing (stats null untuk profil privat bukan pemilik). |
+| PUT    | `/api/users/profile`            | ya       | ubah displayName, bio, isPrivate                                                                                        |
+| POST   | `/api/users/:username/follow`   | ya       | ikuti pengguna (idempotent), data: username, isFollowing, followersCount                                                |
+| DELETE | `/api/users/:username/follow`   | ya       | berhenti mengikuti (idempotent)                                                                                         |
+
+**Catatan**: Keputusan (2026-11-16): path di kode dipertahankan; PRD disesuaikan.
+
+## 3. Database Saat Ini
+
+- Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime` (kolom rewatches INT UNSIGNED NOT NULL DEFAULT 0 sejak migrasi 006), `schema_migrations`, `animes_legacy` (cadangan hasil rename migrasi 004, tidak dipakai kode), `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B)
+- Stored procedure: hanya `sp_insert_user` (dipakai auth).
+- Migrasi: 001 sampai 006. Berikutnya 007 (kolom aksen profil di user_profiles, D6); tabel user_favorites memakai nomor setelahnya.
+- DROP MANUAL animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi, lalu catat di sini.
+
+## 4. Status Checklist Phase 0 (selesai)
+
+Status hasil pemeriksaan kode, bukan asumsi.
+
+| #   | Item                   | Status      | Temuan                                                                                                                                                   |
+| --- | ---------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | AuthProvider ganda     | [x] SELESAI | Tersisa satu di `main.jsx`.                                                                                                                              |
+| 2   | URL API hardcode       | [x] SELESAI | `api.js` memakai `VITE_API_URL`. `.env.example` terisi.                                                                                                  |
+| 3   | JWT di cookie HttpOnly | [x] SELESAI | 13A, 13B, 13C selesai: cookie HttpOnly + CSRF, tanpa Bearer, tanpa token di body                                                                         |
+| 4   | Validasi Zod           | [x] SELESAI | Auth dan watchlist (param, POST, PUT) divalidasi strict di `validators/`.                                                                                |
+| 5   | Sanitasi HTML          | [x] SELESAI | DOMPurify, whitelist tag dasar, tanpa atribut.                                                                                                           |
+| 6   | Migrasi DB aman        | [x] SELESAI | Kode watchlist memakai anime_catalog + user_anime. Tabel animes lama jadi cadangan.                                                                      |
+| 7   | standarkan AniList     | [x] SELESAI | Timeout 10 detik, cache memori 5 menit, pesan error 429/502/504.                                                                                         |
+| 8   | Test runner            | [x] SELESAI | Vitest + Supertest, database test AniWatchList_test, ~28 tes auth, ~93 tes watchlist, ~51 tes katalog (AniList di-mock). Tidak ada tes it.fails tersisa. |
+
+## 5. Utang Teknis dan Kebersihan (lengkap)
+
+- `frontend/package.json` bernama `react-starter-kit`, ganti jadi `anisphere-frontend`.
+- Nama file dan komentar campur Indonesia dan Inggris (`aunt`). Rapikan saat refactor modul.
+- Daftar filter katalog ada di dua tempat (validator backend dan frontend/src/utils/catalogFilters.js). Jaga tetap sama.
+- tests/base-schema.sql dan tests/base-legacy-animes.sql menyalin skema users dan animes. Hapus base-legacy-animes.sql saat animes_legacy di-drop; rapikan project_akhir_blk.sql dan migrasi 001/002 jika sudah tidak dibutuhkan.
+- Perilaku belum tercatat di API.md: isi data pada respons DELETE; hasil PATCH saat episode sudah sama dengan total.
+- Batas minimal JWT_SECRET (16) ada di dua tempat (env.mjs dan tests/support/env.mjs), jaga tetap sama.
+- Katalog hanya disegarkan saat ada yang menambahkan anime itu (tidak ada penyegaran terjadwal, MyList tidak memicu penyegaran).
+- Variabel CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE wajib ada di .env dan .env.test di tiap perangkat (cek Linux).
+- Logout hanya menghapus cookie, tidak ada revokasi token: JWT yang bocor berlaku sampai kedaluwarsa (7 hari).
+- Koleksi Bruno (backend/api_test) harus memakai cookie + header X-CSRF-Token. Perbarui jika masih Bearer.
+- Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production (stack error dimatikan).
+- State pembatas laju di memori proses (per instance); pindah ke store Redis jika multi-instance. Produksi di belakang proxy wajib mengisi TRUST_PROXY sesuai jumlah proxy.
+- controller watchlist masih memanggil model langsung, service baru hanya untuk statistik
+- Nama internal watchlist (Anime, getAllAnime, cariAnimeById) masih campur Indonesia dan Inggris. Jangan mengganti nama field respons `anim_*`, itu kontrak.
+- Komentar di watchlist.model.mjs masih menyebut Stored Procedure padahal sudah query biasa. Perbaiki sambil lalu.
+- bio dan displayName disimpan apa adanya; frontend wajib merender sebagai teks (tidak boleh dangerouslySetInnerHTML).
+- Regex username hanya untuk pendaftar baru; username lama bisa tidak cocok (cek query pemeriksaan di setiap perangkat) dan diakses ter-encode.
+- Hitungan follow dihitung saat diminta dengan `COUNT(*)` (tanpa cache). Bergantung pada indeks: primary key (follower_id, following_id) dan indeks foreign key following_id dari migrasi 005. Jika kelak lambat, tambah kolom hitungan atau cache.
+- GET profil kini menjalankan 2 query tambahan (hitungan dan isFollowing) secara paralel.
+- Pencocokan username mengikuti collation MySQL (tidak peka huruf besar/kecil); respons follow memakai ejaan tersimpan.
+- Daftar followers/following, pencarian pengguna, dan notifikasi follow belum ada (Phase 5 untuk notifikasi).
+- Menyimpan formulir edit profil tanpa mengubah apa pun menyimpan username sebagai displayName (bukan null). Tidak berbahaya; rapikan di D6 (kirim null bila sama dengan username).
+- Frontend belum punya test runner; UI diverifikasi manual. Pertimbangkan Vitest + Testing Library setelah fase desain.
+- Gambar berat: public/favicon.png (304 KB) dan public/logo.png (250 KB). Optimalkan.
+- Nama berkas logo di Header.jsx (LOGO_SRC) harus sama dengan berkas di frontend/public/.
+- Halaman lama masih memakai warna mentah (`slate-*`, `bg-white`) dan belum memakai token; dirapikan di D3 sampai D7.
+- utils/formatStatus.js dan utils/formatValue.js tidak lagi diimpor AnimeDetail (kini memakai animeLabels.js); berkas belum dihapus dan pemakai lain belum diperiksa.
+- AnimeListItem memakai div dengan kelas yang sama seperti CardImage, bukan komponen Card. Samakan ke Card di D8 bila Card cocok.
+- Teks antarmuka Inggris sudah mencakup Home, FilterTabs, Pagination, CardImage, animeLabels, komponen D3C, Header, NavDrawer, Footer, ThemeToggle, Modal, ErrorApiPage, NotFound, dan formatDate (L1), AnimeDetail (D4). Masih memuat teks Indonesia: layouts/MainLayout.jsx ("Skip to content"), features/profile/\*, pages/Profile.jsx, pages/ProfileEdit.jsx, LoginForm dan form Register (components/features/aunt), ProtectedRoute.jsx. Dirapikan per chat desain. AnimeCard, AnimeTable, dan komponen lain di components/features/{anime,user} masih menunggu D5B/D5C.
+- Pemanggil formatDate (ProfileHeader, MyList) perlu dicek saat berkasnya disentuh. formatDate hanya menerima { year, month, day }; periksa apakah joinedAt (string ISO) di ProfileHeader benar-benar lewat fungsi ini.
+- getAnimeTitle dipakai di Home, carousel, dan Detail. Tinggal tempat lain yang menampilkan judul AniList (MyList memakai anim_title dari server).
+- AnimeDetail.jsx masih memiliki handleAddToList sendiri (kata-kata Indonesia, mengirim tier/score/notes null). Dialihkan ke useAddToList di D4.
+- Error tak terduga (500) meneruskan err.message mentah ke klien (error.middleware dan controller katalog). Pertimbangkan pesan generik di produksi.
+- Skor lencana carousel = averageScore / 10 (1 desimal). Samakan dengan CardImage bila formatnya berbeda.
+- Dot indikator carousel selebar 24px x tinggi 44px (bukan 44x44) agar delapan titik muat di 375px.
+- Cache useFeatured hanya di memori modul (hilang saat reload); TTL 5 menit, dibersihkan saat Try again.
+- `pnpm catalog:refresh` adalah skrip pemeliharaan sekali pakai (T1) untuk judul lama yang masih english. Setelah dijalankan di kedua perangkat, skrip, fungsi refreshCatalog, getAnimeBatches, dan tes-nya boleh dihapus.
+- Wajib dilakukan sendiri: backup, lalu pnpm catalog:refresh --dry-run dan pnpm catalog:refresh di tiap perangkat.
+- Detail belum tahu apakah anime sudah ada di list saat halaman dibuka: "In your list" muncul setelah menambah atau setelah server menjawab 409. API.md belum mencantumkan 409 untuk POST /anime. Cek daftar saat dibuka butuh keputusan terpisah (mis. GET /anime atau endpoint cek).
+- Galat id tidak valid (400) pada GET /catalog/anime/:id ditampilkan sama dengan 404 ("Anime not found").
+- ErrorApiPage masih memakai warna mentah (red-600, #666); dirapikan di D8.
+- Tombol Trailer dan Bookmark di Detail hanya placeholder (tooltip "Coming soon"). Trailer menunggu keputusan apakah GET /catalog/anime/:id perlu meminta field trailer AniList (ubah backend dan API.md). Bookmark menunggu fitur bookmark.
+- Sidebar Detail membaca season, seasonYear, popularity, favourites, source, studios, externalLinks dari GET /catalog/anime/:id; field yang tidak dikirim server tampil "-" (kotak External & Streaming links tersembunyi). Periksa respons; bila ada yang belum dikirim, query AniList di backend perlu diperluas (tugas backend terpisah, perbarui API.md).
+- Relations dan Characters di Detail hanya kerangka ("Coming soon"), belum ada data.
+- MyList: judul dan tanggal ditambahkan perlu helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }); ditangani di D5.
+- Favorites belum ada: hati di Detail adalah placeholder. Migrasi 006 sudah dipakai W1 (rewatches); aksen profil memakai migrasi 007, lalu user_favorites (F1) memakai nomor berikutnya.
+- anim_rewatches dikirim dan ditampilkan di modal edit (D5A); tampil di tabel MyList di D5B.
+- Tes watchlist tidak mengecek baris lama yang sudah ada sebelum migrasi 006 (otomatis 0 lewat DEFAULT); cukup dicek manual di tiap perangkat setelah pnpm migrate.
+- Menutup modal edit (Esc, klik latar, Cancel) tidak meminta konfirmasi bila ada perubahan yang belum disimpan (D8).
+- Tombol hati di modal edit hanya placeholder (tooltip CSS "Favorites coming soon"); aktif di F1.
+
+## 6. Rencana Lama (arsip)
+
+1. Hapus 3 file Jikan dan baris comment-nya di `app.mjs`. Cari kata `jikan` di seluruh kode.(selesai)
+2. Phase 0 #1 dan #2 (AuthProvider ganda, `VITE_API_URL`). Isi `frontend/.env.example`.(selesai)
+3. Phase 0 #5 (DOMPurify) dan #7 (timeout + cache AniList).(selesai)
+4. Phase 0 #4 (Zod): auth dan watchlist selesai.(selesai)
+5. Perbaikan bug kecil backend (nama ganda register, 2 bug model).(selesai)
+6. Phase 0 #6 (migrasi SQL, pisah anime_catalog dan user_anime). (selesai)
+7. Frontend UX (chat terpisah): login langsung menampilkan navbar dan tab MyList; kata kunci pencarian di URL agar Back mengembalikan hasil.(selesai)
+8. Pagination katalog. (selesai)
+9. Filter kategori di Home (10 tab). (selesai)
+10. Phase 0 #8 (test runner). Bagian A: selesai (28 tes auth lolos). Bagian B: tes watchlist + katalog (AniList di-mock).(selesai)
+11. Backend cleanup kecil, bagian A dan B. (selesai)
+12. C1, C2, C3 (selesai).
+13. Phase 0 #3: 13A backend (selesai); 13B frontend (selesai); 13C backend (hapus Bearer dan token di body login).(selesai)
+14. Rate limiter (login, katalog, POST /anime).(selesai)
+15. Hapus tabel animes lama dan 2 stored procedure, rapikan project_akhir_blk.sql, cek db-project-test.sql (tugas terpisah).(selesai)
+16. Refactor backend ke modules/ (16A sampai 16D). (selesai)
+17. Phase 2 (profil dan follow): 2A, 2B, 2C, dan 2D. (selesai)
+18. Fase desain: D1, D2, D3 (D3A sampai D3D) selesai; 18: D4 Detail selesai; berikutnya D5 MyList; D6 Profil + aksen (plus backend migrasi 006); D7 Login dan Register; D8 poles.
+    18a. T1: judul anime romaji di katalog server dan skrip catalog:refresh. (selesai)
+    18b. L1: terjemahan frontend (header, laci, footer, tema, Modal, halaman galat). (selesai, kecuali MainLayout.jsx)
+    18c. L2A: terjemahan pesan server. (selesai) L2B: perbarui tes dan koleksi Bruno ke pesan Inggris. (selesai)
+    18d. L3: pesan 500 generik di produksi (log lengkap tetap di server).
+19. Phase 3 (posts, comments, likes, upload gambar, avatar dan banner).
+20. W1 (rewatches, selesai); D5A (selesai), D5B, D5C, D5D (MyList), F1 (favorites).
+
+## 7. Log Lengkap
+
+### Ringkasan riwayat (lengkap: docs/PROGRESS-ARSIP.md)
+
+- Phase 0: audit, hapus Jikan, perbaikan keamanan (DOMPurify, Zod, cookie HttpOnly + CSRF + CORS, rate limiter), migrasi database, test runner, katalog diisi server dari AniList, UX katalog (pagination, filter, Back).
+- Refactor: pensiun tabel animes (animes_legacy), modules/ (16A sampai 16D).
+- Phase 2: profil dan follow (2A sampai 2D).
+- Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2).
+
+- **2026-11-26** — L1 (terjemahan frontend: kerangka)
+  - Selesai: teks Header, NavDrawer, Footer, ThemeToggle, Modal, ErrorApiPage diterjemahkan ke Inggris (label, tombol, placeholder, aria-label, sr-only). index.html: lang="en", title AniSphere. formatDate kini mengeluarkan "Nov 25, 2026" (en-US, UTC); tanggal tanpa hari menjadi "Nov 2026", tanpa bulan menjadi "2026" (sebelumnya diisi 01). LoadingPage, NotFound, dan Avatar tidak butuh perubahan.
+  - File diubah: frontend/index.html, frontend/src/utils/formatDate.js, frontend/src/components/common/{Header,NavDrawer,Footer,ThemeToggle,Modal,ErrorApiPage}.jsx
+  - Keputusan baru: padanan teks mengikuti daftar L1 (Home, My List, My profile, Edit profile, Log in, Sign up, Log out, Theme, Light/Dark/System). aria-label akun: "Account menu for <username>". Tidak ada perubahan rute, parameter URL, prop, backend, API.md, atau library.
+  - Berikutnya: terjemahkan layouts/MainLayout.jsx ("Skip to content"), L2 (pesan server), lalu D4 (Detail anime).
+- **2026-11-26** — L2A (terjemahan pesan server ke bahasa Inggris)
+  - Selesai: semua pesan yang bisa sampai ke respons HTTP menjadi Inggris: AppError, pesan kustom Zod, pesan sukses controller, middleware (auth, CSRF, validate, strict options), pembatas laju, dan klien AniList. Teks root "/" ikut diterjemahkan. Grep frontend untuk pembandingan teks pesan: kosong. Tanpa perubahan kode status, nama field, urutan validasi, atau library.
+  - File diubah: backend/src/app.mjs, src/middlewares/{auth,csrf,validate}.middleware.mjs, src/config/rateLimit.mjs, src/utils/validation.mjs, src/integrations/anilist/anilist.client.mjs, src/modules/anime/{anime.controller,anime.validator,catalog.service}.mjs, src/modules/auth/{auth.controller,auth.service,auth.validator}.mjs, src/modules/users/{users.service,users.validator}.mjs, src/modules/watchlist/{watchlist.controller,watchlist.model,watchlist.validator}.mjs, API.md
+  - Keputusan baru: gaya pesan = kalimat singkat, huruf besar di awal, tanpa titik akhir. Label Zod memakai nama manusiawi (External ID, Episodes, Privacy setting). Password dipecah per aturan. Konstanta USER_NOT_FOUND, NOT_IN_LIST, externalIdMsg. rateLimit.mjs punya helper formatWait (detik bila < 60 dtk, selain itu menit); subject limiter berbahasa Inggris. Pesan 401 dibedakan: "Authentication required" (tanpa cookie) dan "Session is invalid or has expired".
+  - Berikutnya: L2B (tes Supertest dan koleksi Bruno), lalu D4 (Detail anime).
+- **2026-11-27** — D4 (Detail anime)
+  - Selesai: pemecahan AnimeDetail.jsx (355 baris) menjadi hook dan komponen. Hero: strip banner (h-40 sm:h-56 lg:h-64, fallback bg-subtle dengan gradien dari coverImage.color bila valid #RRGGBB), lapisan bawah menyatu ke canvas, poster menjorok ke bawah strip (di atas judul di ponsel, di kiri judul di lg), H1 romaji lewat getAnimeTitle, judul alternatif (english dan native bila berbeda), lencana format, status (nada sesuai status), skor (averageScore / 10, 1 desimal) dan genre. Tombol "+ Watchlist" dan "+ Plan to Watch" lewat useAddToList (anonim ke /login dengan state.from, penjaga klik ganda, pesan aria-live); tombol yang dipakai menjadi "In your list" dan nonaktif, juga untuk jawaban 409. Sinopsis (DOMPurify, daftar tag sama) dan Information (grid 2 kolom, 4 di lg; nilai kosong "-") dalam Card. Loading = Skeleton yang meniru tata letak, error = ErrorApiPage + "Back to home", 404 dan 400 = "Anime not found". Tombol Back (ikon ChevronLeft, 44px) berperilaku sama seperti sebelumnya. document.title = "<judul> - AniSphere", dipulihkan saat dilepas.
+  - File diubah: frontend/src/pages/AnimeDetail.jsx, frontend/src/features/watchlist/useAddToList.js
+  - File baru: frontend/src/features/anime/{useAnimeDetail.js, AnimeHero.jsx, AnimeSynopsis.jsx, AnimeInfoGrid.jsx, AnimeDetailSkeleton.jsx}
+  - Keputusan baru: useAnimeDetail menyimpan hasil bersama kunci id (data lama tidak tampil saat id berubah) dan membatalkan permintaan lewat AbortController. useAddToList menambah field alreadyInList (status 409) pada hasil galat; bentuk hasil lain tidak berubah. Judul utama Detail kini romaji (sebelumnya english dahulu). Label format dan status dari animeLabels.js (status "Not yet released", bukan "Upcoming"). Tidak ada perubahan backend, API.md, rute, atau library.
+  - Berikutnya: D5 (MyList).
+- **2026-11-27** — D4b (revisi hero Detail)
+  - Selesai: kartu skor (teks "Score 9.0" dan 5 bintang, bintang separuh) di kanan hero, hanya dari lg; di bawah lg kembali ke lencana skor kecil. Di bawah poster ada dua tombol ikon (Trailer: danger bergaris, Bookmark: secondary dengan ikon accent) berupa placeholder dengan tooltip "Coming soon" (hover, fokus, dan tap). Di bawah lg poster, teks, lencana, genre, dan tombol diratakan tengah; di lg tetap rata kiri. Kotak poster tidak lagi meregang (self-start).
+  - File diubah: frontend/src/features/anime/AnimeHero.jsx, frontend/src/components/common/icons.jsx
+  - File baru: frontend/src/features/anime/{AnimeScoreCard.jsx, ComingSoonButton.jsx}
+  - Keputusan baru: bintang = averageScore / 20; pecahan di bawah 0,25 turun, 0,25 sampai 0,75 jadi setengah, di atas 0,75 naik. Tooltip berbahasa Inggris sesuai PRD aturan 12. Tidak ada perubahan backend, API.md, rute, atau library.
+  - Berikutnya: revisi Sinopsis dan Information (prompt berikutnya), lalu D5 (MyList).
+- **2026-11-27** — D4c (tata letak dua kolom Detail)
+  - Selesai: dari lg, sidebar kiri (Information sebagai daftar vertikal: Format, Episodes, Duration, Status, Start Date, End Date, Season, Source, Studios, AniList Score, Popularity, Favorites; lalu kotak External & Streaming links bila ada) dan kolom kanan (Synopsis, Relations, Characters). Di bawah lg satu kolom: Synopsis, Information, Relations, Characters. Sinopsis tidak lagi dibatasi lebar. Relations dan Characters berupa kerangka dengan teks "Coming soon". Tautan eksternal hanya http(s), buka di tab baru dengan rel noopener noreferrer nofollow, yang isDisabled dilewati.
+  - File diubah: frontend/src/pages/AnimeDetail.jsx, frontend/src/features/anime/{AnimeSynopsis,AnimeDetailSkeleton}.jsx, frontend/src/utils/animeLabels.js, frontend/src/components/common/icons.jsx
+  - File baru: frontend/src/features/anime/{AnimeInfoSidebar,AnimeExternalLinks,AnimeRelations,AnimeCharacters}.jsx
+  - File dihapus: frontend/src/features/anime/AnimeInfoGrid.jsx
+  - Keputusan baru: studio animasi diutamakan, selain itu semua studio. Field yang tidak dikirim server tampil "-". Tidak ada perubahan backend, API.md, rute, atau library.
+  - Berikutnya: D5 (MyList).
+- **2026-12-01** — W1 (Total Rewatches di watchlist, backend)
+  - Selesai: migrasi 006 menambah user_anime.rewatches (INT UNSIGNED NOT NULL DEFAULT 0, idempotent lewat information_schema + PREPARE). Objek Anime memuat anim_rewatches (number) di GET daftar, GET detail, POST (selalu 0), PUT, dan PATCH increment. PUT menerima rewatches opsional (bilangan bulat 0-999, pesan "Rewatches must be a whole number from 0 to 999"); bila tidak dikirim, nilai tersimpan tidak berubah. POST tetap menolak rewatches (strict). Tes diperbarui dan ditambah; API.md diperbarui.
+  - File diubah: backend/src/modules/watchlist/{watchlist.model,watchlist.validator}.mjs, backend/tests/{watchlist,db}.test.mjs, docs/API.md
+  - File baru: backend/src/db/migrations/006_add_rewatches_to_user_anime.sql
+  - Keputusan baru: rewatches hanya bisa diubah lewat PUT (bukan POST, bukan PATCH increment). Nilai null ditolak 400 (tidak ada arti "hapus"; minimal 0). Aksen profil (D6) memakai migrasi 007, bukan 006. Bentuk objek Anime kini "hanya boleh bertambah". Tanpa library baru, tanpa perubahan frontend.
+  - Berikutnya: D5A (modal edit dengan Total Rewatches), D5B, D5C, D5D; F1 (favorites).
+- **2026-12-02** — D5A (Modal diperluas, modal edit baru, konfirmasi hapus)
+  - Selesai: Modal mendukung size, header kustom, footer lengket, sheetOnMobile (lembar penuh di bawah lg) tanpa memutus pemakai lama. Komponen baru Select, Textarea, NumberStepper, ConfirmDialog. EditAnimeModal baru: header berlatar poster diburamkan, poster menjorok, hati placeholder, Save di header (lg) atau footer lengket (di bawah lg), grid 3 kolom, validasi klien (episode, skor, rewatches), payload memuat rewatches, Delete dengan konfirmasi sebaris. AnimeList: hapus dari baris lewat ConfirmDialog (tanpa window.confirm dan alert hapus), pesan error berbahasa Inggris.
+  - File diubah: frontend/src/components/common/{Modal,icons}.jsx, frontend/src/components/features/anime/{EditAnimeModal,AnimeList}.jsx
+  - File baru: frontend/src/components/common/{Select,Textarea,NumberStepper,ConfirmDialog}.jsx
+  - Keputusan baru: NumberStepper bernilai string (onChange(string)) dan menerima koma desimal; menekan minus di batas bawah pada kolom yang boleh kosong mengosongkan nilai. Modal punya footerClassName dan data-autofocus (tambahan kecil di luar spesifikasi). Tidak ada perubahan backend, API.md, rute, atau library. Pratinjau /design tidak diperbarui, Modal: requestClose memakai prop onClose langsung (bukan ref) agar lolos aturan refs React Compiler; AnimeList: throw new Error memakai { cause: err }.
+  - Berikutnya: D5B (tabel gabungan MyList), D5C, D5D, F1.

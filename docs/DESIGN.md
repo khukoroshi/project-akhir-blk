@@ -87,6 +87,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 - Cincin fokus terlihat (accent) pada semua kontrol. Hormati `prefers-reduced-motion`.
 - Pindahkan komponen lama ke `features/` hanya saat file itu memang disentuh oleh chat desain.
 - Mengubah API komponen bersama (nama atau jenis prop) wajib disertai pencarian semua pemakainya dan migrasi di tugas yang sama.
+- Select, Textarea, NumberStepper, ConfirmDialog. Perbarui juga butir Modal di bagian 11: Modal: prop open; opsional size, header, footer, sheetOnMobile.
 
 ## 8. Uji manual (ulang di akhir tiap chat desain)
 
@@ -141,5 +142,5 @@ Urutan: judul dan jumlah, Currently Watching, tabel gabungan.
 - Tabel gabungan: semua status; `<select>` status di kanan atas bagian (All, Watching, Completed, Plan to Watch, Dropped), URL ?status=... (default all, replace). Kolom: #, poster, judul (tautan), status (lencana token), skor, tipe, progres, tier, aksi. Di bawah lg menjadi daftar kartu baris. Keadaan kosong: belum ada anime (ajakan menjelajah) dan filter tanpa hasil. Urut seperti file explorer: klik nama kolom (Title, Status, Score, Type, Progress, Tier) bergantian asc dan desc, aria-sort pada kolom aktif; ?sort=...&dir=... (default added, desc, parameter dihilangkan). Kolom kosong selalu di akhir. Di bawah lg: select "Sort by" dan tombol arah di samping select status.
 - Modal edit: header berlatar poster diburamkan dan digelapkan (teks putih dengan scrim, pengecualian token), poster menjorok, judul, tombol Save. Isian: Status, Score (1-10, langkah 0,5), Episode Progress (stepper, maks = total), Tier, Notes (maks 2000, penghitung), Total Rewatches (bilangan bulat 0-999), hati placeholder (Coming soon) di samping Save, aktif di F1. Delete di kanan bawah dengan konfirmasi. Di bawah lg: lembar penuh dengan footer lengket.
 - Modal bersama: tetap prop open; tambah prop opsional (size, header) tanpa memutus pemakai lama.
-- Tidak ada perubahan backend. Start/Finish Date, rewatches, private, favorites menunggu keputusan terpisah.
+- Backend: W1 selesai (anim_rewatches). Start/Finish Date, Private, dan Custom Lists tidak dibuat. Favorites: F1.
 - Favorites (F1): hati di Detail dan modal edit; backend user_favorites dan /api/favorites; tampil di profil (D6).
