@@ -6,7 +6,7 @@ import AnimeCard from "./AnimeCard";
 import EditAnimeModal from "./EditAnimeModal";
 import Button from "../../common/Button";
 import Card from "../../common/Card";
-import ConfirmDialog from "../../common/ConfirmDialog";
+// import ConfirmDialog from "../../common/ConfirmDialog";
 import ErrorApiPage from "../../common/ErrorApiPage";
 
 import MyListCardRow from "../../../features/watchlist/MyListCardRow";
@@ -24,9 +24,9 @@ function AnimeList() {
   const [error, setError] = useState("");
   const [editingAnime, setEditingAnime] = useState(null);
 
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  // const [deleteTarget, setDeleteTarget] = useState(null);
+  // const [deleting, setDeleting] = useState(false);
+  // const [deleteError, setDeleteError] = useState("");
   const view = useMyListView();
   const [startingId, setStartingId] = useState(null);
   const [startError, setStartError] = useState("");
@@ -88,34 +88,28 @@ function AnimeList() {
   };
 
   // Row/card delete: only opens the confirmation dialog.
-  const handleDelete = (animId) => {
-    const target = animeList.find((anime) => anime.anim_id === animId);
-    if (!target) return;
-    setDeleteError("");
-    setDeleteTarget(target);
-  };
 
-  const cancelDelete = () => {
-    if (deleting) return;
-    setDeleteTarget(null);
-    setDeleteError("");
-  };
+  // const cancelDelete = () => {
+  //   if (deleting) return;
+  //   setDeleteTarget(null);
+  //   setDeleteError("");
+  // };
 
-  const confirmDelete = async () => {
-    if (!deleteTarget || deleting) return;
+  // const confirmDelete = async () => {
+  //   if (!deleteTarget || deleting) return;
 
-    setDeleting(true);
-    setDeleteError("");
+  //   setDeleting(true);
+  //   setDeleteError("");
 
-    try {
-      await deleteAnime(deleteTarget.anim_id);
-      setDeleteTarget(null);
-    } catch (err) {
-      setDeleteError(err.message);
-    } finally {
-      setDeleting(false);
-    }
-  };
+  //   try {
+  //     await deleteAnime(deleteTarget.anim_id);
+  //     setDeleteTarget(null);
+  //   } catch (err) {
+  //     setDeleteError(err.message);
+  //   } finally {
+  //     setDeleting(false);
+  //   }
+  // };
 
   // Delete from inside the edit modal (the modal shows its own inline confirmation).
   const handleDeleteFromModal = async (animId) => {
@@ -246,26 +240,16 @@ function AnimeList() {
         <PageHeader count={animeList.length} />
 
         {/* CURRENTLY WATCHING */}
-        {watchingAnime.length > 0 && (
-          <section aria-labelledby="mylist-watching-heading">
-            <SectionHeader
-              id="mylist-watching-heading"
-              title="Currently Watching"
-              count={watchingAnime.length}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {watchingAnime.map((anime) => (
+            <AnimeCard
+              key={anime.anim_id}
+              anime={anime}
+              onIncrement={handleIncrement}
+              onEdit={() => setEditingAnime(anime)}
             />
-            <div className="space-y-4">
-              {watchingAnime.map((anime) => (
-                <AnimeCard
-                  key={anime.anim_id}
-                  anime={anime}
-                  onIncrement={handleIncrement}
-                  onEdit={() => setEditingAnime(anime)}
-                  onDelete={handleDelete}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+          ))}
+        </div>
 
         {/* ALL STATUSES */}
         <section aria-labelledby="mylist-table-heading">
@@ -344,7 +328,7 @@ function AnimeList() {
       )}
 
       {/* DELETE CONFIRMATION */}
-      <ConfirmDialog
+      {/* <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Remove anime"
         message={`Remove "${deleteTarget?.anim_title ?? ""}" from your list?`}
@@ -355,7 +339,7 @@ function AnimeList() {
         error={deleteError}
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
-      />
+      /> */}
     </>
   );
 }

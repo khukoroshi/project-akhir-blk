@@ -1,225 +1,166 @@
-function AnimeCard({ anime, onIncrement, onEdit, onDelete }) {
-  const progress =
-    anime.anim_total_episode > 0
-      ? Math.min(
-          (anime.anim_current_episode / anime.anim_total_episode) * 100,
-          100,
-        )
-      : 0;
+import { Link } from "react-router-dom";
+import { getAnimeTitle } from "../../../utils/animeLabels";
+import formatIsoDate from "../../../utils/formatIsoDate";
 
-  const isCompleted =
-    anime.anim_total_episode > 0 &&
-    anime.anim_current_episode >= anime.anim_total_episode;
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+function AnimeCard({ anime, onIncrement, onEdit }) {
+  const total = anime.anim_total_episode;
+  const current = anime.anim_current_episode;
+  const hasTotal = total > 0;
+
+  const percent = hasTotal
+    ? Math.min(Math.floor((current / total) * 100), 100)
+    : 0;
+  const remaining = hasTotal ? Math.max(total - current, 0) : null;
+  const isCompleted = hasTotal && current >= total;
+
+  const title = getAnimeTitle({ romaji: anime.anim_title });
+  const addedDate = formatIsoDate(anime.anim_created_at);
+  const meta = [anime.anim_type, addedDate && `Added ${addedDate}`]
+    .filter(Boolean)
+    .join(" · ");
+
+  const remainingText =
+    remaining === 0
+      ? "All episodes watched"
+      : `${remaining} ${remaining === 1 ? "episode" : "episodes"} left`;
 
   return (
-    <div
-      className="
-        overflow-hidden
-        rounded-xl
-        border border-slate-200
-        bg-white
-        shadow-sm
-        transition
-        hover:shadow-md
-
-        dark:border-slate-800
-        dark:bg-slate-900
-      "
-    >
-      <div className="flex flex-col sm:flex-row">
-        {/* IMAGE */}
-        <div className="h-64 w-full shrink-0 sm:h-52 sm:w-36">
+    <div className="flex min-h-48 overflow-hidden rounded-md border border-border bg-subtle">
+      {/* POSTER */}
+      <div className="relative w-24 shrink-0 bg-border sm:w-32">
+        {anime.anim_img_url ? (
           <img
             src={anime.anim_img_url}
-            alt={anime.anim_title}
-            className="h-full w-full object-cover"
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover"
           />
+        ) : (
+          <div className="flex h-full items-center justify-center text-xs text-muted">
+            No image
+          </div>
+        )}
+      </div>
+
+      {/* CONTENT */}
+      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+        {/* TITLE + SCORE + TIER */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold leading-snug text-fg">
+              <Link
+                to={`/anime/${anime.external_id}`}
+                className={`break-words hover:text-accent hover:underline ${focusRing}`}
+              >
+                {title}
+              </Link>
+            </h2>
+            {meta && <p className="mt-1 text-sm text-muted">{meta}</p>}
+          </div>
+
+          <dl className="flex shrink-0 gap-5 sm:text-right">
+            <div>
+              <dt className="text-xs text-muted">My Score</dt>
+              <dd className="text-sm font-semibold text-fg">
+                {anime.anim_score != null
+                  ? `${anime.anim_score}/10`
+                  : "Not rated"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Tier</dt>
+              <dd className="text-sm font-semibold text-fg">
+                {anime.anim_tier ?? "-"}
+              </dd>
+            </div>
+          </dl>
         </div>
 
-        {/* CONTENT */}
-        <div className="flex flex-1 flex-col p-5">
-          {/* TITLE + SCORE */}
-          <div className="flex flex-col justify-between gap-3 sm:flex-row">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {anime.anim_title}
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                {anime.anim_type}
-              </p>
-            </div>
-
-            <div className="sm:text-right">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                My Score
-              </p>
-
-              <p className="font-semibold text-slate-800 dark:text-slate-200">
-                {anime.anim_score ? `⭐ ${anime.anim_score}/10` : "Not rated"}
-              </p>
-            </div>
+        {/* PROGRESS */}
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-muted">Episode</span>
+            <span className="font-medium text-fg">
+              {current} / {hasTotal ? total : "?"}
+            </span>
           </div>
 
-          {/* EPISODE */}
-          <div className="mt-5">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600 dark:text-slate-400">
-                Episode
-              </span>
-
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-slate-800 dark:text-slate-200">
-                  {anime.anim_current_episode} /{" "}
-                  {anime.anim_total_episode || "?"}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => onIncrement(anime.anim_id)}
-                  disabled={isCompleted}
-                  className="
-                    flex h-7 w-7
-                    items-center justify-center
-                    rounded-full
-                    bg-slate-900
-                    text-lg
-                    font-bold
-                    leading-none
-                    text-white
-                    transition
-                    hover:bg-slate-700
-                    disabled:cursor-not-allowed
-                    disabled:opacity-40
-
-                    dark:bg-white
-                    dark:text-slate-900
-                    dark:hover:bg-slate-200
-                  "
-                  title={isCompleted ? "Anime sudah selesai" : "Tambah episode"}
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            {/* PROGRESS BAR */}
-            {anime.anim_total_episode > 0 && (
-              <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                <div
-                  className="h-full rounded-full bg-slate-900 transition-all dark:bg-white"
-                  style={{
-                    width: `${progress}%`,
-                  }}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* TAGS */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {anime.anim_status && (
-              <span
-                className="
-                  rounded-full
-                  bg-slate-100
-                  px-3 py-1
-                  text-xs
-                  text-slate-700
-
-                  dark:bg-slate-800
-                  dark:text-slate-300
-                "
-              >
-                {anime.anim_status}
-              </span>
-            )}
-
-            {anime.anim_tier && (
-              <span
-                className="
-                  rounded-full
-                  bg-slate-100
-                  px-3 py-1
-                  text-xs
-                  font-semibold
-                  text-slate-700
-
-                  dark:bg-slate-800
-                  dark:text-slate-300
-                "
-              >
-                Tier {anime.anim_tier}
-              </span>
-            )}
-          </div>
-
-          {/* NOTES */}
-          {anime.anim_personal_notes && (
+          {hasTotal && (
             <div
-              className="
-                mt-4
-                rounded-lg
-                bg-slate-50
-                p-3
-
-                dark:bg-slate-800/60
-              "
+              role="progressbar"
+              aria-label={`Progress for ${title}`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              className="mt-2 h-2 overflow-hidden rounded-full bg-border"
             >
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                My Notes
-              </p>
-
-              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300">
-                {anime.anim_personal_notes}
-              </p>
+              <div
+                className="h-full rounded-full bg-accent-emphasis transition-all motion-reduce:transition-none"
+                style={{ width: `${percent}%` }}
+              />
             </div>
           )}
 
-          {/* ACTION */}
-          <div className="mt-5 flex gap-2">
+          <p className="mt-1.5 text-xs text-muted">
+            {hasTotal
+              ? `${percent}% watched · ${remainingText}`
+              : "Total episodes unknown"}
+          </p>
+        </div>
+
+        {/* STATUS */}
+        {anime.anim_status && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <span className="rounded-full border border-accent px-2.5 py-0.5 text-xs font-medium capitalize text-accent">
+              {anime.anim_status}
+            </span>
+          </div>
+        )}
+
+        {/* NOTES (plain text preview) */}
+        <div className="mt-4 rounded-md border border-border bg-canvas p-3">
+          {anime.anim_personal_notes ? (
+            <>
+              <p className="text-xs font-semibold text-muted">My Notes</p>
+              <p className="mt-1 line-clamp-2 break-words text-sm text-fg">
+                {anime.anim_personal_notes}
+              </p>
+            </>
+          ) : (
             <button
               type="button"
               onClick={onEdit}
-              className="
-                rounded-lg
-                bg-slate-900
-                px-4 py-2
-                text-sm
-                font-medium
-                text-white
-                transition
-                hover:bg-slate-700
-
-                dark:bg-white
-                dark:text-slate-900
-                dark:hover:bg-slate-200
-              "
+              className={`text-sm text-accent hover:underline ${focusRing}`}
             >
-              Edit
+              Add a note
             </button>
+          )}
+        </div>
 
-            <button
-              type="button"
-              onClick={() => onDelete(anime.anim_id)}
-              className="
-                rounded-lg
-                border border-red-300
-                px-4 py-2
-                text-sm
-                font-medium
-                text-red-600
-                transition
-                hover:bg-red-50
+        {/* ACTIONS */}
+        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+          <button
+            type="button"
+            onClick={() => onIncrement(anime.anim_id)}
+            disabled={isCompleted}
+            aria-label={`Add one episode to ${title}`}
+            title={isCompleted ? "All episodes watched" : "Add one episode"}
+            className={`h-11 rounded-md bg-accent-emphasis px-4 text-sm font-medium text-on-accent transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+          >
+            +1 episode
+          </button>
 
-                dark:border-red-500/30
-                dark:text-red-400
-                dark:hover:bg-red-500/10
-              "
-            >
-              Delete
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Edit ${title}`}
+            className={`h-11 rounded-md border border-border-strong px-4 text-sm font-medium text-fg transition hover:bg-canvas ${focusRing}`}
+          >
+            Edit
+          </button>
         </div>
       </div>
     </div>
