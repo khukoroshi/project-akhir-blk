@@ -17,6 +17,7 @@ import useMyListView, {
   STATUS_FILTERS,
 } from "../../../features/watchlist/useMyListView";
 import { sortAnime } from "../../../features/watchlist/sortAnime";
+import { getLayoutClasses } from "../../../utils/catalogLayout";
 
 function AnimeList() {
   const [animeList, setAnimeList] = useState([]);
@@ -28,6 +29,8 @@ function AnimeList() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const view = useMyListView();
+  const [startingId, setStartingId] = useState(null);
+  const [startError, setStartError] = useState("");
 
   useEffect(() => {
     const fetchAnimeList = async () => {
@@ -142,6 +145,32 @@ function AnimeList() {
       throw new Error(err.response?.data?.message || "Failed to update anime", {
         cause: err,
       });
+    }
+  };
+
+  // =========================
+  // START WATCHING (plan to watch -> watching)
+  // =========================
+  // PUT is a full update, so the current values are sent back with the new status.
+  // rewatches is not sent, so the stored value stays the same.
+  const handleStartWatching = async (anime) => {
+    if (startingId !== null) return;
+
+    setStartingId(anime.anim_id);
+    setStartError("");
+
+    try {
+      await handleUpdate(anime.anim_id, {
+        eps: anime.anim_current_episode,
+        status: "watching",
+        tier: anime.anim_tier ?? null,
+        score: anime.anim_score ?? null,
+        notes: anime.anim_personal_notes ?? null,
+      });
+    } catch (err) {
+      setStartError(err.message);
+    } finally {
+      setStartingId(null);
     }
   };
 
@@ -270,22 +299,33 @@ function AnimeList() {
             </Card>
           ) : (
             <>
+              {startError && (
+                <p
+                  role="alert"
+                  className="mb-3 text-sm font-medium text-danger"
+                >
+                  {startError}
+                </p>
+              )}
+
               <MyListTable
                 animeList={visibleAnime}
                 sort={view.sort}
                 dir={view.dir}
                 onSort={view.toggleSort}
                 onEdit={setEditingAnime}
-                onDelete={handleDelete}
+                onStart={handleStartWatching}
+                startingId={startingId}
               />
 
-              <ul className="space-y-3 lg:hidden">
+              <ul className={`${getLayoutClasses("grid")} lg:hidden`}>
                 {visibleAnime.map((anime) => (
                   <MyListCardRow
                     key={anime.anim_id}
                     anime={anime}
                     onEdit={setEditingAnime}
-                    onDelete={handleDelete}
+                    onStart={handleStartWatching}
+                    startingId={startingId}
                   />
                 ))}
               </ul>

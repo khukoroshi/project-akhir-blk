@@ -68,13 +68,40 @@ export function sourceLabel(source) {
 }
 
 const WATCH_STATUS = {
-  watching: { label: "Watching", tone: "accent" },
-  completed: { label: "Completed", tone: "success" },
-  "plan to watch": { label: "Plan to Watch", tone: "attention" },
-  dropped: { label: "Dropped", tone: "danger" },
+  watching: {
+    label: "Watching",
+    tone: "accent",
+    bar: "border-l-accent",
+    text: "text-accent",
+  },
+  completed: {
+    label: "Completed",
+    tone: "success",
+    bar: "border-l-success",
+    text: "text-success",
+  },
+  "plan to watch": {
+    label: "Plan to Watch",
+    tone: "attention",
+    bar: "border-l-attention",
+    text: "text-attention",
+  },
+  dropped: {
+    label: "Dropped",
+    tone: "danger",
+    bar: "border-l-danger",
+    text: "text-danger",
+  },
 };
 
 // Watchlist status (user_anime), not the AniList airing status.
 export function watchStatus(status) {
-  return WATCH_STATUS[status] ?? { label: status || "-", tone: "neutral" };
+  return (
+    WATCH_STATUS[status] ?? {
+      label: status || "-",
+      tone: "neutral",
+      bar: "border-l-border",
+      text: "text-muted",
+    }
+  );
 }

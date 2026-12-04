@@ -1,16 +1,27 @@
 import { Link } from "react-router-dom";
 import Badge from "../../components/common/Badge";
-import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
-import { ArrowDown, ArrowUp } from "../../components/common/icons";
+import {
+  ArrowDown,
+  ArrowUp,
+  Pencil,
+  Play,
+} from "../../components/common/icons";
 import { watchStatus } from "../../utils/animeLabels";
+import cx from "../../utils/cx";
 import { formatIsoDate } from "../../utils/formatDate";
-import { Poster, Progress } from "./MyListParts";
+import { IconAction, Poster, Progress } from "./MyListParts";
 import { SORT_OPTIONS } from "./sortAnime";
 
-const ACTION_CLASS = "min-h-11!";
-
-function SortHeader({ label, column, sort, dir, onSort }) {
+function SortHeader({
+  label,
+  column,
+  sort,
+  dir,
+  onSort,
+  ariaLabel,
+  center = false,
+}) {
   const active = sort === column;
   const ariaSort = active
     ? dir === "asc"
@@ -23,16 +34,21 @@ function SortHeader({ label, column, sort, dir, onSort }) {
     <th
       scope="col"
       aria-sort={ariaSort}
-      className="px-3 py-1 text-left font-semibold"
+      className={cx(
+        "px-3 py-1 font-semibold",
+        center ? "w-16 text-center" : "text-left",
+      )}
     >
       <button
         type="button"
         onClick={() => onSort(column)}
-        className={
-          "inline-flex min-h-11 items-center gap-1 rounded-md px-1 hover:text-accent " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-          (active ? "text-fg" : "text-muted")
-        }
+        aria-label={ariaLabel}
+        title={ariaLabel}
+        className={cx(
+          "inline-flex min-h-11 items-center gap-1 rounded-md px-1 hover:text-accent",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          active ? "text-fg" : "text-muted",
+        )}
       >
         {label}
         {active && <Icon size={14} aria-hidden="true" />}
@@ -41,28 +57,65 @@ function SortHeader({ label, column, sort, dir, onSort }) {
   );
 }
 
-function Row({ anime, index, onEdit, onDelete }) {
+function Row({ anime, index, onEdit, onStart, startingId }) {
   const status = watchStatus(anime.anim_status);
+  const isPlan = anime.anim_status === "plan to watch";
+  const notes = anime.anim_personal_notes?.trim() || "";
 
   return (
-    <tr className="border-b border-border last:border-b-0 hover:bg-border/30">
-      <td className="px-3 py-2 text-center tabular-nums text-muted">
+    <tr className="group border-b border-border last:border-b-0 hover:bg-border/30">
+      {/* The left bar shows the status colour; the text is in the title cell for screen readers. */}
+      <td
+        className={cx(
+          "w-16 border-l-4 px-3 py-2 text-center tabular-nums text-muted",
+          status.bar,
+        )}
+      >
         {index + 1}
       </td>
+
       <td className="px-3 py-2">
-        <Poster src={anime.anim_img_url} className="aspect-[2/3] w-12" />
+        <div className="relative w-12 overflow-hidden rounded-md">
+          <Poster src={anime.anim_img_url} className="aspect-[2/3] w-12" />
+
+          {/* Hover/focus actions on top of the poster (white on dark scrim: token exception). */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
+            {isPlan && (
+              <IconAction
+                label={`Start watching ${anime.anim_title}`}
+                loading={startingId === anime.anim_id}
+                disabled={startingId !== null}
+                onClick={() => onStart(anime)}
+              >
+                <Play size={16} aria-hidden="true" className="fill-current" />
+              </IconAction>
+            )}
+            <IconAction
+              label={`Edit ${anime.anim_title}`}
+              onClick={() => onEdit(anime)}
+            >
+              <Pencil size={16} aria-hidden="true" />
+            </IconAction>
+          </div>
+        </div>
       </td>
-      <td className="min-w-56 max-w-xs px-3 py-2">
+
+      <td className="min-w-56 max-w-sm px-3 py-2">
         <Link
           to={`/anime/${anime.external_id}`}
           className="rounded-sm font-semibold text-fg hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
         >
           {anime.anim_title}
         </Link>
+        <span className="sr-only"> Status: {status.label}.</span>
+        {notes && (
+          <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs text-muted">
+            <span className="sr-only">Notes: </span>
+            {notes}
+          </p>
+        )}
       </td>
-      <td className="px-3 py-2">
-        <Badge tone={status.tone}>{status.label}</Badge>
-      </td>
+
       <td className="px-3 py-2 text-fg">
         {anime.anim_score != null ? (
           <>
@@ -89,28 +142,6 @@ function Row({ anime, index, onEdit, onDelete }) {
       <td className="whitespace-nowrap px-3 py-2 text-muted">
         {formatIsoDate(anime.anim_created_at)}
       </td>
-      <td className="px-3 py-2">
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            className={ACTION_CLASS}
-            aria-label={`Edit ${anime.anim_title}`}
-            onClick={() => onEdit(anime)}
-          >
-            Edit
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            className={ACTION_CLASS}
-            aria-label={`Delete ${anime.anim_title}`}
-            onClick={() => onDelete(anime.anim_id)}
-          >
-            Delete
-          </Button>
-        </div>
-      </td>
     </tr>
   );
 }
@@ -121,7 +152,8 @@ export default function MyListTable({
   dir,
   onSort,
   onEdit,
-  onDelete,
+  onStart,
+  startingId,
 }) {
   const sortLabel =
     SORT_OPTIONS.find((option) => option.value === sort)?.label ?? "Added";
@@ -136,29 +168,24 @@ export default function MyListTable({
           </caption>
           <thead>
             <tr className="border-b border-border">
-              <th
-                scope="col"
-                className="w-12 px-3 py-1 text-center font-semibold text-muted"
-              >
-                #
-              </th>
+              {/* "#" has no sort of its own, so it sorts by status. */}
+              <SortHeader
+                label="#"
+                column="status"
+                ariaLabel="Sort by status"
+                center
+                {...header}
+              />
               <th scope="col" className="w-20 px-3 py-1">
                 <span className="sr-only">Poster</span>
               </th>
               <SortHeader label="Title" column="title" {...header} />
-              <SortHeader label="Status" column="status" {...header} />
               <SortHeader label="Score" column="score" {...header} />
               <SortHeader label="Type" column="type" {...header} />
               <SortHeader label="Progress" column="progress" {...header} />
               <SortHeader label="Tier" column="tier" {...header} />
               <SortHeader label="Rewatches" column="rewatches" {...header} />
               <SortHeader label="Added" column="added" {...header} />
-              <th
-                scope="col"
-                className="px-3 py-1 text-right font-semibold text-muted"
-              >
-                Actions
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -168,7 +195,8 @@ export default function MyListTable({
                 anime={anime}
                 index={index}
                 onEdit={onEdit}
-                onDelete={onDelete}
+                onStart={onStart}
+                startingId={startingId}
               />
             ))}
           </tbody>

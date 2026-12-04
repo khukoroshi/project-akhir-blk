@@ -1,4 +1,5 @@
 import cx from "../../utils/cx";
+import { LoaderCircle } from "../../components/common/icons";
 
 export function Poster({ src, className = "" }) {
   if (!src) {
@@ -40,5 +41,44 @@ export function Progress({ current, total }) {
         </div>
       )}
     </div>
+  );
+}
+
+const ICON_SIZES = { sm: "size-8", lg: "size-11" };
+
+// Round icon button for use on top of a poster (white on dark scrim).
+export function IconAction({
+  label,
+  onClick,
+  loading = false,
+  disabled = false,
+  size = "sm",
+  children,
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
+      onClick={onClick}
+      className={cx(
+        "inline-flex items-center justify-center rounded-full bg-black/75 text-white transition-colors motion-reduce:transition-none",
+        "enabled:hover:bg-accent-emphasis focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+        "disabled:cursor-not-allowed disabled:opacity-60",
+        ICON_SIZES[size],
+      )}
+    >
+      {loading ? (
+        <LoaderCircle
+          size={16}
+          aria-hidden="true"
+          className="animate-spin motion-reduce:animate-none"
+        />
+      ) : (
+        children
+      )}
+    </button>
   );
 }

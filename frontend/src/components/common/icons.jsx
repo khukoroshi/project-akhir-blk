@@ -31,4 +31,6 @@ export {
   Heart,
   ArrowUp,
   ArrowDown,
+  Repeat,
+  StickyNote,
 } from "lucide-react";
