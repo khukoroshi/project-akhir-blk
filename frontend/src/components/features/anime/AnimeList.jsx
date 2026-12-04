@@ -13,9 +13,8 @@ import MyListCardRow from "../../../features/watchlist/MyListCardRow";
 import MyListControls from "../../../features/watchlist/MyListControls";
 import MyListSkeleton from "../../../features/watchlist/MyListSkeleton";
 import MyListTable from "../../../features/watchlist/MyListTable";
-import useMyListView, {
-  STATUS_FILTERS,
-} from "../../../features/watchlist/useMyListView";
+import useMyListView from "../../../features/watchlist/useMyListView";
+import { STATUS_FILTERS } from "../../../features/watchlist/statusFilters";
 import { sortAnime } from "../../../features/watchlist/sortAnime";
 import { getLayoutClasses } from "../../../utils/catalogLayout";
 

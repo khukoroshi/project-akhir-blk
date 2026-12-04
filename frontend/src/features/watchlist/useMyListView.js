@@ -1,33 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { SORT_OPTIONS } from "./sortAnime";
-
-export const STATUS_FILTERS = [
-  { value: "all", label: "All", heading: "All anime", apiStatus: null },
-  {
-    value: "watching",
-    label: "Watching",
-    heading: "Watching",
-    apiStatus: "watching",
-  },
-  {
-    value: "completed",
-    label: "Completed",
-    heading: "Completed",
-    apiStatus: "completed",
-  },
-  {
-    value: "plan",
-    label: "Plan to Watch",
-    heading: "Plan to Watch",
-    apiStatus: "plan to watch",
-  },
-  {
-    value: "dropped",
-    label: "Dropped",
-    heading: "Dropped",
-    apiStatus: "dropped",
-  },
-];
+import { STATUS_FILTERS } from "./statusFilters";
 
 const DEFAULT_STATUS = "all";
 const DEFAULT_SORT = "added";

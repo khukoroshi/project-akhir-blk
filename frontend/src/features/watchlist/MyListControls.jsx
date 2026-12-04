@@ -2,7 +2,7 @@ import Button from "../../components/common/Button";
 import Select from "../../components/common/Select";
 import { ArrowDown, ArrowUp } from "../../components/common/icons";
 import { SORT_OPTIONS } from "./sortAnime";
-import { STATUS_FILTERS } from "./useMyListView";
+import { STATUS_FILTERS } from "./statusFilters";
 
 export default function MyListControls({
   status,
