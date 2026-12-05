@@ -9,6 +9,7 @@ import { authRoutes } from "./modules/auth/index.mjs";
 import { createWatchlistRoutes } from "./modules/watchlist/index.mjs";
 import { catalogRoutes } from "./modules/anime/index.mjs";
 import { createUsersRoutes } from "./modules/users/index.mjs";
+import { createFavoritesRoutes } from "./modules/favorites/index.mjs";
 
 export const createApp = ({
   rateLimit = env.rateLimit,
@@ -33,6 +34,7 @@ export const createApp = ({
   app.use("/api/auth", authRoutes);
   app.use("/api/anime", createWatchlistRoutes(limiters));
   app.use("/api/users", createUsersRoutes(limiters));
+  app.use("/api/favorites", createFavoritesRoutes(limiters));
   app.use("/api/catalog", catalogRoutes);
 
   // Endpoint utama

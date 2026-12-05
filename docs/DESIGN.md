@@ -56,7 +56,7 @@ Status watchlist: watching = accent, completed = success, dropped = danger, plan
 
 ## 5. Aksen profil
 
-- Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, migrasi berikutnya (007 setelah W1)). Nilai warna tidak pernah datang dari pengguna.
+- Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, migrasi berikutnya (008 setelah F1A)). Nilai warna tidak pernah datang dari pengguna.
 - Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global.
 - Dipakai untuk elemen dekoratif (garis header, batang statistik, tombol di halaman itu). Bukan untuk teks panjang.
 
@@ -114,7 +114,8 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | selesai                                  |
 | D5D  | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | selesai                                  |
 | D4B  | (opsional) field tambahan Detail di backend                                                  | belum                                    |
-| F1   | Favorites: backend dan hati yang berfungsi di Detail dan modal                               | belum                                    |
+| F1A  | backend favorit anime                                                                        | selesai                                  |
+| F1B  | hati berfungsi di Detail dan modal edit                                                      | belum                                    |
 | D6   | Profil, edit profil, aksen (plus backend 007)                                                | belum                                    |
 | D7   | Login dan Register                                                                           | belum                                    |
 | D8   | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |

@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-04.
+> Terakhir diperbarui: 2026-12-05.
 
 ## 1. Konvensi Umum
 
@@ -38,16 +38,17 @@ Saat `NODE_ENV=development`, response error juga memuat `stack`.
 
 Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "error", "message": "Too many ... Try again in N minutes." }`, Bila sisa waktu kurang dari 60 detik, pesan memakai detik (mis. 'Try again in 30 seconds'). Retry-After tetap dalam detik., dan header `Retry-After` (detik). Header standar `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` ikut dikirim. Batas dihitung per jendela waktu dan nilainya bisa diubah lewat env server (nilai di bawah adalah default).
 
-| Endpoint                                                                      | Batas          | Kunci       | Catatan                                                    |
-| ----------------------------------------------------------------------------- | -------------- | ----------- | ---------------------------------------------------------- |
-| Semua `/api/*`                                                                | 600 / 15 menit | IP          | batas global                                               |
-| `POST /auth/login`                                                            | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                             |
-| `POST /auth/login`                                                            | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                             |
-| `POST /auth/register`                                                         | 10 / 60 menit  | IP          | semua percobaan dihitung                                   |
-| `GET /catalog/anime`, `GET /catalog/anime/featured`, `GET /catalog/anime/:id` | 60 / 1 menit   | IP          | satu batas untuk ketiga endpoint                           |
-| `POST /anime`                                                                 | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                            |
-| `PUT /users/profile`                                                          | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                            |
-| `POST` / `DELETE /users/:username/follow`                                     | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung |
+| Endpoint                                                                      | Batas          | Kunci       | Catatan                                                                                 |
+| ----------------------------------------------------------------------------- | -------------- | ----------- | --------------------------------------------------------------------------------------- |
+| Semua `/api/*`                                                                | 600 / 15 menit | IP          | batas global                                                                            |
+| `POST /auth/login`                                                            | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
+| `POST /auth/login`                                                            | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
+| `POST /auth/register`                                                         | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
+| `GET /catalog/anime`, `GET /catalog/anime/featured`, `GET /catalog/anime/:id` | 60 / 1 menit   | IP          | satu batas untuk ketiga endpoint                                                        |
+| `POST /anime`                                                                 | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+| `PUT /users/profile`                                                          | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+| `POST` / `DELETE /users/:username/follow`                                     | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
+| `PUT` / `DELETE /favorites/anime/:externalId`                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
 
 Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
 
@@ -193,6 +194,38 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Error:** sama seperti POST (400 diri sendiri memakai pesan yang sama)
 - **Catatan:** idempotent: berhenti mengikuti saat tidak mengikuti tetap 200.
 
+### Favorit Anime (semua endpoint di bawah wajib auth)
+
+> Maksimum **10** anime favorit per user. Kunci favorit = `externalId` (ID AniList), bukan `anim_id`; favorit independen dari watchlist (menghapus salah satunya tidak memengaruhi yang lain).
+> Saat ini endpoint hanya melayani pemilik sesi. Visibilitas favorit ke pengguna lain mengikuti privasi profil dan akan ditentukan di D6.
+> Bentuk objek `FavoriteAnime`:
+> `{ externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, favoritedAt: string (ISO 8601) }`
+
+#### `GET /favorites/anime`
+
+- **Auth:** ya
+- **Sukses 200:** `results`, `limit` (selalu 10), `data: [FavoriteAnime]`, terbaru dulu.
+- **Error:** 401 belum login, 429 pembatas laju global
+- **Catatan:** `title`, `imgUrl`, `type`, `totalEpisodes` diambil dari katalog (bukan dari AniList saat itu juga).
+
+#### `PUT /favorites/anime/:externalId`
+
+- **Auth:** ya (CSRF wajib)
+- **Param:** `externalId` bilangan bulat positif, maks 2147483647 (selain itu 400)
+- **Body:** tidak ada
+- **Sukses 200:** `data: { externalId, isFavorite: true }`
+- **Error:** 400 `externalId` tidak valid, 401 belum login, 403 Invalid CSRF token, 404 anime tidak ada di AniList (hanya bila baris katalog belum ada), 409 "You can have at most 10 favorite anime", 429 pembatas laju server (60 per 15 menit per user, dibagi dengan DELETE) atau AniList membatasi, 502 / 504 AniList gagal atau timeout (hanya bila baris katalog belum ada)
+- **Catatan:** idempotent, bukan toggle. Urutan: bila sudah favorit, langsung 200 (tanpa menghitung ulang dan tanpa AniList). Bila belum favorit dan sudah 10, 409 tanpa memanggil AniList. Lainnya: katalog diisi server dari AniList dengan fungsi yang sama seperti `POST /anime` (hanya bila baris belum ada atau lebih tua dari 7 hari, penyegaran yang gagal pada baris yang sudah ada tidak menjadi error). Penghitungan akhir dilakukan di dalam transaksi dengan kunci per user, jadi permintaan paralel tidak bisa melewati batas. Tidak memengaruhi watchlist.
+
+#### `DELETE /favorites/anime/:externalId`
+
+- **Auth:** ya (CSRF wajib)
+- **Param:** sama seperti PUT
+- **Body:** tidak ada
+- **Sukses 200:** `data: { externalId, isFavorite: false }`
+- **Error:** 400 `externalId` tidak valid, 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (dibagi dengan PUT)
+- **Catatan:** idempotent: tetap 200 meski anime itu bukan favorit. Tidak pernah memanggil AniList.
+
 ### Katalog AniList (publik, tanpa auth)
 
 #### `GET /catalog/anime?q=<kata kunci>&page=<n>&filter=<kategori>`
@@ -282,3 +315,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-11-25: Watchlist (T1): `anim_title` kini romaji (fallback english, lalu native), sebelumnya english dahulu. Bentuk objek `Anime` dan endpoint lain tidak berubah.
 - 2026-11-26: L2A: semua pesan server diterjemahkan ke bahasa Inggris (teks saja). Pesan batas laju memakai detik bila sisa waktu < 60 detik. Kode status, field, dan struktur tidak berubah.
 - 2026-12-01: Watchlist (W1): objek `Anime` bertambah `anim_rewatches` (number, 0-999, default 0) di GET list, GET detail, POST, PUT, PATCH. PUT /anime/:anim_id menerima `rewatches` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). POST /anime tetap menolak `rewatches`. Kontrak lain tidak berubah.
+- 2026-12-05: Favorit anime (F1A): GET /favorites/anime, PUT dan DELETE /favorites/anime/:externalId (auth + CSRF, idempotent, maks 10 favorit per user, 409 bila penuh, pembatas laju 60/15 menit per user bersama untuk PUT dan DELETE). Kontrak lain tidak berubah.
