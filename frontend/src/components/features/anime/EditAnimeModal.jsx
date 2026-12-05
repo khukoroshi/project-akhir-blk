@@ -5,8 +5,9 @@ import Button from "../../common/Button";
 import Select from "../../common/Select";
 import Textarea from "../../common/Textarea";
 import NumberStepper from "../../common/NumberStepper";
-import { Heart, X } from "../../common/icons";
+import { X } from "../../common/icons";
 import cx from "../../../utils/cx";
+import FavoriteButton from "../../../features/favorites/FavoriteButton";
 
 const WHOLE = /^\d+$/;
 
@@ -160,10 +161,10 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
             <img
               src={anime.anim_img_url}
               alt=""
-              className="aspect-[2/3] w-full rounded-md border border-border object-cover shadow-md"
+              className="aspect-2/3 w-full rounded-md border border-border object-cover shadow-md"
             />
           ) : (
-            <div className="aspect-[2/3] w-full rounded-md border border-border bg-canvas" />
+            <div className="aspect-2/3 w-full rounded-md border border-border bg-canvas" />
           )}
         </div>
 
@@ -175,26 +176,11 @@ function EditAnimeModal({ anime, onClose, onSave, onDelete }) {
         </h2>
 
         <div className="flex shrink-0 items-center gap-1 self-start">
-          <div className="group relative">
-            <button
-              type="button"
-              aria-disabled="true"
-              aria-label="Favorites (coming soon)"
-              onClick={(event) => event.preventDefault()}
-              className={cx(
-                "inline-flex size-11 cursor-not-allowed items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-accent lg:size-8",
-                hasImage ? "text-white/70" : "text-muted",
-              )}
-            >
-              <Heart size={18} aria-hidden="true" />
-            </button>
-            <span
-              role="tooltip"
-              className="pointer-events-none absolute top-full right-0 z-20 mt-1 hidden rounded-md border border-border bg-canvas px-2 py-1 text-xs whitespace-nowrap text-fg shadow-md group-focus-within:block group-hover:block"
-            >
-              Favorites coming soon
-            </span>
-          </div>
+          <FavoriteButton
+            externalId={anime.external_id}
+            appearance="icon"
+            onImage={hasImage}
+          />
 
           <div className="hidden lg:block">
             <Button

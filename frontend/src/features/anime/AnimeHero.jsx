@@ -1,13 +1,7 @@
 import { useState } from "react";
 
 import EditAnimeModal from "../../components/features/anime/EditAnimeModal";
-import {
-  Check,
-  Heart,
-  Pencil,
-  Play,
-  Star,
-} from "../../components/common/icons";
+import { Check, Pencil, Play, Star } from "../../components/common/icons";
 import {
   formatLabel,
   getAnimeTitle,
@@ -20,6 +14,7 @@ import Button from "../../components/common/Button";
 import useAddToList from "../watchlist/useAddToList";
 import AnimeScoreCard from "./AnimeScoreCard";
 import ComingSoonButton from "./ComingSoonButton";
+import FavoriteButton from "../favorites/FavoriteButton";
 
 const STATUS_TONES = {
   RELEASING: "success",
@@ -148,13 +143,11 @@ function AnimeHero({ anime }) {
             <ComingSoonButton label="Watch trailer" variant="danger">
               <Play size={18} aria-hidden="true" />
             </ComingSoonButton>
-            <ComingSoonButton
-              label="Favorite"
-              variant="secondary"
-              className="text-muted"
-            >
-              <Heart size={18} aria-hidden="true" />
-            </ComingSoonButton>
+            <FavoriteButton
+              key={anime.id}
+              externalId={anime.id}
+              appearance="button"
+            />
           </div>
         </div>
 
