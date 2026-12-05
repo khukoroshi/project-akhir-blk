@@ -1,6 +1,6 @@
 # BRIEFING — melanjutkan kerja AniSphere di chat baru
 
-> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md, API.md, DESIGN.md, dan PRD). Dibuat 2026-12-03.
+> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md, API.md, DESIGN.md, dan PRD). Diperbarui 2026-12-05.
 
 ## Proyek
 
@@ -25,11 +25,11 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 ## Kondisi (2026-12-05)
 
-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (Total Rewatches, migrasi 006), D5A (modal edit baru dan komponen Select, Textarea, NumberStepper, ConfirmDialog), W1, D5A, D5B, D5C.
+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (Total Rewatches, migrasi 006), D5A, D5B, D5C, D5D. Berikutnya: F1 (migrasi 007), D4B (opsional), D6 (migrasi 008 untuk aksen profil), D7, D8, L3, lalu Phase 3.
 Berikutnya: D5D, D4B (opsional), F1, D6 (migrasi 007 untuk aksen profil), D7, D8, L3, lalu Phase 3.
 Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
 
-## Keputusan MyList (D5B sampai D5D)
+## Keputusan MyList (D5B sampai D5D) (selesai)
 
 - Satu tabel gabungan semua status. Select status di kanan atas bagian tabel (All, Watching, Completed, Plan to Watch, Dropped), URL ?status= (all default; plan untuk plan to watch).
 - Urut seperti file explorer: klik nama kolom bergantian asc dan desc, aria-sort pada kolom aktif; URL ?sort=...&dir=... (default added, desc). Nilai kosong selalu di akhir. Di bawah lg: select "Sort by" dan tombol arah.

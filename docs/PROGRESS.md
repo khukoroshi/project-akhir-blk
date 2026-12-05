@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5C selesai. L1 selesai (kerangka).
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka).
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D5D; lalu F1, D6, D7, D8.
+- **Berikutnya:** DF1; lalu D4B (opsional), D6, D7, D8.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -41,18 +41,17 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D.
 
 Urutan yang tersisa:
 
-1. D5D: WatchlistProvider ("In your list" di Detail) dan ikon hati (placeholder favorites).
-2. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
-3. F1: Favorites (backend user_favorites dan /api/favorites; hati berfungsi di Detail dan modal edit).
-4. D6: Profil, edit profil, aksen profil (backend migrasi 007), favorites di profil.
-5. D7: Login dan Register.
-6. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-7. L3: pesan 500 generik di produksi.
-8. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+1. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
+2. F1: Favorites (backend user_favorites dan /api/favorites; hati berfungsi di Detail dan modal edit) (migrasi 007).
+3. D6: Profil, edit profil, aksen profil (backend migrasi 008), favorites di profil.
+4. D7: Login dan Register.
+5. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+6. L3: pesan 500 generik di produksi.
+7. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
 
 ## 5. Pengingat dan Utang Penting
 
@@ -61,10 +60,11 @@ Urutan yang tersisa:
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik).
 - Detail (D4B): sidebar membaca season, seasonYear, popularity, favourites, source, studios, externalLinks (dan trailer) dari GET /catalog/anime/:id; bila tampil "-" untuk anime yang seharusnya punya data, perluas query AniList di backend dan perbarui API.md. Trailer, Relations, Characters, dan Favorites masih placeholder.
-- Detail belum tahu apakah anime sudah ada di list saat dibuka ("In your list" muncul setelah tambah atau 409). Ditangani D5D.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
+- FeaturedSlide (Home) masih memakai state "In your list" lokal, belum memakai WatchlistProvider; rapikan di D8 atau tugas kecil.
+- Alert +1 episode di MyList masih memakai window alert; ganti di D8. Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
 
 ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
 
@@ -95,12 +95,11 @@ Urutan yang tersisa:
 - **2026-12-04** — D5C (Currently Watching diperkaya)
   - Selesai: AnimeCard dibangun ulang berbasis token (tanpa slate/dark:): poster kiri (w-24, sm:w-32; fallback "No image"), judul tautan ke /anime/<external_id> lewat getAnimeTitle({ romaji: anim_title }), baris tipe dan "Added <tanggal>", My Score dan Tier di kanan atas, progres (bar role="progressbar", persen dibulatkan ke bawah, sisa episode, "Total episodes unknown" bila total 0), lencana status, pratinjau catatan 2 baris (teks biasa) atau tautan "Add a note", tombol "+1 episode" dan Edit (tinggi 44px, cincin fokus accent). Tombol Delete dihapus dari kartu (keputusan D5B: hapus lewat modal edit). Grid Currently Watching: 1 kolom di bawah lg, 2 kolom di lg ke atas. Teks kartu berbahasa Inggris.
   - File diubah: frontend/src/components/features/anime/{AnimeCard,AnimeList}.jsx
-  - File baru: frontend/src/utils/formatIsoDate.js
-  - Keputusan baru: formatIsoDate(iso) membungkus formatDate (UTC) dan mengembalikan null bila tidak valid; utang "helper tanggal ISO" di bagian 5 selesai. Prop onDelete dihapus dari AnimeCard (satu-satunya pemakai: AnimeList). Tier tampil sekali (kanan atas), tanpa lencana tier terpisah. Judul watchlist dibungkus getAnimeTitle({ romaji }) hanya demi fallback "Untitled". Tanpa perubahan backend, API.md, rute, atau library.
-  - Berikutnya: D5B (tabel gabungan MyList) dan D5D (WatchlistProvider, hati placeholder), lalu F1. Pada DESIGN.md bagian 9, ubah status D5C jadi "selesai".
+  - Keputusan baru: formatIsoDate disatukan di utils/formatDate.js (named export; tidak valid mengembalikan "-"); AnimeCard menyembunyikan baris "Added" bila anim_created_at kosong.
+  - Berikutnya: D5D (WatchlistProvider, hati placeholder), lalu F1..
 - **2026-12-05** — D5D (WatchlistProvider, "In your list" di Detail, hati placeholder)
   - Selesai: WatchlistProvider menyimpan seluruh daftar milik pengguna (GET /anime) satu kali per sesi login. Daftar dikosongkan saat logout dan tanpa request saat anonim. Data terikat user.id agar tidak bocor antar akun. Menyediakan items, loading, error, findByExternalId (Number), add, update, increment, remove, refresh. AnimeList berhenti fetch sendiri dan membaca dari provider (tampilan dan perilaku MyList sama). useAddToList memakai provider.add dan memanggil refresh() saat 409. AnimeHero: bila anime sudah ada di list tampil Badge "In your list: <status>" (nada dari watchStatus) dan tombol "Edit entry" yang membuka EditAnimeModal; bila belum, tombol tambah seperti sebelumnya (nonaktif selama daftar dimuat). Bookmark di Detail diganti hati "Favorite" (placeholder, tanpa request).
   - File diubah: frontend/src/main.jsx, frontend/src/features/watchlist/useAddToList.js, frontend/src/components/features/anime/AnimeList.jsx (hapus fetch, state daftar, deleteAnime, dan blok komentar ConfirmDialog), frontend/src/features/anime/AnimeHero.jsx, frontend/src/components/common/icons.jsx (hapus Bookmark)
   - File baru: frontend/src/features/watchlist/{WatchlistContext.js, WatchlistProvider.jsx, useWatchlist.js}
   - Keputusan baru: mutasi provider melempar Error(message) dengan properti .status (pesan server atau fallback Inggris). Alert +1 episode di MyList dipertahankan (perilaku lama). Daftar di-cache selama sesi; perubahan dari perangkat lain baru terlihat setelah refresh halaman. Bila add selesai saat muat awal belum rampung, provider memanggil refresh() sekali. FeaturedSlide (Home) tidak diubah dan tetap memakai state "In your list" lokal. Tanpa perubahan backend, API.md, rute, atau library.
-  - Berikutnya: F1 (Favorites: backend user_favorites dan /api/favorites; hati di AnimeHero dan EditAnimeModal berfungsi), D4B (opsional, field tambahan Detail di backend), lalu D6, D7, D8. Hapus butir utang "Detail belum tahu apakah anime sudah ada di list" dari bagian 5 PROGRESS.md. Pada DESIGN.md bagian 9, ubah status D5D jadi "selesai".
+  - Berikutnya: F1 (Favorites: backend user_favorites dan /api/favorites; hati di AnimeHero dan EditAnimeModal berfungsi), D4B (opsional), lalu D6, D7, D8.

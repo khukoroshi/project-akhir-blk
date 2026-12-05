@@ -59,9 +59,10 @@
 
 ## 3. Database Saat Ini
 
+- Bookmark di Detail sudah diganti hati "Favorite" (placeholder, D5D); berfungsi di F1.
 - Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime` (kolom rewatches INT UNSIGNED NOT NULL DEFAULT 0 sejak migrasi 006), `schema_migrations`, `animes_legacy` (cadangan hasil rename migrasi 004, tidak dipakai kode), `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B)
 - Stored procedure: hanya `sp_insert_user` (dipakai auth).
-- Migrasi: 001 sampai 006. Berikutnya 007 (kolom aksen profil di user_profiles, D6); tabel user_favorites memakai nomor setelahnya.
+- Migrasi: 001 sampai 006. Berikutnya 007 (kolom aksen profil di user_profiles, D6); tabel user_favorites memakai nomor setelahnya. migrasi user_favorites (F1) = 007, aksen profil (D6) = 008.
 - DROP MANUAL animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi, lalu catat di sini.
 
 ## 4. Status Checklist Phase 0 (selesai)
