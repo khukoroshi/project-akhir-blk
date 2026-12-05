@@ -125,7 +125,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - Tombol Trailer dan Bookmark di Detail hanya placeholder (tooltip "Coming soon"). Trailer menunggu keputusan apakah GET /catalog/anime/:id perlu meminta field trailer AniList (ubah backend dan API.md). Bookmark menunggu fitur bookmark.
 - Sidebar Detail membaca season, seasonYear, popularity, favourites, source, studios, externalLinks dari GET /catalog/anime/:id; field yang tidak dikirim server tampil "-" (kotak External & Streaming links tersembunyi). Periksa respons; bila ada yang belum dikirim, query AniList di backend perlu diperluas (tugas backend terpisah, perbarui API.md).
 - Relations dan Characters di Detail hanya kerangka ("Coming soon"), belum ada data.
-- MyList: judul dan tanggal ditambahkan perlu helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }); ditangani di D5.
+- MyList: judul dan tanggal ditambahkan perlu helper tanggal untuk string ISO (formatDate hanya menerima { year, month, day }) (selesai); ditangani di D5.
 - Favorites belum ada: hati di Detail adalah placeholder. Migrasi 006 sudah dipakai W1 (rewatches); aksen profil memakai migrasi 007, lalu user_favorites (F1) memakai nomor berikutnya.
 - anim_rewatches dikirim dan ditampilkan di modal edit (D5A); tampil di tabel MyList di D5B.
 - Tes watchlist tidak mengecek baris lama yang sudah ada sebelum migrasi 006 (otomatis 0 lewat DEFAULT); cukup dicek manual di tiap perangkat setelah pnpm migrate.

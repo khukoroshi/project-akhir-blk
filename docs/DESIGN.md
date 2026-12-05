@@ -111,7 +111,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | W1   | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                            | selesai                                  |
 | D5A  | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus | selesai                                  |
 | D5B  | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel              | selesai                                  |
-| D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | belum                                    |
+| D5C  | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | selesai                                  |
 | D5D  | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | belum                                    |
 | D4B  | (opsional) field tambahan Detail di backend                                                  | belum                                    |
 | F1   | Favorites: backend dan hati yang berfungsi di Detail dan modal                               | belum                                    |
