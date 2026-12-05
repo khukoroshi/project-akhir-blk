@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { getAnimeTitle } from "../../../utils/animeLabels";
-import formatIsoDate from "../../../utils/formatIsoDate";
+import { formatIsoDate } from "../../../utils/formatDate";
 
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -17,7 +17,9 @@ function AnimeCard({ anime, onIncrement, onEdit }) {
   const isCompleted = hasTotal && current >= total;
 
   const title = getAnimeTitle({ romaji: anime.anim_title });
-  const addedDate = formatIsoDate(anime.anim_created_at);
+  const addedDate = anime.anim_created_at
+    ? formatIsoDate(anime.anim_created_at)
+    : null;
   const meta = [anime.anim_type, addedDate && `Added ${addedDate}`]
     .filter(Boolean)
     .join(" · ");
