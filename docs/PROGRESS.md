@@ -6,7 +6,7 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A selesai
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A selesai.
 - **Sedang dikerjakan:** -
 - **Berikutnya:** F1B; lalu D4B (opsional), D6, D7, D8.
 
@@ -46,11 +46,11 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
-2. F1B: frontend: hati berfungsi, penanganan 409 "batas 10" di UI
-3. F2: Karakter favorit (maks 20), setelah Characters di Detail punya data.
-4. D6A: endpoint favorit dan list publik.
-5. D6B: Profil, edit profil, aksen profil (backend migrasi 008), favorites di profil.
+1. F1B: frontend: hati berfungsi (Detail dan modal edit), penanganan 409 "batas 10" dan 429.
+2. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
+3. D6A (backend): migrasi 008 (aksen profil), favorit dan anime list publik sesuai privasi.
+4. D6B (frontend): profil, edit profil, aksen profil, favorit dan list di profil.
+5. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
 6. D7: Login dan Register.
 7. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
 8. L3: pesan 500 generik di produksi.
@@ -87,13 +87,13 @@ Urutan yang tersisa:
 - Refactor: pensiun tabel animes (animes_legacy), modules/ (16A sampai 16D). Phase 2: profil dan follow (2A sampai 2D).
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c). Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
-- D5B (MyList: tabel gabungan, filter status, urut, kartu)
+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu).
 
 - **2026-12-04** — D5C (Currently Watching diperkaya)
   - Selesai: AnimeCard dibangun ulang berbasis token (tanpa slate/dark:): poster kiri (w-24, sm:w-32; fallback "No image"), judul tautan ke /anime/<external_id> lewat getAnimeTitle({ romaji: anim_title }), baris tipe dan "Added <tanggal>", My Score dan Tier di kanan atas, progres (bar role="progressbar", persen dibulatkan ke bawah, sisa episode, "Total episodes unknown" bila total 0), lencana status, pratinjau catatan 2 baris (teks biasa) atau tautan "Add a note", tombol "+1 episode" dan Edit (tinggi 44px, cincin fokus accent). Tombol Delete dihapus dari kartu (keputusan D5B: hapus lewat modal edit). Grid Currently Watching: 1 kolom di bawah lg, 2 kolom di lg ke atas. Teks kartu berbahasa Inggris.
   - File diubah: frontend/src/components/features/anime/{AnimeCard,AnimeList}.jsx
   - Keputusan baru: formatIsoDate disatukan di utils/formatDate.js (named export; tidak valid mengembalikan "-"); AnimeCard menyembunyikan baris "Added" bila anim_created_at kosong.
-  - Berikutnya: D5D (WatchlistProvider, hati placeholder), lalu F1..
+  - Berikutnya: D5D (WatchlistProvider, hati placeholder), lalu F1.
 - **2026-12-05** — D5D (WatchlistProvider, "In your list" di Detail, hati placeholder)
   - Selesai: WatchlistProvider menyimpan seluruh daftar milik pengguna (GET /anime) satu kali per sesi login. Daftar dikosongkan saat logout dan tanpa request saat anonim. Data terikat user.id agar tidak bocor antar akun. Menyediakan items, loading, error, findByExternalId (Number), add, update, increment, remove, refresh. AnimeList berhenti fetch sendiri dan membaca dari provider (tampilan dan perilaku MyList sama). useAddToList memakai provider.add dan memanggil refresh() saat 409. AnimeHero: bila anime sudah ada di list tampil Badge "In your list: <status>" (nada dari watchStatus) dan tombol "Edit entry" yang membuka EditAnimeModal; bila belum, tombol tambah seperti sebelumnya (nonaktif selama daftar dimuat). Bookmark di Detail diganti hati "Favorite" (placeholder, tanpa request).
   - File diubah: frontend/src/main.jsx, frontend/src/features/watchlist/useAddToList.js, frontend/src/components/features/anime/AnimeList.jsx (hapus fetch, state daftar, deleteAnime, dan blok komentar ConfirmDialog), frontend/src/features/anime/AnimeHero.jsx, frontend/src/components/common/icons.jsx (hapus Bookmark)

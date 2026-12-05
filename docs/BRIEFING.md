@@ -25,8 +25,8 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 ## Kondisi (2026-12-05)
 
-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (Total Rewatches, migrasi 006), D5A, D5B, D5C, D5D. Berikutnya: F1 (migrasi 007), D4B (opsional), D6 (migrasi 008 untuk aksen profil), D7, D8, L3, lalu Phase 3.
-Berikutnya: D5D, D4B (opsional), F1, D6 (migrasi 007 untuk aksen profil), D7, D8, L3, lalu Phase 3.
+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007).
+Berikutnya: F1B, D4B (opsional), D6A dan D6B (migrasi 008 untuk aksen profil), D7, D8, L3, lalu Phase 3.
 Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
 
 ## Keputusan MyList (D5B sampai D5D) (selesai)
@@ -36,4 +36,4 @@ Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah bac
 - Judul adalah tautan ke /anime/<external_id>. Kolom Rewatches (anim_rewatches). Aksi Edit dan Delete selalu terlihat. Di bawah lg tabel menjadi daftar kartu baris.
 - Currently Watching: kartu diperkaya (persen, sisa episode, tipe, tanggal ditambahkan, tier, pratinjau catatan), 2 kolom di lg (D5C). Anime watching tampil di kartu dan di tabel.
 - D5D: WatchlistProvider (daftar milik pengguna di klien) agar Detail menampilkan "In your list"; ikon bookmark di Detail diganti hati (placeholder favorites).
-- F1 Favorites: tabel user_favorites, PUT dan DELETE /api/favorites/:animeId (idempoten), GET /api/favorites; hati di Detail dan modal edit; tampil di profil (D6).
+- F1 Favorites (F1A selesai): tabel user_favorite_anime (migrasi 007); GET /api/favorites/anime, PUT dan DELETE /api/favorites/anime/:externalId (idempoten); maks 10 per user (409 bila penuh). F1B: hati berfungsi di Detail dan modal edit. Karakter favorit maks 20 (F2, /favorites/characters). Favorit dan list di profil mengikuti privasi profil (D6A).
