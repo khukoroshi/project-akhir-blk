@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../../../services/api";
+
+import { useWatchlist } from "../../../features/watchlist/useWatchlist";
 
 import AnimeCard from "./AnimeCard";
 import EditAnimeModal from "./EditAnimeModal";
 import Button from "../../common/Button";
 import Card from "../../common/Card";
-// import ConfirmDialog from "../../common/ConfirmDialog";
 import ErrorApiPage from "../../common/ErrorApiPage";
 
 import MyListCardRow from "../../../features/watchlist/MyListCardRow";
@@ -19,127 +19,18 @@ import { sortAnime } from "../../../features/watchlist/sortAnime";
 import { getLayoutClasses } from "../../../utils/catalogLayout";
 
 function AnimeList() {
-  const [animeList, setAnimeList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    items: animeList,
+    loading,
+    error,
+    update,
+    increment,
+    remove,
+  } = useWatchlist();
   const [editingAnime, setEditingAnime] = useState(null);
-
-  // const [deleteTarget, setDeleteTarget] = useState(null);
-  // const [deleting, setDeleting] = useState(false);
-  // const [deleteError, setDeleteError] = useState("");
   const view = useMyListView();
   const [startingId, setStartingId] = useState(null);
   const [startError, setStartError] = useState("");
-
-  useEffect(() => {
-    const fetchAnimeList = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const response = await api.get("/anime");
-
-        setAnimeList(response.data.data || []);
-      } catch (err) {
-        console.error("Failed to load anime list:", err);
-
-        setError(err.response?.data?.message || "Failed to load your list.");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchAnimeList();
-  }, []);
-
-  // =========================
-  // INCREMENT EPISODE
-  // =========================
-  const handleIncrement = async (animId) => {
-    try {
-      const response = await api.patch(`/anime/${animId}/increment`);
-      const updatedAnime = response.data.data;
-
-      setAnimeList((prev) =>
-        prev.map((anime) =>
-          anime.anim_id === updatedAnime.anim_id ? updatedAnime : anime,
-        ),
-      );
-    } catch (err) {
-      console.error("Failed to increment episode:", err);
-      alert(err.response?.data?.message || "Failed to increment episode.");
-    }
-  };
-
-  // =========================
-  // DELETE
-  // =========================
-  // Performs the request and updates the list. Throws Error(message) on failure.
-  const deleteAnime = async (animId) => {
-    try {
-      await api.delete(`/anime/${animId}`);
-    } catch (err) {
-      console.error("Failed to delete anime:", err);
-      throw new Error(err.response?.data?.message || "Failed to delete anime", {
-        cause: err,
-      });
-    }
-
-    setAnimeList((prev) => prev.filter((anime) => anime.anim_id !== animId));
-  };
-
-  // Row/card delete: only opens the confirmation dialog.
-
-  // const cancelDelete = () => {
-  //   if (deleting) return;
-  //   setDeleteTarget(null);
-  //   setDeleteError("");
-  // };
-
-  // const confirmDelete = async () => {
-  //   if (!deleteTarget || deleting) return;
-
-  //   setDeleting(true);
-  //   setDeleteError("");
-
-  //   try {
-  //     await deleteAnime(deleteTarget.anim_id);
-  //     setDeleteTarget(null);
-  //   } catch (err) {
-  //     setDeleteError(err.message);
-  //   } finally {
-  //     setDeleting(false);
-  //   }
-  // };
-
-  // Delete from inside the edit modal (the modal shows its own inline confirmation).
-  const handleDeleteFromModal = async (animId) => {
-    await deleteAnime(animId);
-    setEditingAnime(null);
-  };
-
-  // =========================
-  // UPDATE
-  // =========================
-  const handleUpdate = async (animId, formData) => {
-    try {
-      const response = await api.put(`/anime/${animId}`, formData);
-      const updatedAnime = response.data.data;
-
-      setAnimeList((prev) =>
-        prev.map((anime) =>
-          anime.anim_id === updatedAnime.anim_id ? updatedAnime : anime,
-        ),
-      );
-
-      setEditingAnime(null);
-    } catch (err) {
-      console.error("Failed to update anime:", err);
-
-      throw new Error(err.response?.data?.message || "Failed to update anime", {
-        cause: err,
-      });
-    }
-  };
 
   // =========================
   // START WATCHING (plan to watch -> watching)
@@ -166,6 +57,29 @@ function AnimeList() {
       setStartingId(null);
     }
   };
+
+  const handleIncrement = async (animId) => {
+    try {
+      await increment(animId);
+    } catch (err) {
+      console.error("Failed to increment episode:", err);
+      alert(err.message);
+    }
+  };
+
+  // The modal shows its own inline confirmation, then calls this.
+  const handleDeleteFromModal = async (animId) => {
+    await remove(animId);
+    setEditingAnime(null);
+  };
+
+  // Throws Error(message) on failure; the modal shows it.
+  const handleUpdate = async (animId, formData) => {
+    await update(animId, formData);
+    setEditingAnime(null);
+  };
+
+  // handleStartWatching: TIDAK BERUBAH (tetap memanggil handleUpdate)
 
   // =========================
   // LOADING / ERROR
@@ -326,20 +240,6 @@ function AnimeList() {
           onDelete={handleDeleteFromModal}
         />
       )}
-
-      {/* DELETE CONFIRMATION */}
-      {/* <ConfirmDialog
-        open={Boolean(deleteTarget)}
-        title="Remove anime"
-        message={`Remove "${deleteTarget?.anim_title ?? ""}" from your list?`}
-        confirmLabel={deleting ? "Removing..." : "Remove"}
-        cancelLabel="Cancel"
-        danger
-        loading={deleting}
-        error={deleteError}
-        onConfirm={confirmDelete}
-        onCancel={cancelDelete}
-      /> */}
     </>
   );
 }

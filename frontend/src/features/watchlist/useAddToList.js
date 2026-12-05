@@ -1,9 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useWatchlist } from "./useWatchlist";
 
 import { useAuth } from "../../context/useAuth";
-import api from "../../services/api";
-
 /*
  * addToList(externalId, status, title) -> { ok, message, alreadyInList? } | null
  * null = nothing happened (redirected to login, or a request is in flight).
@@ -13,6 +12,7 @@ export default function useAddToList() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { add, refresh } = useWatchlist();
 
   const inFlight = useRef(false);
   const [pendingStatus, setPendingStatus] = useState(null);
@@ -32,20 +32,26 @@ export default function useAddToList() {
       setPendingStatus(status);
 
       try {
-        await api.post("/anime", { externalId, status });
+        await add(externalId, status);
         return { ok: true, message: `${title} was added to My List!` };
       } catch (error) {
-        return {
-          ok: false,
-          alreadyInList: error.response?.status === 409,
-          message: error.response?.data?.message || "Failed to add anime.",
-        };
+        const alreadyInList = error.status === 409;
+        if (alreadyInList) refresh(); // list was stale: sync it
+
+        return { ok: false, alreadyInList, message: error.message };
       } finally {
         inFlight.current = false;
         setPendingStatus(null);
       }
     },
-    [isAuthenticated, navigate, location.pathname, location.search],
+    [
+      isAuthenticated,
+      navigate,
+      location.pathname,
+      location.search,
+      add,
+      refresh,
+    ],
   );
 
   return { addToList, pendingStatus };

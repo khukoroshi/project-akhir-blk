@@ -1,13 +1,22 @@
 import { useState } from "react";
 
-import Badge from "../../components/common/Badge";
-import Button from "../../components/common/Button";
-import { Bookmark, Check, Play, Star } from "../../components/common/icons";
+import EditAnimeModal from "../../components/features/anime/EditAnimeModal";
+import {
+  Check,
+  Heart,
+  Pencil,
+  Play,
+  Star,
+} from "../../components/common/icons";
 import {
   formatLabel,
   getAnimeTitle,
   statusLabel,
+  watchStatus,
 } from "../../utils/animeLabels";
+import { useWatchlist } from "../watchlist/useWatchlist";
+import Badge from "../../components/common/Badge";
+import Button from "../../components/common/Button";
 import useAddToList from "../watchlist/useAddToList";
 import AnimeScoreCard from "./AnimeScoreCard";
 import ComingSoonButton from "./ComingSoonButton";
@@ -32,8 +41,17 @@ function getAlternativeTitles(title, mainTitle) {
 
 function AnimeHero({ anime }) {
   const { addToList, pendingStatus } = useAddToList();
-  const [added, setAdded] = useState(null); // status that was added
+  const {
+    findByExternalId,
+    loading: listLoading,
+    update,
+    remove,
+  } = useWatchlist();
+  const [editing, setEditing] = useState(false);
   const [feedback, setFeedback] = useState(null); // { ok, text }
+
+  const entry = findByExternalId(anime.id);
+  const listStatus = entry ? watchStatus(entry.anim_status) : null;
 
   const title = getAnimeTitle(anime.title);
   const alternatives = getAlternativeTitles(anime.title, title);
@@ -49,34 +67,36 @@ function AnimeHero({ anime }) {
     if (!result) return;
 
     if (result.ok) {
-      setAdded(status);
       setFeedback({ ok: true, text: result.message });
     } else if (result.alreadyInList) {
-      setAdded(status);
       setFeedback({ ok: true, text: `${title} is already in your list.` });
     } else {
       setFeedback({ ok: false, text: result.message });
     }
   };
 
+  const handleSave = async (animId, payload) => {
+    await update(animId, payload);
+    setFeedback(null);
+    setEditing(false);
+  };
+
+  const handleDelete = async (animId) => {
+    await remove(animId);
+    setFeedback(null);
+    setEditing(false);
+  };
+
   const renderAddButton = (status, label, variant) => (
     <Button
       variant={variant}
       loading={pendingStatus === status}
-      disabled={pendingStatus !== null || added === status}
+      disabled={listLoading || pendingStatus !== null}
       onClick={() => handleAdd(status)}
     >
-      {added === status ? (
-        <>
-          <Check size={16} aria-hidden="true" />
-          In your list
-        </>
-      ) : (
-        label
-      )}
+      {label}
     </Button>
   );
-
   return (
     <header>
       {/* Banner strip: fixed height, so nothing shifts when it loads */}
@@ -129,11 +149,11 @@ function AnimeHero({ anime }) {
               <Play size={18} aria-hidden="true" />
             </ComingSoonButton>
             <ComingSoonButton
-              label="Bookmark"
+              label="Favorite"
               variant="secondary"
-              className="text-accent"
+              className="text-muted"
             >
-              <Bookmark size={18} aria-hidden="true" />
+              <Heart size={18} aria-hidden="true" />
             </ComingSoonButton>
           </div>
         </div>
@@ -175,9 +195,32 @@ function AnimeHero({ anime }) {
             </ul>
           )}
 
-          <div className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
+          {/* <div className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
             {renderAddButton("watching", "+ Watchlist", "primary")}
             {renderAddButton("plan to watch", "+ Plan to Watch", "secondary")}
+          </div> */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 md:justify-start">
+            {entry ? (
+              <>
+                <Badge tone={listStatus.tone}>
+                  <Check size={12} aria-hidden="true" />
+                  In your list: {listStatus.label}
+                </Badge>
+                <Button variant="secondary" onClick={() => setEditing(true)}>
+                  <Pencil size={16} aria-hidden="true" />
+                  Edit entry
+                </Button>
+              </>
+            ) : (
+              <>
+                {renderAddButton("watching", "+ Watchlist", "primary")}
+                {renderAddButton(
+                  "plan to watch",
+                  "+ Plan to Watch",
+                  "secondary",
+                )}
+              </>
+            )}
           </div>
 
           <p
@@ -196,6 +239,14 @@ function AnimeHero({ anime }) {
           className="hidden w-52 shrink-0 lg:flex absolute lg:right-8 top-1/2 -translate-y-1/2"
         />
       </div>
+      {editing && entry && (
+        <EditAnimeModal
+          anime={entry}
+          onClose={() => setEditing(false)}
+          onSave={handleSave}
+          onDelete={handleDelete}
+        />
+      )}
     </header>
   );
 }

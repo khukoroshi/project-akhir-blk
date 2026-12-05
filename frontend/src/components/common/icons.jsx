@@ -25,7 +25,6 @@ export {
   MessagesSquare,
   Pause,
   Play,
-  Bookmark,
   ExternalLink,
   Minus,
   Heart,
