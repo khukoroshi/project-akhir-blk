@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A selesai.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** F1B; lalu D4B (opsional), D6, D7, D8.
+- **Berikutnya:** lalu D4B (opsional), D6A, D6B, D7, D8.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -42,19 +42,18 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B.
 
 Urutan yang tersisa:
 
-1. F1B: frontend: hati berfungsi (Detail dan modal edit), penanganan 409 "batas 10" dan 429.
-2. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
-3. D6A (backend): migrasi 008 (aksen profil), favorit dan anime list publik sesuai privasi.
-4. D6B (frontend): profil, edit profil, aksen profil, favorit dan list di profil.
-5. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
-6. D7: Login dan Register.
-7. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-8. L3: pesan 500 generik di produksi.
-9. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+1. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
+2. D6A (backend): migrasi 008 (aksen profil), favorit dan anime list publik sesuai privasi.
+3. D6B (frontend): profil, edit profil, aksen profil, favorit dan list di profil.
+4. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
+5. D7: Login dan Register.
+6. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+7. L3: pesan 500 generik di produksi.
+8. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
 
 ## 5. Pengingat dan Utang Penting
 
@@ -62,8 +61,8 @@ Urutan yang tersisa:
 - Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 007. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik).
-- Detail (D4B): sidebar membaca season, seasonYear, popularity, favourites, source, studios, externalLinks (dan trailer) dari GET /catalog/anime/:id; bila tampil "-" untuk anime yang seharusnya punya data, perluas query AniList di backend dan perbarui API.md. Trailer, Relations, Characters, dan Favorites masih placeholder.
-- Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
+- "Trailer, Relations, dan Characters masih placeholder" (Favorites sudah berfungsi)
+- Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
 - FeaturedSlide (Home) masih memakai state "In your list" lokal, belum memakai WatchlistProvider; rapikan di D8 atau tugas kecil.

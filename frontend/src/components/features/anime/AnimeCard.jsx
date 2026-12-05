@@ -55,7 +55,7 @@ function AnimeCard({ anime, onIncrement, onEdit }) {
             <h2 className="text-lg font-semibold leading-snug text-fg">
               <Link
                 to={`/anime/${anime.external_id}`}
-                className={`break-words hover:text-accent hover:underline ${focusRing}`}
+                className={`wrap-break-words hover:text-accent hover:underline ${focusRing}`}
               >
                 {title}
               </Link>
@@ -127,7 +127,7 @@ function AnimeCard({ anime, onIncrement, onEdit }) {
           {anime.anim_personal_notes ? (
             <>
               <p className="text-xs font-semibold text-muted">My Notes</p>
-              <p className="mt-1 line-clamp-2 break-words text-sm text-fg">
+              <p className="mt-1 line-clamp-2 wrap-break-words text-sm text-fg">
                 {anime.anim_personal_notes}
               </p>
             </>

@@ -130,8 +130,6 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - anim_rewatches dikirim dan ditampilkan di modal edit (D5A); tampil di tabel MyList di D5B.
 - Tes watchlist tidak mengecek baris lama yang sudah ada sebelum migrasi 006 (otomatis 0 lewat DEFAULT); cukup dicek manual di tiap perangkat setelah pnpm migrate.
 - Menutup modal edit (Esc, klik latar, Cancel) tidak meminta konfirmasi bila ada perubahan yang belum disimpan (D8).
-- Tombol hati di modal edit hanya placeholder (tooltip CSS "Favorites coming soon"); aktif di F1.
-- Bookmark di Detail sudah diganti hati "Favorite" (placeholder, D5D); berfungsi di F1.
 
 ## 6. Rencana Lama (arsip)
 
