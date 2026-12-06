@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import Button from "../../components/common/Button";
 import { useAuth } from "../../context/useAuth";
 import { followUser, unfollowUser } from "./profileApi";
 import { toActionMessage } from "./profileErrors";
@@ -22,7 +23,7 @@ function FollowButton({ profile, onChange }) {
       return;
     }
 
-    // Penjaga klik ganda: state React baru berlaku setelah render.
+    // Double-click guard: React state only updates after the next render.
     if (inFlight.current) return;
 
     inFlight.current = true;
@@ -43,27 +44,19 @@ function FollowButton({ profile, onChange }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 sm:items-end">
-      <button
-        type="button"
-        onClick={handleClick}
-        disabled={pending}
+    <div className="flex flex-col items-stretch gap-2 sm:items-start lg:items-stretch">
+      <Button
+        variant={profile.isFollowing ? "secondary" : "primary"}
+        loading={pending}
         aria-pressed={profile.isFollowing}
-        aria-busy={pending}
-        className={
-          profile.isFollowing
-            ? "rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-            : "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        }
+        onClick={handleClick}
+        className="w-full sm:w-auto sm:min-w-32 lg:w-full"
       >
-        {profile.isFollowing ? "Mengikuti" : "Ikuti"}
-      </button>
+        {profile.isFollowing ? "Following" : "Follow"}
+      </Button>
 
       {errorMsg && (
-        <p
-          role="alert"
-          className="max-w-xs text-sm text-red-700 dark:text-red-400"
-        >
+        <p role="alert" className="max-w-xs text-sm text-danger">
           {errorMsg}
         </p>
       )}

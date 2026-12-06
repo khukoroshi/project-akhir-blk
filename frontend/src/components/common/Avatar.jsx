@@ -5,6 +5,7 @@ const SIZES = {
   sm: "size-7 text-xs",
   md: "size-9 text-sm",
   lg: "size-16 text-xl",
+  xl: "size-24 text-3xl sm:size-28 sm:text-4xl",
 };
 
 function getInitials(name) {

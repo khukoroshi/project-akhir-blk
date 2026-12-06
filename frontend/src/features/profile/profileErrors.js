@@ -1,7 +1,6 @@
 /*
- * Pesan error untuk aksi (simpan profil, follow). 401 mengembalikan
- * null karena sudah ditangani interceptor (user dikosongkan lalu
- * dialihkan ke /login).
+ * Messages for actions (save profile, follow). 401 returns null because
+ * the interceptor already handles it (clears the user, redirects to /login).
  */
 export function toActionMessage(error) {
   const status = error?.response?.status;
@@ -9,12 +8,14 @@ export function toActionMessage(error) {
   if (status === 401) return null;
 
   if (status === 403) {
-    return "Sesi tidak valid. Muat ulang halaman lalu coba lagi.";
+    return "Your session is invalid. Reload the page and try again.";
   }
 
   if (!error?.response) {
-    return "Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.";
+    return "Can't reach the server. Check your connection and try again.";
   }
 
-  return error.response.data?.message || "Terjadi kesalahan. Coba lagi nanti.";
+  return (
+    error.response.data?.message || "Something went wrong. Try again later."
+  );
 }

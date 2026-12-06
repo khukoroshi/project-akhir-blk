@@ -1,24 +1,27 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
+import Button from "../../components/common/Button";
+import Input from "../../components/common/Input";
+import Textarea from "../../components/common/Textarea";
+import cx from "../../utils/cx";
+import ProfileAccentPicker from "./ProfileAccentPicker";
+import { toAccentKey } from "./profileAccents";
 import { updateProfile } from "./profileApi";
 import { toActionMessage } from "./profileErrors";
 
 const DISPLAY_NAME_MAX = 100;
 const BIO_MAX = 500;
 
-const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
-
 function validate({ displayName, bio }) {
   const errors = {};
 
   if (displayName.trim().length > DISPLAY_NAME_MAX) {
-    errors.displayName = `Nama tampilan maksimal ${DISPLAY_NAME_MAX} karakter.`;
+    errors.displayName = `Display name must be at most ${DISPLAY_NAME_MAX} characters.`;
   }
 
   if (bio.length > BIO_MAX) {
-    errors.bio = `Bio maksimal ${BIO_MAX} karakter (sekarang ${bio.length}).`;
+    errors.bio = `Bio must be at most ${BIO_MAX} characters (currently ${bio.length}).`;
   }
 
   return errors;
@@ -28,6 +31,7 @@ function ProfileEditForm({ profile }) {
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [bio, setBio] = useState(profile.bio ?? "");
   const [isPrivate, setIsPrivate] = useState(profile.isPrivate);
+  const [accent, setAccent] = useState(toAccentKey(profile.accent));
 
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
@@ -60,12 +64,14 @@ function ProfileEditForm({ profile }) {
         displayName: displayName.trim() === "" ? null : displayName.trim(),
         bio: bio.trim() === "" ? null : bio.trim(),
         isPrivate,
+        accent,
       });
 
       setDisplayName(updated.displayName);
       setBio(updated.bio ?? "");
       setIsPrivate(updated.isPrivate);
-      setNotice("Profil berhasil disimpan.");
+      setAccent(toAccentKey(updated.accent));
+      setNotice("Profile saved.");
     } catch (error) {
       setServerError(toActionMessage(error) ?? "");
     } finally {
@@ -74,22 +80,20 @@ function ProfileEditForm({ profile }) {
     }
   };
 
-  const bioTooLong = bio.length > BIO_MAX;
+  const profilePath = `/u/${encodeURIComponent(profile.username)}`;
 
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      className="mx-auto max-w-2xl space-y-6 rounded-md border border-border bg-subtle p-6 text-fg"
     >
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-        Edit profil
-      </h1>
+      <h1 className="text-2xl font-semibold">Edit profile</h1>
 
       {serverError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400"
+          className="rounded-md border border-danger/40 bg-canvas p-3 text-sm text-danger"
         >
           {serverError}
         </div>
@@ -98,107 +102,56 @@ function ProfileEditForm({ profile }) {
       {notice && (
         <div
           role="status"
-          className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800 dark:border-green-500/20 dark:bg-green-500/10 dark:text-green-400"
+          className="rounded-md border border-success/40 bg-canvas p-3 text-sm text-success"
         >
           {notice}{" "}
-          <Link
-            to={`/u/${encodeURIComponent(profile.username)}`}
-            className="font-medium underline"
-          >
-            Lihat profil
+          <Link to={profilePath} className="font-medium underline">
+            View profile
           </Link>
         </div>
       )}
 
-      <fieldset disabled={saving} className="space-y-6">
-        <div>
-          <label
-            htmlFor="displayName"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
-          >
-            Nama tampilan
-          </label>
-          <input
-            id="displayName"
-            name="displayName"
-            type="text"
-            value={displayName}
-            onChange={(event) => {
-              setDisplayName(event.target.value);
-              clearFeedback();
-            }}
-            aria-invalid={Boolean(errors.displayName)}
-            aria-describedby="displayName-hint"
-            className={inputClass}
-          />
-          <p
-            id="displayName-hint"
-            className={`mt-1 text-sm ${
-              errors.displayName
-                ? "text-red-700 dark:text-red-400"
-                : "text-slate-500 dark:text-slate-400"
-            }`}
-          >
-            {errors.displayName ??
-              "Kosongkan untuk memakai username (@" + profile.username + ")."}
-          </p>
-        </div>
+      <fieldset disabled={saving} className="min-w-0 space-y-6">
+        <Input
+          id="displayName"
+          name="displayName"
+          label="Display name"
+          value={displayName}
+          onChange={(event) => {
+            setDisplayName(event.target.value);
+            clearFeedback();
+          }}
+          error={errors.displayName}
+          hint={
+            errors.displayName
+              ? undefined
+              : `Leave empty to use your username (@${profile.username}).`
+          }
+        />
 
-        <div>
-          <label
-            htmlFor="bio"
-            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
-          >
-            Bio
-          </label>
-          <textarea
-            id="bio"
-            name="bio"
-            rows={5}
-            value={bio}
-            onChange={(event) => {
-              setBio(event.target.value);
-              clearFeedback();
-            }}
-            aria-invalid={Boolean(errors.bio) || bioTooLong}
-            aria-describedby="bio-counter bio-error"
-            className={inputClass}
-          />
-          <div className="mt-1 flex items-start justify-between gap-4 text-sm">
-            <p
-              id="bio-error"
-              className="text-red-700 dark:text-red-400"
-              role={errors.bio ? "alert" : undefined}
-            >
-              {errors.bio}
-            </p>
-            <p
-              id="bio-counter"
-              className={`ml-auto shrink-0 ${
-                bioTooLong
-                  ? "font-medium text-red-700 dark:text-red-400"
-                  : "text-slate-500 dark:text-slate-400"
-              }`}
-            >
-              {bio.length}/{BIO_MAX}
-            </p>
-          </div>
-        </div>
+        <Textarea
+          id="bio"
+          name="bio"
+          label="Bio"
+          rows={5}
+          maxLength={BIO_MAX}
+          showCount
+          value={bio}
+          onChange={(event) => {
+            setBio(event.target.value);
+            clearFeedback();
+          }}
+          error={errors.bio}
+        />
 
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p
-              id="private-label"
-              className="text-sm font-medium text-slate-700 dark:text-slate-300"
-            >
-              Profil privat
+            <p id="private-label" className="text-sm font-medium">
+              Private profile
             </p>
-            <p
-              id="private-desc"
-              className="text-sm text-slate-500 dark:text-slate-400"
-            >
-              Statistik tontonanmu disembunyikan dari orang lain. Orang lain
-              tetap bisa mengikutimu tanpa persetujuan.
+            <p id="private-desc" className="text-sm text-muted">
+              Your anime list and statistics are hidden from other people. They
+              can still follow you without approval.
             </p>
           </div>
 
@@ -212,41 +165,45 @@ function ProfileEditForm({ profile }) {
               setIsPrivate((prev) => !prev);
               clearFeedback();
             }}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
-              isPrivate ? "bg-indigo-600" : "bg-slate-300 dark:bg-slate-700"
-            }`}
+            className={cx(
+              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors motion-reduce:transition-none",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+              "disabled:cursor-not-allowed disabled:opacity-60",
+              isPrivate ? "bg-accent-emphasis" : "bg-border-strong",
+            )}
           >
             <span
               aria-hidden="true"
-              className={`inline-block h-5 w-5 rounded-full bg-white transition-transform ${
-                isPrivate ? "translate-x-5" : "translate-x-0.5"
-              }`}
+              className={cx(
+                "inline-block size-5 rounded-full bg-on-accent transition-transform motion-reduce:transition-none",
+                isPrivate ? "translate-x-5" : "translate-x-0.5",
+              )}
             />
           </button>
         </div>
 
+        <ProfileAccentPicker
+          value={accent}
+          onChange={(next) => {
+            setAccent(next);
+            clearFeedback();
+          }}
+        />
+
         <div>
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-            Avatar and banner
-          </p>
-          <p className="text-sm italic text-slate-500 dark:text-slate-400">
-            Coming soon.
-          </p>
+          <p className="text-sm font-medium">Avatar and banner</p>
+          <p className="text-sm italic text-muted">Coming soon.</p>
         </div>
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {saving ? "Storing..." : "Store"}
-        </button>
+        <Button type="submit" loading={saving}>
+          {saving ? "Saving…" : "Save"}
+        </Button>
 
         <Link
-          to={`/u/${encodeURIComponent(profile.username)}`}
-          className="text-sm font-medium text-slate-600 hover:underline dark:text-slate-400"
+          to={profilePath}
+          className="text-sm font-medium text-muted hover:text-fg hover:underline"
         >
           Back to profile
         </Link>

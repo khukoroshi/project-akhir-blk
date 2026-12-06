@@ -8,11 +8,12 @@ export async function getProfile(username, { signal } = {}) {
   return response.data.data;
 }
 
-export async function updateProfile({ displayName, bio, isPrivate }) {
+export async function updateProfile({ displayName, bio, isPrivate, accent }) {
   const response = await api.put("/users/profile", {
     displayName,
     bio,
     isPrivate,
+    accent,
   });
 
   return response.data.data;

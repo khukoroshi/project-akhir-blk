@@ -2,19 +2,23 @@ import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
+import Avatar from "../components/common/Avatar";
 import { useAuth } from "../context/useAuth";
 import useProfile from "../features/profile/useProfile";
-import ProfileHeader from "../features/profile/ProfileHeader";
+import ProfileLayout from "../features/profile/ProfileLayout";
+import ProfileBanner from "../features/profile/ProfileBanner";
+import ProfileIdentity from "../features/profile/ProfileIdentity";
+import ProfileDetails from "../features/profile/ProfileDetails";
 import ProfileStats from "../features/profile/ProfileStats";
 import {
   ProfileSkeleton,
   ProfileError,
+  ProfilePrivatePanel,
 } from "../features/profile/ProfileStatus";
 
 function Profile() {
   const { username } = useParams();
   const { user } = useAuth();
-  // ganti baris destrukturisasi hook:
   const {
     data: profile,
     loading,
@@ -23,9 +27,7 @@ function Profile() {
     patchProfile,
   } = useProfile(username);
 
-  /*
-   * Judul tab browser, dipulihkan saat halaman ditutup
-   */
+  // Browser tab title, restored when the page closes.
   useEffect(() => {
     if (!profile) return;
 
@@ -45,27 +47,27 @@ function Profile() {
     content = <ProfileError error={error} onRetry={refetch} />;
   } else {
     content = (
-      <div className="space-y-6">
-        <ProfileHeader profile={profile} onProfileChange={patchProfile} />
+      <ProfileLayout
+        accent={profile.accent}
+        banner={<ProfileBanner />}
+        avatar={
+          <Avatar
+            name={profile.displayName}
+            size="xl"
+            className="lg:size-56 lg:text-7xl"
+          />
+        }
+        identity={
+          <ProfileIdentity profile={profile} onProfileChange={patchProfile} />
+        }
+        details={<ProfileDetails profile={profile} />}
+      >
         {profile.stats ? (
           <ProfileStats stats={profile.stats} />
         ) : (
-          <section
-            aria-labelledby="profile-stats-heading"
-            className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <h2
-              id="profile-stats-heading"
-              className="text-lg font-semibold text-slate-900 dark:text-white"
-            >
-              Statistik
-            </h2>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              Profil ini privat. Statistik hanya terlihat oleh pemiliknya.
-            </p>
-          </section>
+          <ProfilePrivatePanel />
         )}
-      </div>
+      </ProfileLayout>
     );
   }
 

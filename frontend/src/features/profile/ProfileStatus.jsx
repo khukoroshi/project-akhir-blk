@@ -1,32 +1,75 @@
 import { Link } from "react-router-dom";
 
+import Button from "../../components/common/Button";
+import Card from "../../components/common/Card";
+import Skeleton from "../../components/common/Skeleton";
+import { LINK_BUTTON_PRIMARY } from "../../components/common/linkButtonClasses";
+import ProfileLayout from "./ProfileLayout";
+
+// Same grid as the real page, so nothing jumps when data arrives.
 export function ProfileSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="animate-pulse space-y-6">
-      <span className="sr-only">Memuat profil...</span>
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex gap-4">
-          <div className="h-16 w-16 rounded-full bg-slate-200 dark:bg-slate-800" />
-          <div className="flex-1 space-y-3">
-            <div className="h-6 w-1/3 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="h-4 w-1/4 rounded bg-slate-200 dark:bg-slate-800" />
-            <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-800" />
-          </div>
+    <ProfileLayout
+      role="status"
+      aria-busy="true"
+      banner={<Skeleton className="size-full" />}
+      avatar={
+        <div className="size-24 overflow-hidden rounded-full sm:size-28 lg:size-56">
+          <Skeleton className="size-full" />
         </div>
-      </div>
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div
-              key={index}
-              className="h-16 rounded-xl bg-slate-200 dark:bg-slate-800"
-            />
-          ))}
+      }
+      identity={
+        <div className="space-y-3">
+          <span className="sr-only">Loading profile…</span>
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-5 w-1/3" />
+          <Skeleton className="h-11 w-full sm:w-40 lg:w-full" />
         </div>
-      </div>
+      }
+      details={
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
+          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-11 w-full" />
+        </div>
+      }
+    >
+      <Skeleton className="h-64 w-full" />
+    </ProfileLayout>
+  );
+}
+
+export function ProfileEditSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className="mx-auto max-w-2xl space-y-6 rounded-md border border-border bg-subtle p-6"
+    >
+      <span className="sr-only">Loading profile…</span>
+      <Skeleton className="h-8 w-1/3" />
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-32 w-full" />
+      <Skeleton className="h-16 w-full" />
     </div>
+  );
+}
+
+export function ProfilePrivatePanel() {
+  return (
+    <Card
+      as="section"
+      aria-labelledby="profile-private-heading"
+      className="p-6"
+    >
+      <h2 id="profile-private-heading" className="text-lg font-semibold">
+        This profile is private
+      </h2>
+      <p className="mt-2 text-sm text-muted">
+        The anime list and statistics are only visible to the profile owner.
+      </p>
+    </Card>
   );
 }
 
@@ -35,54 +78,37 @@ export function ProfileError({ error, onRetry }) {
   const isRateLimited = error.status === 429;
   const isNetworkError = error.status === null;
 
-  let title = "Terjadi kesalahan";
+  let title = "Something went wrong";
   let message =
-    error.message ?? "Profil tidak bisa dimuat saat ini. Coba lagi nanti.";
+    error.message ?? "The profile can't be loaded right now. Try again later.";
 
   if (isNotFound) {
-    title = "Pengguna tidak ditemukan";
-    message = "Periksa kembali nama pengguna pada alamat halaman.";
+    title = "User not found";
+    message = "Check the username in the address and try again.";
   } else if (isRateLimited) {
-    title = "Terlalu banyak permintaan";
-    message = error.message ?? "Terlalu banyak permintaan. Coba lagi nanti.";
+    title = "Too many requests";
+    message = error.message ?? "Too many requests. Try again later.";
   } else if (isNetworkError) {
-    title = "Tidak dapat terhubung";
-    message = "Tidak dapat terhubung ke server. Periksa koneksi internet kamu.";
+    title = "Can't connect";
+    message = "Can't reach the server. Check your internet connection.";
   }
 
   return (
-    <div
-      role="alert"
-      className="rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900"
-    >
-      <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-        {title}
-      </h1>
-
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-        {message}
-      </p>
+    <Card role="alert" className="p-8 text-center">
+      <h1 className="text-xl font-semibold">{title}</h1>
+      <p className="mt-2 text-sm text-muted">{message}</p>
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
         {isNotFound && (
-          <Link
-            to="/"
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-          >
-            Kembali ke Home
+          <Link to="/" className={LINK_BUTTON_PRIMARY}>
+            Back to Home
           </Link>
         )}
 
         {!isNotFound && !isRateLimited && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-          >
-            Coba lagi
-          </button>
+          <Button onClick={onRetry}>Retry</Button>
         )}
       </div>
-    </div>
+    </Card>
   );
 }
