@@ -61,7 +61,7 @@
 
 - Database `AniWatchList`. Tabel: `users`, `anime_catalog`, `user_anime` (kolom rewatches INT UNSIGNED NOT NULL DEFAULT 0 sejak migrasi 006), `schema_migrations`, `animes_legacy` (cadangan hasil rename migrasi 004, tidak dipakai kode), `user_profiles` dan `follows` (migrasi 005; follows dipakai sejak 2B), `user_favorite_anime` (migrasi 007; FK ke users dan anime_catalog, ON DELETE CASCADE).
 - Stored procedure: hanya `sp_insert_user` (dipakai auth).
-- Migrasi: 001 sampai 007. Berikutnya 008 (kolom aksen profil di user_profiles, D6A).
+- Migrasi: 001 sampai 008. Berikutnya 009.
 - DROP MANUAL animes_legacy pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi, lalu catat di sini.
 
 ## 4. Status Checklist Phase 0 (selesai)
@@ -211,3 +211,9 @@ Status hasil pemeriksaan kode, bukan asumsi.
   - File diubah: frontend/src/components/features/anime/{AnimeCard,AnimeList}.jsx
   - Keputusan baru: formatIsoDate disatukan di utils/formatDate.js (named export; tidak valid mengembalikan "-"); AnimeCard menyembunyikan baris "Added" bila anim_created_at kosong.
   - Berikutnya: D5D (WatchlistProvider, hati placeholder), lalu F1.
+- **2026-12-05** — D5D (WatchlistProvider, "In your list" di Detail, hati placeholder)
+  - Selesai: WatchlistProvider menyimpan seluruh daftar milik pengguna (GET /anime) satu kali per sesi login. Daftar dikosongkan saat logout dan tanpa request saat anonim. Data terikat user.id agar tidak bocor antar akun. Menyediakan items, loading, error, findByExternalId (Number), add, update, increment, remove, refresh. AnimeList berhenti fetch sendiri dan membaca dari provider (tampilan dan perilaku MyList sama). useAddToList memakai provider.add dan memanggil refresh() saat 409. AnimeHero: bila anime sudah ada di list tampil Badge "In your list: <status>" (nada dari watchStatus) dan tombol "Edit entry" yang membuka EditAnimeModal; bila belum, tombol tambah seperti sebelumnya (nonaktif selama daftar dimuat). Bookmark di Detail diganti hati "Favorite" (placeholder, tanpa request).
+  - File diubah: frontend/src/main.jsx, frontend/src/features/watchlist/useAddToList.js, frontend/src/components/features/anime/AnimeList.jsx (hapus fetch, state daftar, deleteAnime, dan blok komentar ConfirmDialog), frontend/src/features/anime/AnimeHero.jsx, frontend/src/components/common/icons.jsx (hapus Bookmark)
+  - File baru: frontend/src/features/watchlist/{WatchlistContext.js, WatchlistProvider.jsx, useWatchlist.js}
+  - Keputusan baru: mutasi provider melempar Error(message) dengan properti .status (pesan server atau fallback Inggris). Alert +1 episode di MyList dipertahankan (perilaku lama). Daftar di-cache selama sesi; perubahan dari perangkat lain baru terlihat setelah refresh halaman. Bila add selesai saat muat awal belum rampung, provider memanggil refresh() sekali. FeaturedSlide (Home) tidak diubah dan tetap memakai state "In your list" lokal. Tanpa perubahan backend, API.md, rute, atau library.
+  - Berikutnya: F1 (Favorites: backend user_favorites dan /api/favorites; hati di AnimeHero dan EditAnimeModal berfungsi), D4B (opsional), lalu D6, D7, D8.

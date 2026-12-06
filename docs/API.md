@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-05.
+> Terakhir diperbarui: 2026-12-06.
 
 ## 1. Konvensi Umum
 
@@ -49,6 +49,7 @@ Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "er
 | `PUT /users/profile`                                                          | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
 | `POST` / `DELETE /users/:username/follow`                                     | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
 | `PUT` / `DELETE /favorites/anime/:externalId`                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
+| `GET /users/:username/favorites/anime`, `GET /users/:username/anime`          | 60 / 1 menit   | IP          | satu batas untuk keduanya; berlaku juga bagi pemanggil login                            |
 
 Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
 
@@ -150,7 +151,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 > Username = `users.us_name`. Respons camelCase dan TIDAK PERNAH memuat email, hash password, atau us_id.
 > Bentuk objek `Profile`:
-> `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null }`
+> `{ username: string, displayName: string (default = username), bio: string|null, isPrivate: boolean, accent: "default"|"violet"|"teal"|"orange"|"pink"|"green" (selalu ada; "default" bila belum ada baris profil), joinedAt: string (ISO 8601), isSelf: boolean, followersCount: number, followingCount: number, isFollowing: boolean, stats: Stats|null }`
 > `Stats`: `{ total: number, byStatus: { "watching", "completed", "dropped", "plan to watch": number } (keempatnya selalu ada), episodesWatched: number, meanScore: number|null (1 desimal), scoreDistribution: { "1".."10": number } (selalu 10 kunci; kunci = bagian bulat skor, 8.5 masuk "8") }`
 
 #### `GET /users/:username`
@@ -166,15 +167,16 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Auth:** ya (CSRF wajib)
 - **Body** (strict, semua field dikirim sekaligus):
 
-| Field         | Tipe             | Wajib | Aturan Zod                                              |
-| ------------- | ---------------- | ----- | ------------------------------------------------------- |
-| `displayName` | string atau null | ya    | trim, 1-100 karakter, atau null (null = pakai username) |
-| `bio`         | string atau null | ya    | maks 500 karakter, atau null                            |
-| `isPrivate`   | boolean          | ya    | true atau false                                         |
+| Field         | Tipe             | Wajib | Aturan Zod                                                                                                                                                                      |
+| ------------- | ---------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `displayName` | string atau null | ya    | trim, 1-100 karakter, atau null (null = pakai username)                                                                                                                         |
+| `bio`         | string atau null | ya    | maks 500 karakter, atau null                                                                                                                                                    |
+| `isPrivate`   | boolean          | ya    | true atau false                                                                                                                                                                 |
+| `accent`      | string           | tidak | salah satu: `default` `violet` `teal` `orange` `pink` `green` (hanya KUNCI; null dan nilai lain 400). Bila tidak dikirim, nilai tersimpan tidak berubah (baris baru: `default`) |
 
 - **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
-- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user)
-- **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend.
+- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...)
+- **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend, Field lain tetap wajib; form lama tanpa accent tetap berhasil..
 
 #### `POST /users/:username/follow`
 
@@ -194,10 +196,27 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Error:** sama seperti POST (400 diri sendiri memakai pesan yang sama)
 - **Catatan:** idempotent: berhenti mengikuti saat tidak mengikuti tetap 200.
 
+#### `GET /users/:username/favorites/anime`
+
+- **Auth:** opsional (cookie valid mengenali pemilik; tanpa cookie atau cookie tidak valid = anonim)
+- **Param:** `username` string, trim, 3-50 karakter (ter-encode di URL)
+- **Sukses 200:** `results`, `limit` (selalu 10), `data: [FavoriteAnime]`, terbaru dulu (bentuk `FavoriteAnime` sama dengan `GET /favorites/anime`)
+- **Error:** 400 username tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan `GET /users/:username/anime`)
+- **Catatan:** profil publik: semua orang. Profil privat: hanya pemilik; anonim, pengguna lain, dan pengikut mendapat 403. Pemilik memakai `GET /favorites/anime` atau endpoint ini (hasil sama).
+
+#### `GET /users/:username/anime`
+
+- **Auth:** opsional
+- **Param:** sama seperti di atas
+- **Sukses 200:** `results`, `data: [PublicAnime]`, baris terbaru dulu (urutan sama dengan `GET /anime`), tanpa paginasi.
+  `PublicAnime`: `{ externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, status: "watching"|"completed"|"dropped"|"plan to watch", episodesWatched: number, score: number|null, tier: "S"|"A"|"B"|"C"|"D"|null, rewatches: number, addedAt: string (ISO 8601) }`
+- **Error:** sama seperti `GET /users/:username/favorites/anime`
+- **Catatan:** TIDAK memuat catatan pribadi, `anim_id`, `us_id`, atau email. Aturan privasi sama dengan `stats` pada `Profile`. Bentuknya baru (camelCase), berbeda dari objek `Anime` milik sendiri.
+
 ### Favorit Anime (semua endpoint di bawah wajib auth)
 
 > Maksimum **10** anime favorit per user. Kunci favorit = `externalId` (ID AniList), bukan `anim_id`; favorit independen dari watchlist (menghapus salah satunya tidak memengaruhi yang lain).
-> Saat ini endpoint hanya melayani pemilik sesi. Visibilitas favorit ke pengguna lain mengikuti privasi profil dan akan ditentukan di D6.
+> Saat ini endpoint hanya melayani pemilik sesi.Favorit pengguna lain dibaca lewat GET /users/:username/favorites/anime (mengikuti privasi profil).
 > Bentuk objek `FavoriteAnime`:
 > `{ externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, favoritedAt: string (ISO 8601) }`
 
@@ -261,8 +280,6 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 | Method | Path (PRD)                   | Fase | Catatan                            |
 | ------ | ---------------------------- | ---- | ---------------------------------- |
-| GET    | `/users/:username`           | 2    | profil publik + statistik          |
-| PUT    | `/users/profile`             | 2    | ubah bio, nama tampilan, avatar    |
 | GET    | `/posts?page=&limit=`        | 3    | feed berpaginasi                   |
 | POST   | `/posts`                     | 3    | buat post                          |
 | POST   | `/posts/:id/like`            | 3    | toggle like                        |
@@ -316,3 +333,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-11-26: L2A: semua pesan server diterjemahkan ke bahasa Inggris (teks saja). Pesan batas laju memakai detik bila sisa waktu < 60 detik. Kode status, field, dan struktur tidak berubah.
 - 2026-12-01: Watchlist (W1): objek `Anime` bertambah `anim_rewatches` (number, 0-999, default 0) di GET list, GET detail, POST, PUT, PATCH. PUT /anime/:anim_id menerima `rewatches` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). POST /anime tetap menolak `rewatches`. Kontrak lain tidak berubah.
 - 2026-12-05: Favorit anime (F1A): GET /favorites/anime, PUT dan DELETE /favorites/anime/:externalId (auth + CSRF, idempotent, maks 10 favorit per user, 409 bila penuh, pembatas laju 60/15 menit per user bersama untuk PUT dan DELETE). Kontrak lain tidak berubah.
+- 2026-12-05: Profil (D6A): objek `Profile` bertambah `accent` (kunci aksen, "default" bila belum diatur). PUT /users/profile menerima `accent` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). Endpoint baru GET /users/:username/favorites/anime dan GET /users/:username/anime (auth opsional, 403 "This profile is private" untuk profil privat bila pemanggil bukan pemilik, pembatas laju 60/menit per IP bersama). Kontrak lain tidak berubah.

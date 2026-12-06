@@ -122,6 +122,7 @@ const RATE_LIMIT_DEFAULTS = {
   profileUpdate: { env: "PROFILE_UPDATE", max: 30, windowMin: 15 },
   follow: { env: "FOLLOW", max: 60, windowMin: 15 },
   favorite: { env: "FAVORITE", max: 60, windowMin: 15 },
+  userLists: { env: "USER_LISTS", max: 60, windowMin: 1 },
 };
 
 const rateLimitLimits = Object.fromEntries(

@@ -34,3 +34,22 @@ export const getUserStats = async (userId) => {
     scoreDistribution,
   };
 };
+
+// Public shape (camelCase). No notes, anim_id, us_id, or email.
+// The caller (users module) decides WHO may see this; privacy is not checked here.
+export const listAnimeByUser = async (userId) => {
+  const rows = await Anime.getPublicListByUser(userId);
+  return rows.map((row) => ({
+    externalId: row.external_id,
+    title: row.title,
+    imgUrl: row.cover_image ?? null,
+    type: row.anim_type,
+    totalEpisodes: row.total_episodes,
+    status: row.status,
+    episodesWatched: row.episodes_watched,
+    score: row.score === null ? null : Number(row.score),
+    tier: row.tier ?? null,
+    rewatches: row.rewatches,
+    addedAt: new Date(row.created_at).toISOString(),
+  }));
+};

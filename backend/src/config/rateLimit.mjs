@@ -95,5 +95,6 @@ export const createRateLimiters = ({ enabled, limits }) => {
       keyGenerator: userKey,
       subject: "favorite requests",
     }),
+    userLists: make("userLists", { subject: "profile list requests" }),
   };
 };

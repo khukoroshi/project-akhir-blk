@@ -214,6 +214,8 @@ frontend/src/
 - `PUT /api/favorites/anime/:externalId` — Add favorite anime (idempotent, maks 10)
 - `DELETE /api/favorites/anime/:externalId` — Remove favorite anime (idempotent)
 - `GET /api/favorites/anime` — List my favorite anime
+- `GET /api/users/:username/favorites/anime` — Favorite anime of a profile (respects privacy)
+- `GET /api/users/:username/anime` — Public anime list of a profile (respects privacy)
 
 ### Anime Catalog & Watchlist
 

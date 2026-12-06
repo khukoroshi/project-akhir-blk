@@ -155,6 +155,22 @@ const Anime = {
     return { statusRows, scoreRows, mean: meanRow?.mean ?? null };
   },
 
+  // Public view of someone's list. Never selects notes, ua.id, or user_id.
+  // Same order as the owner's own list (newest row first).
+  getPublicListByUser: async (usId) => {
+    const [rows] = await db.execute(
+      `SELECT c.external_id, c.title, c.cover_image, c.anim_type,
+              c.total_episodes, ua.status, ua.episodes_watched, ua.score,
+              ua.tier, ua.rewatches, ua.created_at
+       FROM user_anime ua
+       JOIN anime_catalog c ON c.id = ua.anime_id
+       WHERE ua.user_id = ?
+       ORDER BY ua.id DESC`,
+      [usId],
+    );
+    return rows;
+  },
+
   // Hapus anime dari watchlist
   deleteWatchList: async (animId, usId) => {
     const query = "DELETE FROM user_anime WHERE id = ? AND user_id = ?";

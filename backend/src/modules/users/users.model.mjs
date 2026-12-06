@@ -2,7 +2,7 @@ import db from "../../config/db.mjs";
 
 const PROFILE_SELECT = `
   SELECT u.us_id, u.us_name, u.us_created_at,
-         p.display_name, p.bio, p.is_private
+         p.display_name, p.bio, p.is_private, p.accent
   FROM users u
   LEFT JOIN user_profiles p ON p.user_id = u.us_id`;
 
@@ -87,15 +87,20 @@ const User = {
   },
 
   // First PUT creates the row, later PUTs update it. Avatar/banner untouched.
-  upsertProfile: async (userId, { displayName, bio, isPrivate }) => {
+  // accent: undefined/null = keep the stored value ('default' on first insert).
+  upsertProfile: async (
+    userId,
+    { displayName, bio, isPrivate, accent = null },
+  ) => {
     await db.execute(
-      `INSERT INTO user_profiles (user_id, display_name, bio, is_private)
-       VALUES (?, ?, ?, ?)
+      `INSERT INTO user_profiles (user_id, display_name, bio, is_private, accent)
+       VALUES (?, ?, ?, ?, COALESCE(?, 'default'))
        ON DUPLICATE KEY UPDATE
          display_name = VALUES(display_name),
          bio = VALUES(bio),
-         is_private = VALUES(is_private)`,
-      [userId, displayName, bio, isPrivate],
+         is_private = VALUES(is_private),
+         accent = COALESCE(?, accent)`,
+      [userId, displayName, bio, isPrivate, accent, accent],
     );
   },
 

@@ -3,6 +3,8 @@ import {
   updateOwnProfile,
   followUser,
   unfollowUser,
+  getUserFavorites,
+  getUserAnimeList,
 } from "./users.service.mjs";
 
 export const getUserProfile = async (req, res) => {
@@ -23,4 +25,19 @@ export const followUserHandler = async (req, res) => {
 export const unfollowUserHandler = async (req, res) => {
   const data = await unfollowUser(req.user.id, req.params.username.trim());
   res.status(200).json({ status: "success", data });
+};
+
+export const getUserFavoritesHandler = async (req, res) => {
+  const { data, limit } = await getUserFavorites(
+    req.params.username.trim(),
+    req.user?.id,
+  );
+  res
+    .status(200)
+    .json({ status: "success", results: data.length, limit, data });
+};
+
+export const getUserAnimeListHandler = async (req, res) => {
+  const data = await getUserAnimeList(req.params.username.trim(), req.user?.id);
+  res.status(200).json({ status: "success", results: data.length, data });
 };

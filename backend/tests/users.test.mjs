@@ -61,6 +61,7 @@ describe("GET /api/users/:username", () => {
     expect(res.body.status).toBe("success");
     expect(Object.keys(res.body.data).sort()).toEqual(
       [
+        "accent",
         "bio",
         "displayName",
         "followersCount",
@@ -78,6 +79,7 @@ describe("GET /api/users/:username", () => {
       displayName: "otaku",
       bio: null,
       isPrivate: false,
+      accent: "default",
       isSelf: false,
     });
     expect(new Date(res.body.data.joinedAt).toISOString()).toBe(

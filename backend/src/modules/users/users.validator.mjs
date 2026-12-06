@@ -1,6 +1,16 @@
 import { z } from "zod";
 import { bodyStrictOptions } from "../../utils/validation.mjs";
 
+// Keys only (see DESIGN.md section 5). Color values live in the frontend CSS.
+export const PROFILE_ACCENTS = [
+  "default",
+  "violet",
+  "teal",
+  "orange",
+  "pink",
+  "green",
+];
+
 export const usernameParamSchema = z.object({
   username: z
     .string({ error: "Username is required" })
@@ -26,6 +36,12 @@ export const updateProfileSchema = z.strictObject(
     isPrivate: z.boolean({
       error: "Privacy setting is required (true or false)",
     }),
+    // Optional: when absent, the stored value stays unchanged.
+    accent: z
+      .enum(PROFILE_ACCENTS, {
+        error: `Accent must be one of: ${PROFILE_ACCENTS.join(", ")}`,
+      })
+      .optional(),
   },
   bodyStrictOptions,
 );

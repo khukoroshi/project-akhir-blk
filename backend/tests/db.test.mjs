@@ -49,6 +49,25 @@ const expectRewatchesColumn = async () => {
   expect(String(rows[0].columnDefault)).toBe("0");
 };
 
+const accentColumn = async () => {
+  const [rows] = await db.query(
+    `SELECT COLUMN_TYPE AS columnType, IS_NULLABLE AS isNullable,
+            COLUMN_DEFAULT AS columnDefault
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'user_profiles' AND COLUMN_NAME = 'accent'`,
+  );
+  return rows;
+};
+
+const expectAccentColumn = async () => {
+  const rows = await accentColumn();
+  expect(rows).toHaveLength(1);
+  expect(rows[0].columnType).toBe("varchar(20)");
+  expect(rows[0].isNullable).toBe("NO");
+  expect(String(rows[0].columnDefault)).toBe("default");
+};
+
 describe("migration 004 (retire legacy animes)", () => {
   let connection;
 
@@ -120,5 +139,42 @@ describe("migration 006 (user_anime.rewatches)", () => {
       runMigrations(connection, { log: () => {} }),
     ).resolves.not.toThrow();
     await expectRewatchesColumn();
+  });
+});
+
+describe("migration 008 (user_profiles.accent)", () => {
+  let connection;
+
+  afterAll(async () => {
+    if (connection) await connection.end();
+  });
+
+  it("adds accent as VARCHAR(20) NOT NULL DEFAULT 'default'", async () => {
+    await expectAccentColumn();
+  });
+
+  it("running migrations again does not error or change state", async () => {
+    connection = await createConnectionFromEnv();
+    const [[{ name }]] = await connection.query("SELECT DATABASE() AS name");
+    assertSafeDatabaseName(name);
+
+    await expect(
+      runMigrations(connection, { log: () => {} }),
+    ).resolves.not.toThrow();
+    await expectAccentColumn();
+  });
+
+  it("file 008 itself is idempotent when forced to run again", async () => {
+    connection ??= await createConnectionFromEnv();
+    const [[{ name }]] = await connection.query("SELECT DATABASE() AS name");
+    assertSafeDatabaseName(name);
+
+    await connection.query(
+      "DELETE FROM schema_migrations WHERE filename LIKE '008_%'",
+    );
+    await expect(
+      runMigrations(connection, { log: () => {} }),
+    ).resolves.not.toThrow();
+    await expectAccentColumn();
   });
 });

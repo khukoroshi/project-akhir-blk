@@ -1,18 +1,26 @@
 import AppError from "../../utils/appError.mjs";
-import { getUserStats } from "../watchlist/index.mjs";
+import { getUserStats, listAnimeByUser } from "../watchlist/index.mjs";
+import { listFavoriteAnime, MAX_FAVORITE_ANIME } from "../favorites/index.mjs";
 import User from "./users.model.mjs";
 
 export const isEmailTaken = (email) => User.emailExists(email);
 export const findUserByEmail = (email) => User.findByEmail(email);
 export const createUser = (data) => User.create(data);
 
+const isOwner = (row, viewerId) => viewerId != null && viewerId === row.us_id;
+
+// THE privacy rule. Private profile: only the owner (not anonymous, not
+// followers). Used by profile stats and by the public list endpoints.
+const canViewPrivateData = (row, viewerId) =>
+  !row.is_private || isOwner(row, viewerId);
+
 // Never include email, password hash, or us_id in this shape.
 const buildProfile = async (row, viewerId) => {
-  const isSelf = viewerId != null && viewerId === row.us_id;
+  const isSelf = isOwner(row, viewerId);
   const isPrivate = Boolean(row.is_private);
 
   const [stats, counts, isFollowing] = await Promise.all([
-    isPrivate && !isSelf ? null : getUserStats(row.us_id),
+    canViewPrivateData(row, viewerId) ? getUserStats(row.us_id) : null,
     User.getFollowCounts(row.us_id),
     viewerId != null && !isSelf ? User.isFollowing(viewerId, row.us_id) : false,
   ]);
@@ -22,6 +30,7 @@ const buildProfile = async (row, viewerId) => {
     displayName: row.display_name ?? row.us_name,
     bio: row.bio ?? null,
     isPrivate,
+    accent: row.accent ?? "default",
     joinedAt: new Date(row.us_created_at).toISOString(),
     isSelf,
     followersCount: counts.followersCount,
@@ -67,4 +76,27 @@ export const unfollowUser = async (viewerId, username) => {
   await User.unfollow(viewerId, target.us_id);
   const { followersCount } = await User.getFollowCounts(target.us_id);
   return { username: target.us_name, isFollowing: false, followersCount };
+};
+
+const PROFILE_PRIVATE = "This profile is private";
+
+// 404 if the user does not exist, 403 if private and the viewer is not the owner.
+const findViewableProfile = async (username, viewerId) => {
+  const row = await User.findProfileByUsername(username);
+  if (!row) throw new AppError(USER_NOT_FOUND, 404);
+  if (!canViewPrivateData(row, viewerId)) {
+    throw new AppError(PROFILE_PRIVATE, 403);
+  }
+  return row;
+};
+
+export const getUserFavorites = async (username, viewerId) => {
+  const row = await findViewableProfile(username, viewerId);
+  const data = await listFavoriteAnime(row.us_id);
+  return { data, limit: MAX_FAVORITE_ANIME };
+};
+
+export const getUserAnimeList = async (username, viewerId) => {
+  const row = await findViewableProfile(username, viewerId);
+  return listAnimeByUser(row.us_id);
 };
