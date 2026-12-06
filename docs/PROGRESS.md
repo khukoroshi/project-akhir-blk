@@ -8,7 +8,7 @@
 
 - **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A selesai.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** lalu D4B (opsional), D6B, D7, D8.
+- **Berikutnya:** D6B-[1/2/3]; lalu D4B (opsional), D7, D8.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -47,20 +47,22 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 Urutan yang tersisa:
 
 1. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
-2. D6B (frontend): profil, edit profil, aksen profil, favorit dan list di profil.
-3. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
-4. D7: Login dan Register.
-5. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-6. L3: pesan 500 generik di produksi.
-7. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+2. D6B-1: kerangka, aksen, status, terjemahan, picker aksen
+3. D6B-2: statistik dan distribusi skor
+4. D6B-3: favorit dan tombol Anime List
+5. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
+6. D7: Login dan Register.
+7. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+8. L3: pesan 500 generik di produksi.
+9. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
 
 ## 5. Pengingat dan Utang Penting
 
 - DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi. Lalu hapus tests/base-legacy-animes.sql, rapikan project_akhir_blk.sql dan migrasi 001/002, dan catat di sini.
-- Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 007. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
+- Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 008. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik).
-- "Trailer, Relations, dan Characters masih placeholder" (Favorites sudah berfungsi)
+- Detail (D4B): sidebar membaca season, seasonYear, popularity, favourites, source, studios, externalLinks (dan trailer) dari GET /catalog/anime/:id; bila tampil "-" untuk anime yang seharusnya punya data, perluas query AniList di backend dan perbarui API.md. Trailer, Relations, dan Characters masih placeholder.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.

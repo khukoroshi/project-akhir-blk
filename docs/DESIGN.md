@@ -116,7 +116,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D4B  | (opsional) field tambahan Detail di backend                                                  | belum                                    |
 | F1A  | backend favorit anime                                                                        | selesai                                  |
 | F1B  | hati berfungsi di Detail dan modal edit                                                      | selesai                                  |
-| D6A  | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | belum                                    |
+| D6A  | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
 | D6B  | Profil, edit profil, aksen, favorit dan list di profil                                       | belum                                    |
 | F2   | Karakter favorit (maks 20)                                                                   | belum                                    |
 | D7   | Login dan Register                                                                           | belum                                    |

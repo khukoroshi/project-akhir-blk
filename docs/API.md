@@ -176,7 +176,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 - **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
 - **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...)
-- **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend, Field lain tetap wajib; form lama tanpa accent tetap berhasil..
+- **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend, Field lain tetap wajib; form lama tanpa accent tetap berhasil.
 
 #### `POST /users/:username/follow`
 
@@ -216,7 +216,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 ### Favorit Anime (semua endpoint di bawah wajib auth)
 
 > Maksimum **10** anime favorit per user. Kunci favorit = `externalId` (ID AniList), bukan `anim_id`; favorit independen dari watchlist (menghapus salah satunya tidak memengaruhi yang lain).
-> Saat ini endpoint hanya melayani pemilik sesi.Favorit pengguna lain dibaca lewat GET /users/:username/favorites/anime (mengikuti privasi profil).
+> Saat ini endpoint hanya melayani pemilik sesi. Favorit pengguna lain dibaca lewat GET /users/:username/favorites/anime (mengikuti privasi profil).
 > Bentuk objek `FavoriteAnime`:
 > `{ externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, favoritedAt: string (ISO 8601) }`
 

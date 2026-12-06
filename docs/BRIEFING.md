@@ -25,8 +25,8 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 ## Kondisi (2026-12-05)
 
-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A.
-Berikutnya: D6B (migrasi 008 untuk aksen profil), D4B (opsional), D7, D8, L3, lalu Phase 3.
+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008).
+Berikutnya: D6B (frontend profil), D4B (opsional), D7, D8, L3, lalu Phase 3.
 Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
 
 ## Keputusan MyList (D5B sampai D5D) (selesai)
@@ -37,3 +37,14 @@ Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah bac
 - Currently Watching: kartu diperkaya (persen, sisa episode, tipe, tanggal ditambahkan, tier, pratinjau catatan), 2 kolom di lg (D5C). Anime watching tampil di kartu dan di tabel.
 - D5D: WatchlistProvider (daftar milik pengguna di klien) agar Detail menampilkan "In your list"; ikon bookmark di Detail diganti hati (placeholder favorites).
 - F1 Favorites (F1A dan F1B selesai): tabel user_favorite_anime (migrasi 007); GET /api/favorites/anime, PUT dan DELETE /api/favorites/anime/:externalId (idempoten); maks 10 per user (409 bila penuh). F1B: hati berfungsi di Detail dan modal edit. Karakter favorit maks 20 (F2, /favorites/characters). Favorit dan list di profil mengikuti privasi profil (D6A).
+
+## Keputusan Profil (D6B)
+
+- Tata letak: >=1024px sidebar ala GitHub (avatar, nama, bio, tombol, followers, joined, Anime List) + kolom utama (banner, statistik, distribusi skor, favorit). 640-1023px: banner membentang, avatar menjorok ke bawah banner, info di samping avatar, satu kolom. <640px: sama, tapi info di bawah avatar. Ini pengecualian dari "tablet mengikuti ponsel", hanya untuk header profil.
+- Satu banner di DOM, posisinya diatur CSS grid. Placeholder = gradien dari warna aksen profil (upload gambar di Phase 3).
+- Aksen lewat data-accent pada akar halaman profil saja (kunci: default, violet, teal, orange, pink, green); aksen global tetap biru.
+- Statistik gaya MAL: bar status bertumpuk + legenda, Total entries, Episodes watched, Mean score; kotak "Last Anime Updates" kosong "Coming soon" (butuh ?limit= di backend nanti). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
+- Distribusi skor urut 10 sampai 1 dengan jumlah dan persen.
+- Favorit: kartu anime (x/10), Characters "Coming soon" (F2). Tombol Anime List: pemilik ke My List, pengunjung "Coming soon" (halaman list publik tugas terpisah).
+- Profil privat (non-pemilik): sidebar tampil, panel "This profile is private", tanpa memanggil endpoint list.
+- Pecah: D6B-1 (kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (statistik dan distribusi skor), D6B-3 (favorit dan tombol Anime List).
