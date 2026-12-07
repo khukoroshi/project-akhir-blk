@@ -14,7 +14,7 @@ export function ProfileSkeleton() {
       aria-busy="true"
       banner={<Skeleton className="size-full" />}
       avatar={
-        <div className="size-20 overflow-hidden rounded-full sm:size-36 lg:size-56">
+        <div className="size-30 overflow-hidden rounded-full sm:size-36 lg:size-56">
           <Skeleton className="size-full" />
         </div>
       }
