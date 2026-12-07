@@ -39,6 +39,8 @@ function ProfileEditForm({ profile }) {
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
 
+  const DISPLAY_NAME_MAX = 20;
+
   const clearFeedback = () => {
     setNotice("");
     setServerError("");
@@ -116,6 +118,7 @@ function ProfileEditForm({ profile }) {
           id="displayName"
           name="displayName"
           label="Display name"
+          maxLength={DISPLAY_NAME_MAX}
           value={displayName}
           onChange={(event) => {
             setDisplayName(event.target.value);
@@ -125,7 +128,7 @@ function ProfileEditForm({ profile }) {
           hint={
             errors.displayName
               ? undefined
-              : `Leave empty to use your username (@${profile.username}).`
+              : `Up to ${DISPLAY_NAME_MAX} characters. Leave empty to use your username (@${profile.username}).`
           }
         />
 

@@ -14,16 +14,21 @@ export function ProfileSkeleton() {
       aria-busy="true"
       banner={<Skeleton className="size-full" />}
       avatar={
-        <div className="size-24 overflow-hidden rounded-full sm:size-28 lg:size-56">
+        <div className="size-20 overflow-hidden rounded-full sm:size-36 lg:size-56">
           <Skeleton className="size-full" />
         </div>
       }
       identity={
         <div className="space-y-3">
           <span className="sr-only">Loading profile…</span>
-          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-7 w-2/3" />
           <Skeleton className="h-5 w-1/3" />
-          <Skeleton className="h-11 w-full sm:w-40 lg:w-full" />
+        </div>
+      }
+      actions={
+        <div className="grid grid-cols-2 gap-2 sm:w-44 sm:grid-cols-1 lg:w-full">
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full" />
         </div>
       }
       details={
@@ -31,7 +36,6 @@ export function ProfileSkeleton() {
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-4/5" />
           <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-11 w-full" />
         </div>
       }
     >

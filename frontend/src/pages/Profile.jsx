@@ -10,6 +10,7 @@ import ProfileBanner from "../features/profile/ProfileBanner";
 import ProfileIdentity from "../features/profile/ProfileIdentity";
 import ProfileDetails from "../features/profile/ProfileDetails";
 import ProfileStats from "../features/profile/ProfileStats";
+import ProfileActions from "../features/profile/ProfileActions";
 import {
   ProfileSkeleton,
   ProfileError,
@@ -57,8 +58,9 @@ function Profile() {
             className="lg:size-56 lg:text-7xl"
           />
         }
-        identity={
-          <ProfileIdentity profile={profile} onProfileChange={patchProfile} />
+        identity={<ProfileIdentity profile={profile} />}
+        actions={
+          <ProfileActions profile={profile} onProfileChange={patchProfile} />
         }
         details={<ProfileDetails profile={profile} />}
       >

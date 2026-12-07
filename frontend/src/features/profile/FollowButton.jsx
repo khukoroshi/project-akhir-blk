@@ -44,13 +44,13 @@ function FollowButton({ profile, onChange }) {
   };
 
   return (
-    <div className="flex flex-col items-stretch gap-2 sm:items-start lg:items-stretch">
+    <div className="flex flex-col gap-2">
       <Button
         variant={profile.isFollowing ? "secondary" : "primary"}
         loading={pending}
         aria-pressed={profile.isFollowing}
         onClick={handleClick}
-        className="w-full sm:w-auto sm:min-w-32 lg:w-full"
+        className="w-full"
       >
         {profile.isFollowing ? "Following" : "Follow"}
       </Button>
