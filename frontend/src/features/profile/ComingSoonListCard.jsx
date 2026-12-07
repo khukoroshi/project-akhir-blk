@@ -1,24 +1,18 @@
 import Card from "../../components/common/Card";
 
-const PLACEHOLDER_COUNT = 3;
-
 // Placeholder only; real data comes in a later task.
-function LastAnimeUpdatesCard() {
+function ComingSoonListCard({ headingId, title, count = 3 }) {
   return (
-    <Card
-      as="section"
-      aria-labelledby="last-updates-heading"
-      className="p-4 sm:p-5"
-    >
+    <Card as="section" aria-labelledby={headingId} className="p-4 sm:p-5">
       <div className="flex items-baseline gap-2">
-        <h3 id="last-updates-heading" className="text-base font-semibold">
-          Last anime updates
+        <h3 id={headingId} className="text-base font-semibold">
+          {title}
         </h3>
         <span className="text-xs text-muted">Coming soon</span>
       </div>
 
       <ul aria-hidden="true" className="mt-3 space-y-2">
-        {Array.from({ length: PLACEHOLDER_COUNT }, (_, index) => (
+        {Array.from({ length: count }, (_, index) => (
           <li
             key={index}
             className="flex h-16 overflow-hidden rounded-md border border-border bg-canvas"
@@ -35,4 +29,4 @@ function LastAnimeUpdatesCard() {
   );
 }
 
-export default LastAnimeUpdatesCard;
+export default ComingSoonListCard;

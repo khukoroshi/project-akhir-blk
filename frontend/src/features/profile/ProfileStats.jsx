@@ -1,5 +1,5 @@
 import AnimeStatsCard from "./AnimeStatsCard";
-import LastAnimeUpdatesCard from "./LastAnimeUpdatesCard";
+import ComingSoonListCard from "./ComingSoonListCard";
 import ScoreDistribution from "./ScoreDistribution";
 
 function ProfileStats({ stats, isSelf }) {
@@ -12,7 +12,10 @@ function ProfileStats({ stats, isSelf }) {
 
         <div className="mt-3 grid gap-4 xl:grid-cols-2 xl:items-start">
           <AnimeStatsCard stats={stats} isSelf={isSelf} />
-          <LastAnimeUpdatesCard />
+          <ComingSoonListCard
+            headingId="last-updates-heading"
+            title="Last anime updates"
+          />
         </div>
       </section>
 

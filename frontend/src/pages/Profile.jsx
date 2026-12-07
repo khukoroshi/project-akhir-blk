@@ -16,6 +16,8 @@ import {
   ProfileError,
   ProfilePrivatePanel,
 } from "../features/profile/ProfileStatus";
+import useProfileFavorites from "../features/profile/useProfileFavorites";
+import ProfileFavorites from "../features/profile/ProfileFavorites";
 
 function Profile() {
   const { username } = useParams();
@@ -27,6 +29,11 @@ function Profile() {
     refetch,
     patchProfile,
   } = useProfile(username);
+
+  // Private profiles of other people: no section, no request.
+  const canShowFavorites =
+    Boolean(profile) && (profile.isSelf || !profile.isPrivate);
+  const favorites = useProfileFavorites(username, canShowFavorites);
 
   // Browser tab title, restored when the page closes.
   useEffect(() => {
@@ -65,7 +72,12 @@ function Profile() {
         details={<ProfileDetails profile={profile} />}
       >
         {profile.stats ? (
-          <ProfileStats stats={profile.stats} isSelf={profile.isSelf} />
+          <div className="space-y-8">
+            <ProfileStats stats={profile.stats} isSelf={profile.isSelf} />
+            {canShowFavorites && (
+              <ProfileFavorites favorites={favorites} isSelf={profile.isSelf} />
+            )}
+          </div>
         ) : (
           <ProfilePrivatePanel />
         )}

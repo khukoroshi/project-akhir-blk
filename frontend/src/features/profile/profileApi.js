@@ -34,3 +34,16 @@ export async function unfollowUser(username) {
 
   return response.data.data;
 }
+
+export async function getProfileFavoriteAnime(username, { signal } = {}) {
+  const response = await api.get(
+    `/users/${encodeURIComponent(username)}/favorites/anime`,
+    { signal },
+  );
+  const body = response.data;
+
+  return {
+    items: Array.isArray(body.data) ? body.data : [],
+    limit: Number.isFinite(body.limit) ? body.limit : 10,
+  };
+}

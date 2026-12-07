@@ -121,7 +121,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
 | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                            | selesai                                  |
 | D6B-2 | statistik dan distribusi skor                                                                | selesai                                  |
-| D6B-3 | favorit di profil (anime; karakter placeholder).                                             | belum                                    |
+| D6B-3 | favorit di profil (anime; karakter placeholder).                                             | selesai                                  |
 | F2    | Karakter favorit (maks 20)                                                                   | belum                                    |
 | D7    | Login dan Register                                                                           | belum                                    |
 | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
