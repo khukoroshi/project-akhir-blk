@@ -65,7 +65,7 @@ function Profile() {
         details={<ProfileDetails profile={profile} />}
       >
         {profile.stats ? (
-          <ProfileStats stats={profile.stats} />
+          <ProfileStats stats={profile.stats} isSelf={profile.isSelf} />
         ) : (
           <ProfilePrivatePanel />
         )}

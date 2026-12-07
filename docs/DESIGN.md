@@ -119,7 +119,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | F1B   | hati berfungsi di Detail dan modal edit                                                      | selesai                                  |
 | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
 | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                            | selesai                                  |
-| D6B-2 | statistik dan distribusi skor                                                                | belum                                    |
+| D6B-2 | statistik dan distribusi skor                                                                | selesai                                  |
 | D6B-3 | favorit dan tombol Anime List                                                                | belum                                    |
 | F2    | Karakter favorit (maks 20)                                                                   | belum                                    |
 | D7    | Login dan Register                                                                           | belum                                    |

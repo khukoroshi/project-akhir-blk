@@ -1,6 +1,6 @@
 # BRIEFING — melanjutkan kerja AniSphere di chat baru
 
-> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md, API.md, DESIGN.md, dan PRD). Diperbarui 2026-12-05.
+> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md, API.md, DESIGN.md, dan PRD). Diperbarui 2026-12-07.
 
 ## Proyek
 
@@ -25,8 +25,8 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 ## Kondisi (2026-12-05)
 
-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1.
-Berikutnya: D6B-2, D6B-3, D4B (opsional), D7, D8, L3, lalu Phase 3.
+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2.
+Berikutnya: D6B-3, D4B (opsional), D7, D8, L3, lalu Phase 3.
 Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
 
 ## Keputusan MyList (D5B sampai D5D) (selesai)

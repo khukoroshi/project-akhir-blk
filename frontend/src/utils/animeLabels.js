@@ -73,24 +73,28 @@ const WATCH_STATUS = {
     tone: "accent",
     bar: "border-l-accent",
     text: "text-accent",
+    fill: "bg-accent",
   },
   completed: {
     label: "Completed",
     tone: "success",
     bar: "border-l-success",
     text: "text-success",
+    fill: "bg-success",
   },
   "plan to watch": {
     label: "Plan to Watch",
     tone: "attention",
     bar: "border-l-attention",
     text: "text-attention",
+    fill: "bg-attention",
   },
   dropped: {
     label: "Dropped",
     tone: "danger",
     bar: "border-l-danger",
     text: "text-danger",
+    fill: "bg-danger",
   },
 };
 
@@ -102,6 +106,7 @@ export function watchStatus(status) {
       tone: "neutral",
       bar: "border-l-border",
       text: "text-muted",
+      fill: "bg-border",
     }
   );
 }
