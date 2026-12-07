@@ -8,7 +8,7 @@
 
 - **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3 selesai.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** lalu D4B (opsional), D7, D8.
+- **Berikutnya:** D4B (opsional); lalu F2, D6C, D7, D8.
 
 ## 2. Stack Aktual (sesuai repo)
 

@@ -58,7 +58,6 @@ Status watchlist: watching = accent, completed = success, dropped = danger, plan
 
 - Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, kolom aksen sudah ada (migrasi 008), dipakai untuk banner dan swatch). Nilai warna tidak pernah datang dari pengguna.
 - Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global.
-- Halaman Profil: grid satu-DOM, tiga tingkat, avatar xl (120/144/224px), kartu statistik, bar status (lebar = proporsional jumlah empat status), distribusi skor (bar relatif ke jumlah terbesar, persen = round(jumlah/total skor)), dan kotak "Last anime updates" kosong.
 - Dipakai untuk elemen dekoratif (garis header, batang statistik, tombol di halaman itu). Bukan untuk teks panjang.
 
 | Kunci  | Terang (isi) | Gelap (isi) | Teks di atas    | Kontras isi vs canvas (terang / gelap) |
@@ -121,7 +120,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
 | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                            | selesai                                  |
 | D6B-2 | statistik dan distribusi skor                                                                | selesai                                  |
-| D6B-3 | favorit di profil (anime; karakter placeholder).                                             | selesai                                  |
+| D6B-3 | favorit di profil (anime; karakter placeholder)                                              | selesai                                  |
 | F2    | Karakter favorit (maks 20)                                                                   | belum                                    |
 | D7    | Login dan Register                                                                           | belum                                    |
 | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
@@ -151,3 +150,34 @@ Urutan: judul dan jumlah, Currently Watching, tabel gabungan.
 - Modal bersama: tetap prop open; tambah prop opsional (size, header) tanpa memutus pemakai lama.
 - Backend: W1 selesai (anim_rewatches). Start/Finish Date, Private, dan Custom Lists tidak dibuat. Favorites: F1.
 - Favorites (F1): hati di Detail dan modal edit; backend user_favorites dan /api/favorites; tampil di profil (D6).
+
+## 12. Halaman Profil
+
+Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden/lg:hidden).
+
+### Tata letak
+
+- **<640px:** bertumpuk. Banner penuh, avatar (120px) menjorok ke bawah banner, identitas (nama, @username) di kanan avatar, lalu aksi (Edit profile atau Follow, dan Anime List) berdampingan, lalu detail, lalu konten.
+- **640-1023px:** pengecualian dari "tablet mengikuti ponsel", hanya untuk header profil. Avatar 144px menjorok ke bawah banner, identitas di kanan, aksi bertumpuk di kolom kanan, konten satu kolom.
+- **>=1024px:** dua kolom gaya GitHub. Sidebar 18rem (avatar 224px, identitas, aksi bertumpuk, followers/following, joined). Kolom kanan: banner, lalu konten.
+- Urutan DOM: identitas dulu, lalu konten. Satu H1 (displayName), H2 per bagian, H3 per kartu. Teks panjang memakai break-words; tidak ada scroll horizontal sampai 320px.
+
+### Banner dan aksen
+
+- Banner placeholder: gradien dari warna aksen profil, dekoratif (aria-hidden). Gambar banner dan avatar datang di Phase 3.
+- Aksen lewat `data-accent` di akar ProfileLayout saja (`--profile-accent`, `--profile-on-accent`). Dipakai untuk banner, swatch, dan bar distribusi skor. Bar status memakai warna status (sama dengan MyList), bukan aksen.
+
+### Aksi
+
+- Pemilik: "Edit profile". Pengunjung: Follow. "Anime List": pemilik menaut ke My List; pengunjung melihat ComingSoonButton (halaman list publik: D6C).
+
+### Konten utama
+
+- **Statistics (H2):** kartu "Anime stats" (bar status bertumpuk dekoratif, legenda dengan jumlah, tiga angka: Total entries, Episodes watched, Mean score) dan kartu "Last anime updates" (placeholder Coming soon). Dari xl dua kolom; di bawah xl bertumpuk. Lebar segmen bar = proporsional terhadap jumlah empat status; Total entries = `stats.total`.
+- **Score distribution (H2):** tabel skor 10 sampai 1 (bar, jumlah, persen), lalu Mean score dan Total scores, dan catatan bahwa skor desimal dihitung ke bagian bulatnya. Panjang bar relatif ke jumlah terbesar; persen = round(jumlah / total skor).
+- **Favorites (H2):** "Anime (n/limit)": satu tautan per item ke `/anime/<externalId>`, poster 48x72 (alt kosong, lazy, fallback "No image"), judul lewat getAnimeTitle (maks 2 baris), keterangan "<tipe> · <n> eps"; 1 kolom di ponsel, 2 kolom dari sm. "Characters": placeholder Coming soon (F2).
+
+### Keadaan
+
+- Skeleton berbentuk sama dengan tata letak; 404 "User not found"; 429 dan kegagalan jaringan dengan Retry.
+- Profil privat dan pemanggil bukan pemilik: sidebar tampil, konten diganti panel "This profile is private", tanpa memanggil endpoint list.
