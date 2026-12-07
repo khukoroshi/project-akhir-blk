@@ -165,7 +165,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
 - Phase 0: audit, hapus Jikan, perbaikan keamanan (DOMPurify, Zod, cookie HttpOnly + CSRF + CORS, rate limiter), migrasi database, test runner, katalog diisi server dari AniList, UX katalog (pagination, filter, Back).
 - Refactor: pensiun tabel animes (animes_legacy), modules/ (16A sampai 16D).
 - Phase 2: profil dan follow (2A sampai 2D).
-- Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2, Home (D3A sampai D3D), Detail (D4, D4b, D4c)).
+- Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 
 - **2026-12-01** — W1 (Total Rewatches di watchlist, backend)

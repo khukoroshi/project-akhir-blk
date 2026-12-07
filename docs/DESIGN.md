@@ -57,7 +57,8 @@ Status watchlist: watching = accent, completed = success, dropped = danger, plan
 ## 5. Aksen profil
 
 - Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, kolom aksen sudah ada (migrasi 008), dipakai untuk banner dan swatch). Nilai warna tidak pernah datang dari pengguna.
-- Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global, grid satu-DOM dengan tiga tingkat (<640 / 640-1023 / ≥1024).
+- Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global.
+- Halaman Profil: grid satu-DOM, tiga tingkat, avatar xl (120/144/224px), kartu statistik, bar status (lebar = proporsional jumlah empat status), distribusi skor (bar relatif ke jumlah terbesar, persen = round(jumlah/total skor)), dan kotak "Last anime updates" kosong.
 - Dipakai untuk elemen dekoratif (garis header, batang statistik, tombol di halaman itu). Bukan untuk teks panjang.
 
 | Kunci  | Terang (isi) | Gelap (isi) | Teks di atas    | Kontras isi vs canvas (terang / gelap) |
@@ -120,7 +121,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
 | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                            | selesai                                  |
 | D6B-2 | statistik dan distribusi skor                                                                | selesai                                  |
-| D6B-3 | favorit dan tombol Anime List                                                                | belum                                    |
+| D6B-3 | favorit di profil (anime; karakter placeholder).                                             | belum                                    |
 | F2    | Karakter favorit (maks 20)                                                                   | belum                                    |
 | D7    | Login dan Register                                                                           | belum                                    |
 | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
