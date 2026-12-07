@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-06.
+> Terakhir diperbarui: 2026-12-07.
 
 ## 1. Konvensi Umum
 
@@ -169,13 +169,13 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 | Field         | Tipe             | Wajib | Aturan Zod                                                                                                                                                                      |
 | ------------- | ---------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `displayName` | string atau null | ya    | trim, 1-100 karakter, atau null (null = pakai username)                                                                                                                         |
+| `displayName` | string atau null | ya    | trim, 1-20 karakter, atau null (null = pakai username). Pengecualian profil lama: nilai >20 (maks 100) diterima hanya bila sama persis dengan yang tersimpan                    |
 | `bio`         | string atau null | ya    | maks 500 karakter, atau null                                                                                                                                                    |
 | `isPrivate`   | boolean          | ya    | true atau false                                                                                                                                                                 |
 | `accent`      | string           | tidak | salah satu: `default` `violet` `teal` `orange` `pink` `green` (hanya KUNCI; null dan nilai lain 400). Bila tidak dikirim, nilai tersimpan tidak berubah (baris baru: `default`) |
 
 - **Sukses 200:** `data: Profile` (profil terbaru, `isSelf: true`)
-- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...)
+- **Error:** 400 validasi gagal (termasuk `avatarUrl`/`bannerUrl`: belum bisa diubah, upload di Phase 3), 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (30 per 15 menit per user), 400 accent tidak valid (Accent must be one of: ...), 400 "Display name must be at most 20 characters"
 - **Catatan:** pemanggilan pertama membuat baris profil (upsert). Teks `displayName` dan `bio` harus dirender sebagai teks biasa di frontend, Field lain tetap wajib; form lama tanpa accent tetap berhasil.
 
 #### `POST /users/:username/follow`
@@ -334,3 +334,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-01: Watchlist (W1): objek `Anime` bertambah `anim_rewatches` (number, 0-999, default 0) di GET list, GET detail, POST, PUT, PATCH. PUT /anime/:anim_id menerima `rewatches` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). POST /anime tetap menolak `rewatches`. Kontrak lain tidak berubah.
 - 2026-12-05: Favorit anime (F1A): GET /favorites/anime, PUT dan DELETE /favorites/anime/:externalId (auth + CSRF, idempotent, maks 10 favorit per user, 409 bila penuh, pembatas laju 60/15 menit per user bersama untuk PUT dan DELETE). Kontrak lain tidak berubah.
 - 2026-12-05: Profil (D6A): objek `Profile` bertambah `accent` (kunci aksen, "default" bila belum diatur). PUT /users/profile menerima `accent` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). Endpoint baru GET /users/:username/favorites/anime dan GET /users/:username/anime (auth opsional, 403 "This profile is private" untuk profil privat bila pemanggil bukan pemilik, pembatas laju 60/menit per IP bersama). Kontrak lain tidak berubah.
+- 2026-12-07: PUT /users/profile: displayName maks 20 karakter (sebelumnya 100). Nilai lama yang lebih panjang tetap diterima bila tidak diubah, jadi perubahan lain (mis. accent) tidak gagal. Kontrak lain tidak berubah.

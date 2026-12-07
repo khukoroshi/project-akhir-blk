@@ -321,6 +321,144 @@ describe("PUT /api/users/profile", () => {
   });
 });
 
+describe("PUT /api/users/profile: batas displayName 20 karakter", () => {
+  const body = (displayName, extra = {}) => ({
+    ...validBody,
+    displayName,
+    ...extra,
+  });
+
+  // Legacy data: a long name written straight to the DB, bypassing the API.
+  const seedLegacyName = (userId, name) =>
+    db.query(
+      "INSERT INTO user_profiles (user_id, display_name, bio, is_private) VALUES (?, ?, NULL, 0)",
+      [userId, name],
+    );
+
+  it("200: tepat 20 karakter lolos", async () => {
+    const { token } = await owner();
+    const name = "a".repeat(20);
+
+    const res = await withSession(api().put(UPDATE), token).send(body(name));
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.displayName).toBe(name);
+  });
+
+  it("200: 20 karakter setelah trim lolos", async () => {
+    const { token } = await owner();
+
+    const res = await withSession(api().put(UPDATE), token).send(
+      body(`  ${"a".repeat(20)}  `),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.displayName).toBe("a".repeat(20));
+  });
+
+  it("400: 21 karakter ditolak dengan pesan jelas", async () => {
+    const { token } = await owner();
+
+    const res = await withSession(api().put(UPDATE), token).send(
+      body("a".repeat(21)),
+    );
+
+    expectError(res, 400);
+    expect(res.body.message).toBe("Display name must be at most 20 characters");
+  });
+
+  it("400: 21 karakter tidak mengubah nama yang sudah tersimpan", async () => {
+    const { token } = await owner();
+    await withSession(api().put(UPDATE), token).send(body("Nama Awal"));
+
+    await withSession(api().put(UPDATE), token).send(body("a".repeat(21)));
+
+    const profile = (await api().get(profileUrl("otaku"))).body.data;
+    expect(profile.displayName).toBe("Nama Awal");
+  });
+
+  it("200: profil lama (nama 30 karakter) tetap lolos saat nama tidak diubah (ganti aksen)", async () => {
+    const { user, token } = await owner();
+    const legacy = "b".repeat(30);
+    await seedLegacyName(user.id, legacy);
+
+    const res = await withSession(api().put(UPDATE), token).send(
+      body(legacy, { accent: "teal" }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      displayName: legacy,
+      accent: "teal",
+    });
+  });
+
+  it("400: profil lama ditolak bila nama diubah tetap lebih dari 20", async () => {
+    const { user, token } = await owner();
+    const legacy = "b".repeat(30);
+    await seedLegacyName(user.id, legacy);
+
+    const res = await withSession(api().put(UPDATE), token).send(
+      body(`${legacy}x`),
+    );
+
+    expectError(res, 400);
+    expect(res.body.message).toBe("Display name must be at most 20 characters");
+  });
+
+  it("200: profil lama boleh dipendekkan ke 20 atau kurang, atau null", async () => {
+    const { user, token } = await owner();
+    await seedLegacyName(user.id, "b".repeat(30));
+
+    const short = await withSession(api().put(UPDATE), token).send(
+      body("Nama Pendek"),
+    );
+    expect(short.status).toBe(200);
+    expect(short.body.data.displayName).toBe("Nama Pendek");
+
+    const cleared = await withSession(api().put(UPDATE), token).send(
+      body(null),
+    );
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.data.displayName).toBe("otaku");
+  });
+
+  it("400: nama panjang yang sama dengan milik user lain tidak dianggap 'tersimpan'", async () => {
+    const first = await owner();
+    const second = await visitor();
+    const legacy = "c".repeat(30);
+    await seedLegacyName(first.user.id, legacy);
+
+    // The exception compares with the CALLER's stored value only.
+    const res = await withSession(api().put(UPDATE), second.token).send(
+      body(legacy),
+    );
+
+    expectError(res, 400);
+  });
+
+  it("400: username panjang (fallback, belum tersimpan) tidak boleh dikirim sebagai displayName", async () => {
+    const longName = "u".repeat(25);
+    const { token } = await createUserAndLogin({
+      name: longName,
+      email: "panjang@example.com",
+    });
+
+    const res = await withSession(api().put(UPDATE), token).send(
+      body(longName),
+    );
+
+    expectError(res, 400);
+
+    // Sending null (what the form does) is the safe path.
+    const ok = await withSession(api().put(UPDATE), token).send(
+      body(null, { accent: "pink" }),
+    );
+    expect(ok.status).toBe(200);
+    expect(ok.body.data.displayName).toBe(longName);
+  });
+});
+
 describe("PUT /api/users/profile: pembatas laju", () => {
   // A fresh app has its own limiter memory, so state never leaks between tests.
   // Sessions are JWT cookies, so a login on the default app works here too.

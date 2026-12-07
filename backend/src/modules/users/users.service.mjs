@@ -41,6 +41,7 @@ const buildProfile = async (row, viewerId) => {
 };
 
 const USER_NOT_FOUND = "User not found";
+const DISPLAY_NAME_MAX = 20;
 
 export const getProfile = async (username, viewerId) => {
   const row = await User.findProfileByUsername(username);
@@ -49,6 +50,21 @@ export const getProfile = async (username, viewerId) => {
 };
 
 export const updateOwnProfile = async (userId, input) => {
+  // Longer than 20 is only allowed when it equals the stored value
+  // (legacy profiles). The extra query runs only in this rare case.
+  if (
+    input.displayName != null &&
+    input.displayName.length > DISPLAY_NAME_MAX
+  ) {
+    const current = await User.findProfileById(userId);
+    if (current?.display_name !== input.displayName) {
+      throw new AppError(
+        `Display name must be at most ${DISPLAY_NAME_MAX} characters`,
+        400,
+      );
+    }
+  }
+
   await User.upsertProfile(userId, input);
   const row = await User.findProfileById(userId);
   if (!row) throw new AppError(USER_NOT_FOUND, 404);

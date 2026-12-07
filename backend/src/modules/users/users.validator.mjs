@@ -23,6 +23,8 @@ export const usernameParamSchema = z.object({
 // by strict mode until uploads exist (Phase 3).
 export const updateProfileSchema = z.strictObject(
   {
+    // Hard ceiling only. The real limit (20) lives in users.service because
+    // legacy names longer than 20 must stay valid when unchanged.
     displayName: z
       .string({ error: "Display name is required (text or null)" })
       .trim()

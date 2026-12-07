@@ -10,11 +10,25 @@ import { toAccentKey } from "./profileAccents";
 import { updateProfile } from "./profileApi";
 import { toActionMessage } from "./profileErrors";
 
-const DISPLAY_NAME_MAX = 100;
+const DISPLAY_NAME_MAX = 20;
 const BIO_MAX = 500;
 
-function validate({ displayName, bio }) {
+// A username longer than the limit is only a fallback display name.
+// Sending it back would be rejected, so the field starts empty instead.
+const toInitialName = (profile) =>
+  profile.displayName.length > DISPLAY_NAME_MAX &&
+  profile.displayName === profile.username
+    ? ""
+    : profile.displayName;
+
+// savedName = last value known to be stored. A longer name is accepted only if unchanged.
+function validate({ displayName, bio, savedName }) {
   const errors = {};
+  const name = displayName.trim();
+
+  if (name.length > DISPLAY_NAME_MAX && name !== savedName) {
+    errors.displayName = `Display name must be at most ${DISPLAY_NAME_MAX} characters.`;
+  }
 
   if (displayName.trim().length > DISPLAY_NAME_MAX) {
     errors.displayName = `Display name must be at most ${DISPLAY_NAME_MAX} characters.`;
@@ -28,7 +42,8 @@ function validate({ displayName, bio }) {
 }
 
 function ProfileEditForm({ profile }) {
-  const [displayName, setDisplayName] = useState(profile.displayName);
+  const [displayName, setDisplayName] = useState(() => toInitialName(profile));
+  const [savedName, setSavedName] = useState(() => toInitialName(profile));
   const [bio, setBio] = useState(profile.bio ?? "");
   const [isPrivate, setIsPrivate] = useState(profile.isPrivate);
   const [accent, setAccent] = useState(toAccentKey(profile.accent));
@@ -38,8 +53,6 @@ function ProfileEditForm({ profile }) {
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
-
-  const DISPLAY_NAME_MAX = 20;
 
   const clearFeedback = () => {
     setNotice("");
@@ -53,7 +66,7 @@ function ProfileEditForm({ profile }) {
 
     clearFeedback();
 
-    const found = validate({ displayName, bio });
+    const found = validate({ displayName, bio, savedName });
     setErrors(found);
 
     if (Object.keys(found).length > 0) return;
@@ -69,7 +82,9 @@ function ProfileEditForm({ profile }) {
         accent,
       });
 
-      setDisplayName(updated.displayName);
+      const nextName = toInitialName(updated);
+      setDisplayName(nextName);
+      setSavedName(nextName);
       setBio(updated.bio ?? "");
       setIsPrivate(updated.isPrivate);
       setAccent(toAccentKey(updated.accent));
