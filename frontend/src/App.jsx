@@ -6,6 +6,7 @@ import NotFound from "./pages/NotFound";
 // import AnimeList from "./pages/AnimeList";
 import MyList from "./pages/MyList";
 import AnimeDetail from "./pages/AnimeDetail";
+import AnimeCharactersPage from "./pages/AnimeCharactersPage";
 
 import LoginForm from "./components/features/aunt/LoginForm";
 import RegisterForm from "./components/features/aunt/RegisterForm";
@@ -27,6 +28,7 @@ function App() {
         <Route path="/" element={<Home />} />
 
         <Route path="/anime/:id" element={<AnimeDetail />} />
+        <Route path="/anime/:id/characters" element={<AnimeCharactersPage />} />
         <Route path="/u/:username" element={<Profile />} />
 
         <Route path="/login" element={<LoginForm />} />

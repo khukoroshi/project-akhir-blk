@@ -1,3 +1,4 @@
+import cx from "../../utils/cx";
 import CharacterFavoriteButton from "./CharacterFavoriteButton";
 
 const ROLE_LABELS = {
@@ -6,12 +7,10 @@ const ROLE_LABELS = {
   BACKGROUND: "Background",
 };
 
-// Fills its `relative` parent. The parent sets the width.
-function Portrait({ src, roundedClass }) {
+// Fills its `relative` parent. The parent sets the size.
+function Portrait({ src }) {
   return (
-    <div
-      className={`absolute inset-0 overflow-hidden bg-subtle ${roundedClass}`}
-    >
+    <div className="absolute inset-0 overflow-hidden bg-subtle">
       {src ? (
         <img
           src={src}
@@ -29,15 +28,19 @@ function Portrait({ src, roundedClass }) {
   );
 }
 
-function CharacterCard({ character }) {
+// compactOnPhone: below sm, voice actors become one "Voice: name" line
+// and their photos are hidden. From sm: all Japanese voice actors, stacked.
+function CharacterCard({ character, compactOnPhone = false }) {
   const name = character.name?.full ?? "Unknown";
-  // Only the first Japanese voice actor is shown.
-  const voiceActor = character.voiceActors?.[0] ?? null;
+  const voiceActors = character.voiceActors ?? [];
+  const voiceNames = voiceActors
+    .map((actor) => actor.name?.full ?? "Unknown")
+    .join(", ");
 
   return (
-    <li className="flex min-h-20 rounded-md border border-border bg-canvas">
+    <li className="flex min-h-20 overflow-hidden rounded-md border border-border bg-canvas">
       <div className="relative w-14 shrink-0">
-        <Portrait src={character.image?.large} roundedClass="rounded-l-[5px]" />
+        <Portrait src={character.image?.large} />
         <CharacterFavoriteButton name={name} />
       </div>
 
@@ -45,28 +48,41 @@ function CharacterCard({ character }) {
         <p className="line-clamp-2 wrap-break-word text-sm font-medium text-fg">
           {name}
         </p>
-        <p className="text-xs text-muted">
-          <span className="sr-only">Role: </span>
-          {ROLE_LABELS[character.role] ?? "Background"}
-        </p>
+        <div className="space-y-0.5">
+          <p className="text-xs text-muted">
+            <span className="sr-only">Role: </span>
+            {ROLE_LABELS[character.role] ?? "Background"}
+          </p>
+          {compactOnPhone && voiceNames && (
+            <p className="wrap-break-word text-xs text-muted sm:hidden">
+              Voice: {voiceNames}
+            </p>
+          )}
+        </div>
       </div>
 
-      {voiceActor && (
-        <>
-          <div className="flex min-w-0 flex-1 flex-col items-end justify-between gap-1 p-2 text-right">
-            <p className="line-clamp-2 wrap-break-word text-sm text-fg">
-              <span className="sr-only">Voice actor: </span>
-              {voiceActor.name?.full ?? "Unknown"}
-            </p>
-            <p className="text-xs text-muted">Japanese</p>
-          </div>
-          <div className="relative w-10 shrink-0">
-            <Portrait
-              src={voiceActor.image?.large}
-              roundedClass="rounded-r-[5px]"
-            />
-          </div>
-        </>
+      {voiceActors.length > 0 && (
+        <ul
+          className={cx(
+            "min-w-0 flex-1 flex-col divide-y divide-border",
+            compactOnPhone ? "hidden sm:flex" : "flex",
+          )}
+        >
+          {voiceActors.map((actor) => (
+            <li key={actor.id} className="flex min-h-12 flex-1">
+              <div className="flex min-w-0 flex-1 flex-col items-end justify-between gap-1 p-2 text-right">
+                <p className="line-clamp-2 wrap-break-word text-sm text-fg">
+                  <span className="sr-only">Voice actor: </span>
+                  {actor.name?.full ?? "Unknown"}
+                </p>
+                <p className="text-xs text-muted">Japanese</p>
+              </div>
+              <div className="relative w-10 shrink-0">
+                <Portrait src={actor.image?.large} />
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </li>
   );

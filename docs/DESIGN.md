@@ -115,7 +115,8 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D5C   | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | selesai                                  |
 | D5D   | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | selesai                                  |
 | D4B-1 | Detail: sidebar berdata, Characters (10 item), Trailer                                       | selesai                                  |
-| D4B-2 | halaman All characters                                                                       | belum                                    |
+| D4B-2 | halaman All characters                                                                       | selesai                                  |
+| D4B-3 | modal trailer                                                                                | belum                                    |
 | F1A   | backend favorit anime                                                                        | selesai                                  |
 | F1B   | hati berfungsi di Detail dan modal edit                                                      | selesai                                  |
 | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
@@ -182,3 +183,12 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 
 - Skeleton berbentuk sama dengan tata letak; 404 "User not found"; 429 dan kegagalan jaringan dengan Retry.
 - Profil privat dan pemanggil bukan pemilik: sidebar tampil, konten diganti panel "This profile is private", tanpa memanggil endpoint list.
+
+## 13. Halaman All characters (D4B-2)
+
+- Rute `/anime/:id/characters` (publik). ID bukan bilangan bulat positif (maks 2147483647) = NotFound; 404 anime = keadaan error yang sama seperti Detail.
+- Kerangka bersama `AnimeDetailFrame` (layout, loading/error/404, Back, AnimeHero) dipakai Detail dan halaman ini. Kolom: sidebar Information kiri (17rem), kolom utama kanan (Back to details, H2 Characters, grid, paginasi). Di bawah lg: karakter dulu, Information di bawahnya. Tanpa Synopsis, Relations, External links.
+- Grid kartu: 1 kolom (ponsel), 2 kolom dari sm, tidak lebih (kolom utama sempit). 24 per halaman, `?page=` di URL (tidak valid = halaman 1 lewat replace); ganti halaman = entri riwayat baru, gulir ke bagian Characters, fokus ke H2.
+- Paginasi `CharactersPager` (fitur, bukan Pagination bersama): ponsel "Page N of M", dari sm nomor halaman dengan `aria-current`. Bila `meta.total` null: Previous/Next berdasarkan `hasNextPage`.
+- CharacterCard menampilkan SEMUA pengisi suara Jepang (bertumpuk, foto kecil, label "Japanese"). Di halaman penuh dengan prop `compactOnPhone`: di bawah sm hanya satu baris "Voice: nama" tanpa foto.
+- Tombol hati karakter (placeholder F2): lingkaran bg-canvas berisi hati; hover = hati terisi danger; klik = tetap merah (state lokal, belum disimpan).

@@ -1,6 +1,6 @@
 # BRIEFING — melanjutkan kerja AniSphere di chat baru
 
-> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-08.
+> Unggah atau tempel di awal chat perencanaan baru (bersama PROGRESS.md dan API.md; DESIGN.md dan PRD hanya bila tugas membutuhkan). Diperbarui 2026-12-09.
 
 ## Proyek
 
@@ -25,10 +25,10 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 - Autentikasi: cookie HttpOnly + header X-CSRF-Token. Tanpa Bearer.
 - Konten pengguna dirender sebagai teks biasa. HTML dari AniList disanitasi.
 
-## Kondisi (2026-12-08)
+## Kondisi (2026-12-09)
 
-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1.
-Berikutnya: D4B-2 (halaman All characters), F2 (karakter favorit), D6C, D7, D8, L3, lalu Phase 3.
+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2.
+Berikutnya: D4B-3, F2 (karakter favorit), D6C, D7, D8, L3, lalu Phase 3.
 Migrasi terbaru: 008 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`).
 Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
 
