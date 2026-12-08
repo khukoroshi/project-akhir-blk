@@ -1,143 +1,155 @@
+diff --git a/docs/API.md b/docs/API.md
+index ff0f29f..813b212 100644
+--- a/docs/API.md
++++ b/docs/API.md
+@@ -3,7 +3,7 @@
+ > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
+ > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
+ > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
+-> Terakhir diperbarui: 2026-12-07.
++> Terakhir diperbarui: 2026-12-08.
+ 
+ ## 1. Konvensi Umum
+ 
+@@ -38,18 +38,18 @@ Saat `NODE_ENV=development`, response error juga memuat `stack`.
+ 
+ Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "error", "message": "Too many ... Try again in N minutes." }`, Bila sisa waktu kurang dari 60 detik, pesan memakai detik (mis. 'Try again in 30 seconds'). Retry-After tetap dalam detik., dan header `Retry-After` (detik). Header standar `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` ikut dikirim. Batas dihitung per jendela waktu dan nilainya bisa diubah lewat env server (nilai di bawah adalah default).
+ 
+-| Endpoint                                                                      | Batas          | Kunci       | Catatan                                                                                 |
+-| ----------------------------------------------------------------------------- | -------------- | ----------- | --------------------------------------------------------------------------------------- |
+-| Semua `/api/*`                                                                | 600 / 15 menit | IP          | batas global                                                                            |
+-| `POST /auth/login`                                                            | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
+-| `POST /auth/login`                                                            | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
+-| `POST /auth/register`                                                         | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
+-| `GET /catalog/anime`, `GET /catalog/anime/featured`, `GET /catalog/anime/:id` | 60 / 1 menit   | IP          | satu batas untuk ketiga endpoint                                                        |
+-| `POST /anime`                                                                 | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+-| `PUT /users/profile`                                                          | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+-| `POST` / `DELETE /users/:username/follow`                                     | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
+-| `PUT` / `DELETE /favorites/anime/:externalId`                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
+-| `GET /users/:username/favorites/anime`, `GET /users/:username/anime`          | 60 / 1 menit   | IP          | satu batas untuk keduanya; berlaku juga bagi pemanggil login                            |
++| Endpoint                                                                                                           | Batas          | Kunci       | Catatan                                                                                 |
++| ------------------------------------------------------------------------------------------------------------------ | -------------- | ----------- | --------------------------------------------------------------------------------------- |
++| Semua `/api/*`                                                                                                     | 600 / 15 menit | IP          | batas global                                                                            |
++| `POST /auth/login`                                                                                                 | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
++| `POST /auth/login`                                                                                                 | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
++| `POST /auth/register`                                                                                              | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
++| `GET /catalog/anime`, `GET /catalog/anime/featured`, `GET /catalog/anime/:id`, `GET /catalog/anime/:id/characters` | 60 / 1 menit   | IP          | satu batas untuk keempat endpoint; halaman Detail memicu 2 request (detail + karakter)  |
++| `POST /anime`                                                                                                      | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
++| `PUT /users/profile`                                                                                               | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
++| `POST` / `DELETE /users/:username/follow`                                                                          | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
++| `PUT` / `DELETE /favorites/anime/:externalId`                                                                      | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
++| `GET /users/:username/favorites/anime`, `GET /users/:username/anime`                                               | 60 / 1 menit   | IP          | satu batas untuk keduanya; berlaku juga bagi pemanggil login                            |
+ 
+ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
+ 
+@@ -255,8 +255,8 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+   - `page` (opsional, bilangan bulat 1-200, default 1). Daftar top (tanpa `q`) dibatasi maksimal halaman 10.
+   - `filter` (opsional, default `all`): `all` `airing` `upcoming` `tv` `movie` `ova` `ona` `special` `popular` `favorited`. Nilai lain 400 "Filter is not valid". Diabaikan jika `q` ada.
+ - **Sukses 200:** `data: [ { id, title: { romaji, english, native }, episodes, format, status, averageScore, coverImage: { large }, genres: string[] (maks 3), season: string|null, seasonYear: number|null } ]`, `meta: { page, perPage, hasNextPage }`
+-- **Catatan:** Pemetaan filter di server: all/tv/movie/ova/ona/special/airing = skor tertinggi (airing: status RELEASING; format sesuai filter), upcoming = status NOT_YET_RELEASED urut popularitas, popular = popularitas, favorited = favorit. Konten dewasa dikecualikan di daftar top dan pencarian. Di halaman 10 daftar top, meta.hasNextPage selalu false, genres, season, seasonYear ditambahkan 2026-11-24; field lain dan meta tidak berubah..
+-- **Error:** 400 `page` tidak valid atau di luar batas ("The top list is limited to 10 pages"), 400 query apa pun ditolak (endpoint ini tidak punya parameter), 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 429 AniList membatasi request (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 (termasuk 404), atau membalas error GraphQL, 504 AniList timeout
++- **Catatan:** Pemetaan filter di server: all/tv/movie/ova/ona/special/airing = skor tertinggi (airing: status RELEASING; format sesuai filter), upcoming = status NOT_YET_RELEASED urut popularitas, popular = popularitas, favorited = favorit. Konten dewasa dikecualikan di daftar top dan pencarian. Di halaman 10 daftar top, meta.hasNextPage selalu false, genres, season, seasonYear ditambahkan 2026-11-24; Di halaman 10 daftar top, `meta.hasNextPage` selalu false. Field `genres`, `season`, `seasonYear` ditambahkan 2026-11-24; field lain dan `meta` tidak berubah.
++- **Error:** 400 `q`, `page`, atau `filter` tidak valid (termasuk "The top list is limited to 10 pages"); parameter lain ditolak, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 (termasuk 404), atau membalas error GraphQL, 504 AniList timeout
+ 
+ #### `GET /catalog/anime/featured`
+ 
+@@ -265,14 +265,28 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ - **Sukses 200:** `data: [Featured]` (maks 8), tanpa `meta`.
+   `Featured`: `{ id, title: { romaji, english, native }, bannerImage: string|null, coverImage: { extraLarge, large, color }, format, episodes, status, averageScore, genres: string[] (maks 3), season, seasonYear, description: string|null }`
+ - **Catatan:** diambil dari AniList (ANIME, status RELEASING, urut TRENDING_DESC, bukan dewasa, 16 item). Hanya item ber-banner yang dipertahankan; jika kurang dari 5, diisi item yang punya `coverImage.extraLarge` (bannerImage = null) sampai 8. `description` adalah teks biasa (tanpa HTML, entitas didecode, spasi dirapikan, maks 220 karakter, dipotong di batas kata dengan "..."), atau null jika kosong; render sebagai teks. Di-cache 30 menit (terpisah dari cache daftar). Timeout 10 detik. Rute ini sebelum `/catalog/anime/:id`.
+-- **Error:** 400 parameter dikenali tidak ada (query apa pun), 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal, atau membalas error GraphQL, 504 AniList timeout
++- **Error:** 400 parameter apa pun ditolak, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal, atau membalas error GraphQL, 504 AniList timeout
+ 
+ #### `GET /catalog/anime/:id`
+ 
+-- **Param:** `id` = ID AniList
+-- **Sukses 200:** `data: Media` (detail lengkap dari AniList)
+-- **Catatan:** deskripsi bisa berisi HTML, wajib disanitasi di frontend. Detail di-cache 5 menit. Timeout 10 detik.
+-- **Error:** 400 ID bukan angka positif, 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 / 504 sama seperti pencarian (502 untuk status gagal selain 429 dan 404)
++- **Auth:** tidak
++- **Param:** `id` = ID AniList (bilangan bulat positif)
++- **Sukses 200:** `data: Media`. Field yang dikirim (tidak ada field lain):
++  `{ id, title: { romaji, english, native }, description: string|null, episodes, duration, format, status, averageScore, genres: string[], season: "WINTER"|"SPRING"|"SUMMER"|"FALL"|null, seasonYear: number|null, source: string|null (mis. "LIGHT_NOVEL"), popularity: number|null, favourites: number|null, studios: { nodes: [ { id, name } ] } (hanya studio utama), externalLinks: [ { id, url, site, language: string|null, isDisabled: boolean|null } ], trailer: { id, site, thumbnail }|null, coverImage: { large, extraLarge, color: string|null }, bannerImage: string|null, startDate: { year, month, day }, endDate: { year, month, day } }`
++- **Catatan:** `description` diminta sebagai teks (`asHtml: false`) tetapi tetap WAJIB disanitasi di frontend. `trailer.site` bisa `youtube`, `dailymotion`, atau lainnya; frontend hanya memakai dua yang pertama dan memvalidasi `id`. Semua URL dari AniList (`externalLinks`, `trailer.thumbnail`) harus divalidasi di frontend. Detail di-cache 5 menit. Timeout 10 detik.
++- **Error:** 400 ID bukan angka positif, 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 dan 404, atau membalas error GraphQL, 504 AniList timeout
++
++#### `GET /catalog/anime/:id/characters?page=<n>&perPage=<n>`
++
++- **Auth:** tidak
++- **Param:** `id` = ID AniList, bilangan bulat positif, maks 2147483647 (selain itu 400)
++- **Query** (strict, parameter lain ditolak 400):
++  - `page` (opsional, bilangan bulat >= 1, default 1)
++  - `perPage` (opsional, bilangan bulat 1-25, default 10)
++- **Sukses 200:** `data: [Character]`, `meta: { page, perPage, hasNextPage, total: number|null }`
++  `Character`: `{ id: number (ID karakter AniList), name: { full, native }, image: { large }|null, role: "MAIN"|"SUPPORTING"|"BACKGROUND", voiceActors: [ { id, name: { full, native }, image: { large }|null } ] }`
++- **Catatan:** urutan dari AniList: `sort: [ROLE, RELEVANCE, ID]` (MAIN dulu). `voiceActors` hanya berisi pengisi suara berbahasa Jepang; karakter tanpa pengisi suara Jepang punya `[]`. Anime tanpa karakter: 200 dengan `data: []`. `Character.id` adalah ID karakter AniList dan menjadi kunci untuk favorit karakter (F2), jangan diubah. `meta.total` null bila AniList tidak mengirimnya. Di-cache 5 menit per kombinasi `id:page:perPage`. Timeout 10 detik. Rute ini memakai pembatas katalog yang sama dengan endpoint katalog lain.
++- **Error:** 400 `id`, `page`, atau `perPage` tidak valid (parameter lain ditolak), 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 dan 404, atau membalas error GraphQL, 504 AniList timeout
+ 
+ ---
+ 
+@@ -335,3 +349,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
+ - 2026-12-05: Favorit anime (F1A): GET /favorites/anime, PUT dan DELETE /favorites/anime/:externalId (auth + CSRF, idempotent, maks 10 favorit per user, 409 bila penuh, pembatas laju 60/15 menit per user bersama untuk PUT dan DELETE). Kontrak lain tidak berubah.
+ - 2026-12-05: Profil (D6A): objek `Profile` bertambah `accent` (kunci aksen, "default" bila belum diatur). PUT /users/profile menerima `accent` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). Endpoint baru GET /users/:username/favorites/anime dan GET /users/:username/anime (auth opsional, 403 "This profile is private" untuk profil privat bila pemanggil bukan pemilik, pembatas laju 60/menit per IP bersama). Kontrak lain tidak berubah.
+ - 2026-12-07: PUT /users/profile: displayName maks 20 karakter (sebelumnya 100). Nilai lama yang lebih panjang tetap diterima bila tidak diubah, jadi perubahan lain (mis. accent) tidak gagal. Kontrak lain tidak berubah.
++- 2026-12-08: Katalog (D4B-1): `GET /catalog/anime/:id` kini mengirim juga `season`, `seasonYear`, `source`, `popularity`, `favourites`, `studios`, `externalLinks`, `trailer`, dan `coverImage.color` (sebelumnya tidak diminta ke AniList, sehingga sidebar Detail tampil "-"). Endpoint baru `GET /catalog/anime/:id/characters` (publik, `page`, `perPage` 1-25, pengisi suara Jepang, cache 5 menit, memakai pembatas katalog). Perbaikan dokumen: baris Error `GET /catalog/anime` dan `/featured`, titik ganda di Catatan. Kontrak lain tidak berubah.
 diff --git a/docs/BRIEFING.md b/docs/BRIEFING.md
-index 77bfbc2..d7025f1 100644
+index d75805b..8048499 100644
 --- a/docs/BRIEFING.md
 +++ b/docs/BRIEFING.md
-@@ -25,8 +25,8 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
+@@ -10,7 +10,6 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
  
- ## Kondisi (2026-12-05)
- 
--Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2.
--Berikutnya: D6B-3, D4B (opsional), D7, D8, L3, lalu Phase 3.
-+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A, D5B, D5C, D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3.
-+Berikutnya: D4B (opsional), D7, D8, L3, lalu Phase 3.
- Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
- 
- ## Keputusan MyList (D5B sampai D5D) (selesai)
-diff --git a/docs/DESIGN.md b/docs/DESIGN.md
-index f53b416..f01fb3e 100644
---- a/docs/DESIGN.md
-+++ b/docs/DESIGN.md
-@@ -57,7 +57,8 @@ Status watchlist: watching = accent, completed = success, dropped = danger, plan
- ## 5. Aksen profil
- 
- - Server hanya menyimpan KUNCI dari daftar tetap (kolom baru di user_profiles, kolom aksen sudah ada (migrasi 008), dipakai untuk banner dan swatch). Nilai warna tidak pernah datang dari pengguna.
--- Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global, grid satu-DOM dengan tiga tingkat (<640 / 640-1023 / ≥1024).
-+- Di halaman profil, wadah diberi `data-accent="<kunci>"`; CSS menetapkan `--profile-accent` dan `--profile-on-accent` per kunci dan tema. Tanpa pilihan (`default`) memakai aksen global.
-+- Halaman Profil: grid satu-DOM, tiga tingkat, avatar xl (120/144/224px), kartu statistik, bar status (lebar = proporsional jumlah empat status), distribusi skor (bar relatif ke jumlah terbesar, persen = round(jumlah/total skor)), dan kotak "Last anime updates" kosong.
- - Dipakai untuk elemen dekoratif (garis header, batang statistik, tombol di halaman itu). Bukan untuk teks panjang.
- 
- | Kunci  | Terang (isi) | Gelap (isi) | Teks di atas    | Kontras isi vs canvas (terang / gelap) |
-@@ -120,7 +121,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
- | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
- | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                            | selesai                                  |
- | D6B-2 | statistik dan distribusi skor                                                                | selesai                                  |
--| D6B-3 | favorit dan tombol Anime List                                                                | belum                                    |
-+| D6B-3 | favorit di profil (anime; karakter placeholder).                                             | selesai                                  |
- | F2    | Karakter favorit (maks 20)                                                                   | belum                                    |
- | D7    | Login dan Register                                                                           | belum                                    |
- | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
+ - Chat ini adalah PERENCANA. Ia tidak mengubah repo. Untuk tiap tugas ia memberi: (1) persiapan manual (git mv, backup, grep), (2) daftar berkas yang dipilih dari GitHub, (3) prompt siap tempel untuk chat Project (tugas dikerjakan di sana), (4) daftar uji manual, (5) perubahan dokumen.
+ - Satu chat Project = satu tugas. Setiap tugas berakhir dengan blok serah-terima yang siap ditempel ke PROGRESS.md (tanpa instruksi untuk perencana di dalam entri log).
+-- Pemeriksaan dokumen: bandingkan dengan versi sebelumnya dan lihat hanya bagian yang berubah. Cek juga sisa format (garis bawah yang rusak, instruksi yang tertempel ke dokumen, tanggal usang).
+ - Pola perubahan kontrak: tambah dulu, pindahkan pemakai, baru hapus. Jika API komponen bersama berubah, migrasi semua pemakainya di tugas yang sama.
+ - Tugas backend: tes Vitest + Supertest (database \*\_test, tanpa internet), migrasi file bernomor (idempotent, tanpa DROP TABLE, TRUNCATE, DELIMITER), backup sebelum migrasi, jalankan `pnpm migrate` di kedua perangkat setelah `git pull`.
+ - Prompt ke chat Project selalu meminta: hanya bagian yang diubah, daftar uji manual, blok serah-terima PROGRESS.md siap tempel.
 diff --git a/docs/PROGRESS-DETAIL.md b/docs/PROGRESS-DETAIL.md
-index c785fa2..236716f 100644
+index 236716f..9f1b3d0 100644
 --- a/docs/PROGRESS-DETAIL.md
 +++ b/docs/PROGRESS-DETAIL.md
-@@ -165,7 +165,7 @@ Status hasil pemeriksaan kode, bukan asumsi.
- - Phase 0: audit, hapus Jikan, perbaikan keamanan (DOMPurify, Zod, cookie HttpOnly + CSRF + CORS, rate limiter), migrasi database, test runner, katalog diisi server dari AniList, UX katalog (pagination, filter, Back).
- - Refactor: pensiun tabel animes (animes_legacy), modules/ (16A sampai 16D).
- - Phase 2: profil dan follow (2A sampai 2D).
--- Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2, Home (D3A sampai D3D), Detail (D4, D4b, D4c)).
-+- Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
- - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
- 
- - **2026-12-01** — W1 (Total Rewatches di watchlist, backend)
-@@ -218,3 +218,11 @@ Status hasil pemeriksaan kode, bukan asumsi.
-   - Keputusan baru: aturan privasi satu fungsi canViewPrivateData di users.service (dipakai stats profil dan kedua endpoint baru); pengikut tidak mendapat akses ke profil privat. Kunci aksen divalidasi di aplikasi (PROFILE_ACCENTS di users.validator.mjs), bukan ENUM database, jadi menambah warna tidak butuh migrasi (tetap perbarui DESIGN.md bagian 5 dan CSS frontend). Anime list publik memakai bentuk baru PublicAnime, terpisah dari objek Anime milik sendiri, dan tidak punya paginasi. Variabel RATE_LIMIT_USER_LISTS_MAX dan \_WINDOW_MIN opsional (default 60 per 1 menit). Tanpa library baru dan tanpa perubahan frontend.
-   - Wajib dilakukan sendiri: pnpm migrate (backup dulu) di Windows DAN Linux. Migrasi terbaru kini 008.
-   - Berikutnya: D6B (frontend: halaman profil memakai accent via data-accent, edit profil dengan pilihan aksen, favorit dan anime list di profil; tangani 403 profil privat dan 429). Lalu D4B (opsional), D7, D8, F2. Catatan untuk D6B: item favorit dari GET /users/:username/favorites/anime selalu lengkap (title dan imgUrl dari katalog), tidak seperti item sementara di FavoritesProvider.
-+- **2026-12-07** — D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen)
-+  - Selesai: ProfileLayout (satu grid CSS: banner, avatar, identitas, detail, konten; tiga tata letak: <640 bertumpuk, sm avatar menjorok di atas banner dengan identitas di kanan, lg dua kolom gaya GitHub dengan sidebar 18rem). Banner placeholder gradien dari aksen profil (dekoratif, gambar di Phase 3). data-accent hanya di akar ProfileLayout. Tombol Anime List: pemilik menaut ke /myList, pengunjung ComingSoonButton. Status halaman: skeleton memakai ProfileLayout yang sama, 404 "User not found" + tautan Home, 429 pesan server, jaringan + Retry, panel "This profile is private" di slot konten. Form edit: ProfileAccentPicker (fieldset + legend "Accent color", radio asli, swatch + nama + cincin + centang), payload PUT memuat accent. Terjemahan Inggris: halaman profil, form edit, profileErrors.js. FollowButton dan ProfileEditForm dipindah ke token dan komponen Button/Input/Textarea.
-+  - File diubah: frontend/src/pages/Profile.jsx, frontend/src/pages/ProfileEdit.jsx, frontend/src/features/profile/{ProfileStatus.jsx, FollowButton.jsx, ProfileEditForm.jsx, profileErrors.js, profileApi.js}, frontend/src/components/common/Avatar.jsx (ukuran xl)
-+  - File baru: frontend/src/features/profile/{ProfileLayout, ProfileBanner, ProfileIdentity, ProfileDetails, ProfileAccentPicker}.jsx, frontend/src/features/profile/profileAccents.js
-+  - File dihapus: frontend/src/features/profile/ProfileHeader.jsx
-+  - Keputusan baru: sidebar dipecah jadi ProfileIdentity dan ProfileDetails (bukan satu ProfileSidebar) karena di tablet avatar harus berada di antara identitas dan detail. CSS aksen untuk 5 kunci sudah ada sejak D1 (index.css), nilainya sama dengan DESIGN.md bagian 5, jadi tidak ada perubahan CSS. Nilai yang dipakai: violet #8250df/#ab7df8, teal #0f766e/#39c5cf, orange #bc4c00/#f0883e, pink #bf3989/#f778ba, green #1a7f37/#3fb950 (terang/gelap); teks di atasnya putih/#0d1117. Pada D6B-1 aksen profil hanya mewarnai banner dan swatch; tombol dan cincin fokus tetap aksen global. Swatch "Default" memakai bg-accent-emphasis, bukan --profile-accent, agar tidak ikut berubah mengikuti pilihan. Lencana "Private" tampil untuk siapa saja yang melihat profil privat. Textarea bio memakai maxLength (teks tempelan dipotong di 500). Pemilik tidak melihat ProfileStats baru sampai D6B-2; ProfileStats dan ScoreDistribution masih Indonesia dan berwarna mentah (slate/indigo), tidak disentuh. Tidak ada perubahan backend, API.md, rute, atau library.
-+  - Berikutnya: D6B-2 (ProfileStats dan ScoreDistribution ditulis ulang dengan token + terjemahan, batang memakai bg-profile-accent), lalu D6B-3 (favorit dan tombol Anime List berfungsi; GET /users/:username/favorites/anime dan /anime, tangani 403 privat dan 429). Setelah itu D4B (opsional), F2, D7, D8. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
-+  - Revisi 2026-12-07 (setelah tinjau tampilan): ProfileActions baru (Edit profile/Follow + Anime List) menjadi sel grid sendiri: ponsel dua tombol berdampingan di bawah baris avatar + identitas; tablet bertumpuk di kolom kanan kosong; laptop bertumpuk di bawah identitas (Anime List naik dari paling bawah sidebar). Avatar xl: 120px (ponsel), 144px (tablet), 224px (laptop). Identitas di kanan avatar sejak ponsel. ProfileIdentity tidak lagi memuat tombol; ProfileDetails tidak lagi memuat Anime List. Batas display name di form edit 30 karakter (maxLength + validasi klien).
+@@ -226,3 +226,8 @@ Status hasil pemeriksaan kode, bukan asumsi.
+   - Keputusan baru: sidebar dipecah jadi ProfileIdentity dan ProfileDetails (bukan satu ProfileSidebar) karena di tablet avatar harus berada di antara identitas dan detail. CSS aksen untuk 5 kunci sudah ada sejak D1 (index.css), nilainya sama dengan DESIGN.md bagian 5, jadi tidak ada perubahan CSS. Nilai yang dipakai: violet #8250df/#ab7df8, teal #0f766e/#39c5cf, orange #bc4c00/#f0883e, pink #bf3989/#f778ba, green #1a7f37/#3fb950 (terang/gelap); teks di atasnya putih/#0d1117. Pada D6B-1 aksen profil hanya mewarnai banner dan swatch; tombol dan cincin fokus tetap aksen global. Swatch "Default" memakai bg-accent-emphasis, bukan --profile-accent, agar tidak ikut berubah mengikuti pilihan. Lencana "Private" tampil untuk siapa saja yang melihat profil privat. Textarea bio memakai maxLength (teks tempelan dipotong di 500). Pemilik tidak melihat ProfileStats baru sampai D6B-2; ProfileStats dan ScoreDistribution masih Indonesia dan berwarna mentah (slate/indigo), tidak disentuh. Tidak ada perubahan backend, API.md, rute, atau library.
+   - Berikutnya: D6B-2 (ProfileStats dan ScoreDistribution ditulis ulang dengan token + terjemahan, batang memakai bg-profile-accent), lalu D6B-3 (favorit dan tombol Anime List berfungsi; GET /users/:username/favorites/anime dan /anime, tangani 403 privat dan 429). Setelah itu D4B (opsional), F2, D7, D8. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+   - Revisi 2026-12-07 (setelah tinjau tampilan): ProfileActions baru (Edit profile/Follow + Anime List) menjadi sel grid sendiri: ponsel dua tombol berdampingan di bawah baris avatar + identitas; tablet bertumpuk di kolom kanan kosong; laptop bertumpuk di bawah identitas (Anime List naik dari paling bawah sidebar). Avatar xl: 120px (ponsel), 144px (tablet), 224px (laptop). Identitas di kanan avatar sejak ponsel. ProfileIdentity tidak lagi memuat tombol; ProfileDetails tidak lagi memuat Anime List. Batas display name di form edit 30 karakter (maxLength + validasi klien).
++- **2026-12-07** — Batas displayName 20 karakter
++  - Selesai: batas displayName 1-20 diterapkan di users.service.updateOwnProfile. Nilai >20 hanya diterima bila sama persis dengan display_name tersimpan (profil lama), jadi mengganti aksen atau bio tidak gagal. Zod tetap max 100 sebagai pagar kasar. Form edit: batas 20 (bug konstanta ganda diperbaiki), nilai awal dikosongkan bila username >20 (fallback), validasi klien membandingkan dengan savedName. Tes batas (20 lolos, 21 dan 101 ditolak, profil lama lolos saat tidak diubah).
++  - File diubah: backend/src/modules/users/{users.validator,users.service}.mjs (validator hanya komentar), backend/tests/users.test.mjs, frontend/src/features/profile/ProfileEditForm.jsx, API.md
++  - Keputusan baru: batas 20 hidup di service, bukan Zod, karena bergantung pada nilai tersimpan. Profil lama tidak dimigrasi atau dipotong.
++  - Berikutnya: D6B-3. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 diff --git a/docs/PROGRESS.md b/docs/PROGRESS.md
-index 4b53d4f..11e1b04 100644
+index 609cbce..33687df 100644
 --- a/docs/PROGRESS.md
 +++ b/docs/PROGRESS.md
-@@ -6,9 +6,9 @@
+@@ -2,7 +2,7 @@
+ 
+ > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
+ > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
+-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini dibuat 2026-12-03 dari PROGRESS 2026-12-02.
++> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-07
  
  ## 1. Posisi Saat Ini
  
--- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A dan D6B-[1/2] selesai.
-+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3 selesai.
- - **Sedang dikerjakan:** -
--- **Berikutnya:** D6B-3; lalu D4B (opsional), D7, D8.
-+- **Berikutnya:** lalu D4B (opsional), D7, D8.
+@@ -89,11 +89,6 @@ Urutan yang tersisa:
+ - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen).
+ - Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi).
  
- ## 2. Stack Aktual (sesuai repo)
- 
-@@ -42,13 +42,13 @@
- 
- ## 4. Rencana Berikutnya
- 
--Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2.
-+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3.
- 
- Urutan yang tersisa:
- 
--1. D6B-3: favorit dan tombol Anime List
-+1. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail, termasuk Characters (prasyarat F2).
- 2. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
--3. D4B (opsional): field tambahan GET /catalog/anime/:id untuk Detail (backend).
-+3. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
- 4. D7: Login dan Register.
- 5. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
- 6. L3: pesan 500 generik di produksi.
-@@ -66,7 +66,6 @@ Urutan yang tersisa:
- - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
- - FeaturedSlide (Home) masih memakai state "In your list" lokal, belum memakai WatchlistProvider; rapikan di D8 atau tugas kecil.
- - Alert +1 episode di MyList masih memakai window alert; ganti di D8. Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
--- Backend masih menerima displayName 1-100; turunkan ke 20 (users.validator.mjs, API.md, tes), lalu sesuaikan batas di form edit. Cek dulu apakah ada profil yang sudah memakai nama lebih dari 20 karakter.
- 
- ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
- 
-@@ -87,26 +86,24 @@ Urutan yang tersisa:
- - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
- - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
- - Watchlist: W1 (Total Rewatches, migrasi 006).
--- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6A (Backend profil: aksen, favorit dan anime list publik).
--- - Favorit: F1A, F1B (frontend).
--
--- **2026-12-07** — D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen)
--  - Selesai: ProfileLayout (satu grid CSS: banner, avatar, identitas, detail, konten; tiga tata letak: <640 bertumpuk, sm avatar menjorok di atas banner dengan identitas di kanan, lg dua kolom gaya GitHub dengan sidebar 18rem). Banner placeholder gradien dari aksen profil (dekoratif, gambar di Phase 3). data-accent hanya di akar ProfileLayout. Tombol Anime List: pemilik menaut ke /myList, pengunjung ComingSoonButton. Status halaman: skeleton memakai ProfileLayout yang sama, 404 "User not found" + tautan Home, 429 pesan server, jaringan + Retry, panel "This profile is private" di slot konten. Form edit: ProfileAccentPicker (fieldset + legend "Accent color", radio asli, swatch + nama + cincin + centang), payload PUT memuat accent. Terjemahan Inggris: halaman profil, form edit, profileErrors.js. FollowButton dan ProfileEditForm dipindah ke token dan komponen Button/Input/Textarea.
--  - File diubah: frontend/src/pages/Profile.jsx, frontend/src/pages/ProfileEdit.jsx, frontend/src/features/profile/{ProfileStatus.jsx, FollowButton.jsx, ProfileEditForm.jsx, profileErrors.js, profileApi.js}, frontend/src/components/common/Avatar.jsx (ukuran xl)
--  - File baru: frontend/src/features/profile/{ProfileLayout, ProfileBanner, ProfileIdentity, ProfileDetails, ProfileAccentPicker}.jsx, frontend/src/features/profile/profileAccents.js
--  - File dihapus: frontend/src/features/profile/ProfileHeader.jsx
--  - Keputusan baru: sidebar dipecah jadi ProfileIdentity dan ProfileDetails (bukan satu ProfileSidebar) karena di tablet avatar harus berada di antara identitas dan detail. CSS aksen untuk 5 kunci sudah ada sejak D1 (index.css), nilainya sama dengan DESIGN.md bagian 5, jadi tidak ada perubahan CSS. Nilai yang dipakai: violet #8250df/#ab7df8, teal #0f766e/#39c5cf, orange #bc4c00/#f0883e, pink #bf3989/#f778ba, green #1a7f37/#3fb950 (terang/gelap); teks di atasnya putih/#0d1117. Pada D6B-1 aksen profil hanya mewarnai banner dan swatch; tombol dan cincin fokus tetap aksen global. Swatch "Default" memakai bg-accent-emphasis, bukan --profile-accent, agar tidak ikut berubah mengikuti pilihan. Lencana "Private" tampil untuk siapa saja yang melihat profil privat. Textarea bio memakai maxLength (teks tempelan dipotong di 500). Pemilik tidak melihat ProfileStats baru sampai D6B-2; ProfileStats dan ScoreDistribution masih Indonesia dan berwarna mentah (slate/indigo), tidak disentuh. Tidak ada perubahan backend, API.md, rute, atau library.
--  - Berikutnya: D6B-2 (ProfileStats dan ScoreDistribution ditulis ulang dengan token + terjemahan, batang memakai bg-profile-accent), lalu D6B-3 (favorit dan tombol Anime List berfungsi; GET /users/:username/favorites/anime dan /anime, tangani 403 privat dan 429). Setelah itu D4B (opsional), F2, D7, D8. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
--  - Revisi 2026-12-07 (setelah tinjau tampilan): ProfileActions baru (Edit profile/Follow + Anime List) menjadi sel grid sendiri: ponsel dua tombol berdampingan di bawah baris avatar + identitas; tablet bertumpuk di kolom kanan kosong; laptop bertumpuk di bawah identitas (Anime List naik dari paling bawah sidebar). Avatar xl: 120px (ponsel), 144px (tablet), 224px (laptop). Identitas di kanan avatar sejak ponsel. ProfileIdentity tidak lagi memuat tombol; ProfileDetails tidak lagi memuat Anime List. Batas display name di form edit 30 karakter (maxLength + validasi klien).
--  - Utang: backend masih menerima displayName 1-100. Turunkan ke 20 di users.validator.mjs, perbarui API.md (tabel PUT /users/profile), dan tambah tes.
-+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen).
-+- Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi).
-+
- - **2026-12-07** — Batas displayName 20 karakter
-   - Selesai: batas displayName 1-20 diterapkan di users.service.updateOwnProfile. Nilai >20 hanya diterima bila sama persis dengan display_name tersimpan (profil lama), jadi mengganti aksen atau bio tidak gagal. Zod tetap max 100 sebagai pagar kasar. Form edit: batas 20 (bug konstanta ganda diperbaiki), nilai awal dikosongkan bila username >20 (fallback), validasi klien membandingkan dengan savedName. Tes batas (20 lolos, 21 dan 101 ditolak, profil lama lolos saat tidak diubah).
-   - File diubah: backend/src/modules/users/{users.validator,users.service}.mjs (validator hanya komentar), backend/tests/users.test.mjs, frontend/src/features/profile/ProfileEditForm.jsx, API.md
-   - Keputusan baru: batas 20 hidup di service, bukan Zod, karena bergantung pada nilai tersimpan. Profil lama tidak dimigrasi atau dipotong.
--  - Berikutnya: D6B-2, lalu D6B-3. Hapus butir utang "turunkan displayName ke 20" di bagian 5 dan baris "Utang" di log D6B-1. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
-+  - Berikutnya: D6B-3. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+-- **2026-12-07** — Batas displayName 20 karakter
+-  - Selesai: batas displayName 1-20 diterapkan di users.service.updateOwnProfile. Nilai >20 hanya diterima bila sama persis dengan display_name tersimpan (profil lama), jadi mengganti aksen atau bio tidak gagal. Zod tetap max 100 sebagai pagar kasar. Form edit: batas 20 (bug konstanta ganda diperbaiki), nilai awal dikosongkan bila username >20 (fallback), validasi klien membandingkan dengan savedName. Tes batas (20 lolos, 21 dan 101 ditolak, profil lama lolos saat tidak diubah).
+-  - File diubah: backend/src/modules/users/{users.validator,users.service}.mjs (validator hanya komentar), backend/tests/users.test.mjs, frontend/src/features/profile/ProfileEditForm.jsx, API.md
+-  - Keputusan baru: batas 20 hidup di service, bukan Zod, karena bergantung pada nilai tersimpan. Profil lama tidak dimigrasi atau dipotong.
+-  - Berikutnya: D6B-3. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
  - **2026-12-07** — D6B-2 (Profil: statistik dan distribusi skor)
    - Selesai: ProfileStats ditulis ulang: H2 "Statistics" berisi kartu "Anime stats" (bar status bertumpuk dekoratif, legenda berisi jumlah, tiga angka: Total entries, Episodes watched, Mean score) dan kartu "Last anime updates" (placeholder Coming soon, tanpa request). Xl dua kolom, di bawah xl bertumpuk. ScoreDistribution ditulis ulang sebagai H2 "Score distribution": tabel skor 10 sampai 1 (caption sr-only, header baris dan kolom), bar bg-profile-accent, jumlah, persen, lalu Mean score, Total scores, dan catatan skor desimal. Keadaan kosong: bar kosong dengan pesan sesuai isSelf, "No scored anime yet.", tanpa NaN. Semua teks stats berbahasa Inggris.
    - File diubah: frontend/src/pages/Profile.jsx (kirim isSelf ke ProfileStats), frontend/src/utils/animeLabels.js (field fill di WATCH_STATUS), frontend/src/features/profile/{ProfileStats,ScoreDistribution}.jsx (ditulis ulang)
-   - File baru: frontend/src/features/profile/{AnimeStatsCard,LastAnimeUpdatesCard}.jsx, frontend/src/utils/formatNumber.js (formatNumber, formatMeanScore)
-   - Keputusan baru: lebar segmen bar status = flex proporsional terhadap jumlah empat status (bukan stats.total, karena total bisa memuat status lain di luar empat); angka Total entries tetap stats.total. Panjang bar distribusi = jumlah / jumlah terbesar; persen = round(jumlah / total skor). Total scores dihitung di klien dari jumlah 10 kunci scoreDistribution. Distribusi memakai <table> agar tiap angka punya konteks (skor, Entries, Share). Warna isian status lewat field fill di watchStatus() (bg-accent, bg-success, bg-attention, bg-danger). Tanpa perubahan backend, API.md, rute, atau library. Bila layout xl terasa sempit, ganti xl:grid-cols-2 menjadi 2xl:grid-cols-2 di ProfileStats.
--  - Berikutnya: D6B-3 (favorit dan tombol Anime List berfungsi; GET /users/:username/favorites/anime dan /anime, tangani 403 profil privat dan 429). Lalu F2, D4B (opsional), D7, D8. Utang tetap: backend masih menerima displayName 1-100 (turunkan ke batas form), DROP manual animes_legacy pada atau setelah 2026-12-16 setelah backup.
-+  - Berikutnya: D6B-3 (favorit dan tombol Anime List berfungsi; GET /users/:username/favorites/anime dan /anime, tangani 403 profil privat dan 429). Lalu F2, D4B (opsional), D7, D8. DROP manual animes_legacy pada atau setelah 2026-12-16 setelah backup.
-+- **2026-12-07** — D6B-3 (Profil: favorit anime, Characters placeholder)
-+  - Selesai: bagian "Favorites" (H2) di bawah Score distribution, berisi kartu "Anime (n/limit)" dan kartu "Characters" (placeholder Coming soon). Kartu anime: satu tautan per item ke /anime/<externalId>, poster 48x72 (alt kosong, lazy, fallback "No image"), judul lewat getAnimeTitle (maks 2 baris), keterangan "<tipe> · <n> eps" ("? eps" bila total 0 atau kosong); 1 kolom di ponsel, 2 kolom dari sm. State: skeleton setinggi kartu asli, kosong (pemilik: pesan + tautan "Browse anime"; pengunjung: "No favorite anime yet."), error umum, 429 (pesan server), 403 (pesan privat, tanpa Retry), 404 sebagai error umum, semua dengan Retry kecuali 403. Profil privat milik orang lain: bagian tidak dirender dan tidak ada request.
-+  - File diubah: frontend/src/pages/Profile.jsx, frontend/src/features/profile/{profileApi.js, ProfileStats.jsx}
-+  - File baru: frontend/src/features/profile/{useProfileFavorites.js, ProfileFavorites.jsx, FavoriteAnimeItem.jsx, ComingSoonListCard.jsx}
-+  - File dihapus: frontend/src/features/profile/LastAnimeUpdatesCard.jsx (digantikan ComingSoonListCard)
-+  - Keputusan baru: hook dipanggil di Profile.jsx dengan enabled = profil dimuat dan (isSelf atau tidak privat); request berjalan sekali tiap halaman profil dibuka, jadi pemilik selalu melihat favorit terbaru (tanpa cache bersama, tanpa FavoritesProvider). Kunci hasil = percobaan:userId:username (lebih ketat dari username saja, mengikuti useProfile). Judul "Anime (n/limit)" hanya menampilkan angka setelah data siap, selain itu "Anime". Placeholder "Last anime updates" dan "Characters" memakai satu komponen ComingSoonListCard (headingId wajib unik). Tidak ada perubahan backend, API.md, rute, atau library.
-+  - Berikutnya: D4B (opsional, field tambahan GET /catalog/anime/:id termasuk Characters; prasyarat F2), lalu F2 (karakter favorit, maks 20), D6C (halaman list publik read-only dan ?limit= untuk "Last anime updates"), D7, D8. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+@@ -107,3 +102,10 @@ Urutan yang tersisa:
+   - File dihapus: frontend/src/features/profile/LastAnimeUpdatesCard.jsx (digantikan ComingSoonListCard)
+   - Keputusan baru: hook dipanggil di Profile.jsx dengan enabled = profil dimuat dan (isSelf atau tidak privat); request berjalan sekali tiap halaman profil dibuka, jadi pemilik selalu melihat favorit terbaru (tanpa cache bersama, tanpa FavoritesProvider). Kunci hasil = percobaan:userId:username (lebih ketat dari username saja, mengikuti useProfile). Judul "Anime (n/limit)" hanya menampilkan angka setelah data siap, selain itu "Anime". Placeholder "Last anime updates" dan "Characters" memakai satu komponen ComingSoonListCard (headingId wajib unik). Tidak ada perubahan backend, API.md, rute, atau library.
+   - Berikutnya: D4B (opsional, field tambahan GET /catalog/anime/:id termasuk Characters; prasyarat F2), lalu F2 (karakter favorit, maks 20), D6C (halaman list publik read-only dan ?limit= untuk "Last anime updates"), D7, D8. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
++- **2026-12-08** — D4B-1 (Detail: sidebar, Characters, Trailer)
++  - Selesai: penyebab "-" di sidebar = ANIME_DETAIL_QUERY tidak meminta season, seasonYear, source, studios, popularity, favourites, externalLinks, trailer (format.mjs tidak terlibat); semuanya ditambah, plus coverImage.color (dibaca AnimeHero untuk gradien tapi tidak pernah dikirim). Endpoint baru GET /catalog/anime/:id/characters (page, perPage 1-25, default 10; pengisi suara Jepang dari AniList dengan penyaringan languageV2 di server; cache 5 menit per id:page:perPage). Frontend: useAnimeCharacters (terpisah dari useAnimeDetail), AnimeCharacters dan CharacterCard (skeleton, kosong, error + Retry, termasuk 429), TrailerButton (youtube/dailymotion saja, tab baru, thumbnail muncul saat hover/fokus). Sidebar: Source dirapikan (title case), Popularity dan Favorites lewat formatNumber, "-" hanya bila null. API.md diperbarui (bentuk Media, endpoint characters, perbaikan a/b/c).
++  - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format,index}.mjs, backend/src/modules/anime/{anime.controller,anime.routes,anime.validator}.mjs, frontend/src/features/anime/{AnimeCharacters,AnimeHero,AnimeInfoSidebar}.jsx, frontend/src/pages/AnimeDetail.jsx, frontend/src/utils/animeLabels.js, API.md
++  - File baru: backend/tests/catalog-characters.test.mjs, frontend/src/features/anime/{useAnimeCharacters.js,CharacterCard.jsx,TrailerButton.jsx}
++  - Keputusan baru: id karakter AniList dipertahankan apa adanya (kunci F2). Halaman Detail kini memicu 2 request katalog (detail + karakter) dan tetap di bawah batas 60 per menit; tanpa pembatas baru. getAnimeCharacters memakai requestAniList dan pemetaan error yang sama dengan detail (helper toAnimeId dipakai bersama). Hanya pengisi suara Jepang pertama yang ditampilkan di kartu. Trailer tanpa embed; thumbnail hanya https. Kartu karakter belum bisa diklik dan tidak ada tautan "All characters".
++  - Utang: ComingSoonButton.jsx tidak dipakai lagi di AnimeHero; cari pemakai lain (grep), jika tidak ada hapus. TrailerButton memakai kelas manual karena Button tidak merender anchor; bisa disatukan lewat linkButtonClasses.js nanti (D8). Characters hanya halaman 1 (10 item). Thumbnail trailer dimuat dari host pihak ketiga (lazy) saat Detail dibuka. Item "Detail (D4B)" di bagian 5 dan baris D4B di DESIGN.md bisa ditandai selesai untuk sidebar, Characters, dan Trailer; Relations masih placeholder; features/anime/CharacterFavoriteButton.jsx adalah placeholder dan akan diganti versi features/favorites/ di F2.
++  - Berikutnya: D4B-2 (halaman All characters), F2 (karakter favorit, maks 20), D6C, D7, D8, L3. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.

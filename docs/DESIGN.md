@@ -114,7 +114,8 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D5B   | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel              | selesai                                  |
 | D5C   | Currently Watching: kartu diperkaya, 2 kolom di laptop                                       | selesai                                  |
 | D5D   | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                         | selesai                                  |
-| D4B   | (opsional) field tambahan Detail di backend                                                  | belum                                    |
+| D4B-1 | Detail: sidebar berdata, Characters (10 item), Trailer                                       | selesai                                  |
+| D4B-2 | halaman All characters                                                                       | belum                                    |
 | F1A   | backend favorit anime                                                                        | selesai                                  |
 | F1B   | hati berfungsi di Detail dan modal edit                                                      | selesai                                  |
 | D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                  | selesai                                  |
