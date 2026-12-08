@@ -7,12 +7,11 @@ import {
   statusLabel,
 } from "../../utils/animeLabels";
 import AnimeExternalLinks from "./AnimeExternalLinks";
+import { formatNumber } from "../../utils/formatNumber";
 
-const NUMBER = new Intl.NumberFormat("en-US");
-
-function formatNumber(value) {
-  return typeof value === "number" ? NUMBER.format(value) : null;
-}
+// null stays null so the row shows "-"; a real 0 is shown as "0".
+const formatCount = (value) =>
+  typeof value === "number" ? formatNumber(value) : null;
 
 function getSeason(anime) {
   const label = seasonLabel(anime.season);
@@ -44,8 +43,8 @@ function AnimeInfoSidebar({ anime }) {
     ["Source", sourceLabel(anime.source)],
     ["Studios", getStudios(anime.studios)],
     ["AniList Score", anime.averageScore ? `${anime.averageScore}/100` : null],
-    ["Popularity", formatNumber(anime.popularity)],
-    ["Favorites", formatNumber(anime.favourites)],
+    ["Popularity", formatCount(anime.popularity)],
+    ["Favorites", formatCount(anime.favourites)],
   ];
 
   return (

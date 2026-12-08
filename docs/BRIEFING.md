@@ -10,7 +10,6 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 - Chat ini adalah PERENCANA. Ia tidak mengubah repo. Untuk tiap tugas ia memberi: (1) persiapan manual (git mv, backup, grep), (2) daftar berkas yang dipilih dari GitHub, (3) prompt siap tempel untuk chat Project (tugas dikerjakan di sana), (4) daftar uji manual, (5) perubahan dokumen.
 - Satu chat Project = satu tugas. Setiap tugas berakhir dengan blok serah-terima yang siap ditempel ke PROGRESS.md (tanpa instruksi untuk perencana di dalam entri log).
-- Pemeriksaan dokumen: bandingkan dengan versi sebelumnya dan lihat hanya bagian yang berubah. Cek juga sisa format (garis bawah yang rusak, instruksi yang tertempel ke dokumen, tanggal usang).
 - Pola perubahan kontrak: tambah dulu, pindahkan pemakai, baru hapus. Jika API komponen bersama berubah, migrasi semua pemakainya di tugas yang sama.
 - Tugas backend: tes Vitest + Supertest (database \*\_test, tanpa internet), migrasi file bernomor (idempotent, tanpa DROP TABLE, TRUNCATE, DELIMITER), backup sebelum migrasi, jalankan `pnpm migrate` di kedua perangkat setelah `git pull`.
 - Prompt ke chat Project selalu meminta: hanya bagian yang diubah, daftar uji manual, blok serah-terima PROGRESS.md siap tempel.

@@ -1,8 +1,18 @@
 import express from "express";
 
-import { searchAnime, getDetail, getFeatured } from "./anime.controller.mjs";
+import {
+  searchAnime,
+  getDetail,
+  getFeatured,
+  getCharacters,
+} from "./anime.controller.mjs";
+import {
+  catalogQuerySchema,
+  featuredQuerySchema,
+  animeIdParamsSchema,
+  charactersQuerySchema,
+} from "./anime.validator.mjs";
 import { validate } from "../../middlewares/validate.middleware.mjs";
-import { catalogQuerySchema, featuredQuerySchema } from "./anime.validator.mjs";
 
 const router = express.Router();
 
@@ -14,5 +24,11 @@ router.get(
   getFeatured,
 );
 router.get("/anime/:id", getDetail);
+router.get(
+  "/anime/:id/characters",
+  validate(animeIdParamsSchema, "params"),
+  validate(charactersQuerySchema, "query"),
+  getCharacters,
+);
 
 export default router;

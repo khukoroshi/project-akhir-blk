@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-07.
+> Terakhir diperbarui: 2026-12-08.
 
 ## 1. Konvensi Umum
 
@@ -38,18 +38,18 @@ Saat `NODE_ENV=development`, response error juga memuat `stack`.
 
 Server membatasi jumlah request. Jika terlampaui: **429**, body `{ "status": "error", "message": "Too many ... Try again in N minutes." }`, Bila sisa waktu kurang dari 60 detik, pesan memakai detik (mis. 'Try again in 30 seconds'). Retry-After tetap dalam detik., dan header `Retry-After` (detik). Header standar `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` ikut dikirim. Batas dihitung per jendela waktu dan nilainya bisa diubah lewat env server (nilai di bawah adalah default).
 
-| Endpoint                                                                      | Batas          | Kunci       | Catatan                                                                                 |
-| ----------------------------------------------------------------------------- | -------------- | ----------- | --------------------------------------------------------------------------------------- |
-| Semua `/api/*`                                                                | 600 / 15 menit | IP          | batas global                                                                            |
-| `POST /auth/login`                                                            | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
-| `POST /auth/login`                                                            | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
-| `POST /auth/register`                                                         | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
-| `GET /catalog/anime`, `GET /catalog/anime/featured`, `GET /catalog/anime/:id` | 60 / 1 menit   | IP          | satu batas untuk ketiga endpoint                                                        |
-| `POST /anime`                                                                 | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
-| `PUT /users/profile`                                                          | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
-| `POST` / `DELETE /users/:username/follow`                                     | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
-| `PUT` / `DELETE /favorites/anime/:externalId`                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
-| `GET /users/:username/favorites/anime`, `GET /users/:username/anime`          | 60 / 1 menit   | IP          | satu batas untuk keduanya; berlaku juga bagi pemanggil login                            |
+| Endpoint                                                                                                           | Batas          | Kunci       | Catatan                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------ | -------------- | ----------- | --------------------------------------------------------------------------------------- |
+| Semua `/api/*`                                                                                                     | 600 / 15 menit | IP          | batas global                                                                            |
+| `POST /auth/login`                                                                                                 | 5 / 15 menit   | IP + email  | hanya percobaan gagal dihitung                                                          |
+| `POST /auth/login`                                                                                                 | 30 / 15 menit  | IP          | hanya percobaan gagal dihitung                                                          |
+| `POST /auth/register`                                                                                              | 10 / 60 menit  | IP          | semua percobaan dihitung                                                                |
+| `GET /catalog/anime`, `GET /catalog/anime/featured`, `GET /catalog/anime/:id`, `GET /catalog/anime/:id/characters` | 60 / 1 menit   | IP          | satu batas untuk keempat endpoint; halaman Detail memicu 2 request (detail + karakter)  |
+| `POST /anime`                                                                                                      | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+| `PUT /users/profile`                                                                                               | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
+| `POST` / `DELETE /users/:username/follow`                                                                          | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
+| `PUT` / `DELETE /favorites/anime/:externalId`                                                                      | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
+| `GET /users/:username/favorites/anime`, `GET /users/:username/anime`                                               | 60 / 1 menit   | IP          | satu batas untuk keduanya; berlaku juga bagi pemanggil login                            |
 
 Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
 
@@ -255,8 +255,8 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
   - `page` (opsional, bilangan bulat 1-200, default 1). Daftar top (tanpa `q`) dibatasi maksimal halaman 10.
   - `filter` (opsional, default `all`): `all` `airing` `upcoming` `tv` `movie` `ova` `ona` `special` `popular` `favorited`. Nilai lain 400 "Filter is not valid". Diabaikan jika `q` ada.
 - **Sukses 200:** `data: [ { id, title: { romaji, english, native }, episodes, format, status, averageScore, coverImage: { large }, genres: string[] (maks 3), season: string|null, seasonYear: number|null } ]`, `meta: { page, perPage, hasNextPage }`
-- **Catatan:** Pemetaan filter di server: all/tv/movie/ova/ona/special/airing = skor tertinggi (airing: status RELEASING; format sesuai filter), upcoming = status NOT_YET_RELEASED urut popularitas, popular = popularitas, favorited = favorit. Konten dewasa dikecualikan di daftar top dan pencarian. Di halaman 10 daftar top, meta.hasNextPage selalu false, genres, season, seasonYear ditambahkan 2026-11-24; field lain dan meta tidak berubah..
-- **Error:** 400 `page` tidak valid atau di luar batas ("The top list is limited to 10 pages"), 400 query apa pun ditolak (endpoint ini tidak punya parameter), 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 429 AniList membatasi request (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 (termasuk 404), atau membalas error GraphQL, 504 AniList timeout
+- **Catatan:** Pemetaan filter di server: all/tv/movie/ova/ona/special/airing = skor tertinggi (airing: status RELEASING; format sesuai filter), upcoming = status NOT_YET_RELEASED urut popularitas, popular = popularitas, favorited = favorit. Konten dewasa dikecualikan di daftar top dan pencarian. Di halaman 10 daftar top, meta.hasNextPage selalu false, genres, season, seasonYear ditambahkan 2026-11-24; Di halaman 10 daftar top, `meta.hasNextPage` selalu false. Field `genres`, `season`, `seasonYear` ditambahkan 2026-11-24; field lain dan `meta` tidak berubah.
+- **Error:** 400 `q`, `page`, atau `filter` tidak valid (termasuk "The top list is limited to 10 pages"); parameter lain ditolak, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 (termasuk 404), atau membalas error GraphQL, 504 AniList timeout
 
 #### `GET /catalog/anime/featured`
 
@@ -265,14 +265,28 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Sukses 200:** `data: [Featured]` (maks 8), tanpa `meta`.
   `Featured`: `{ id, title: { romaji, english, native }, bannerImage: string|null, coverImage: { extraLarge, large, color }, format, episodes, status, averageScore, genres: string[] (maks 3), season, seasonYear, description: string|null }`
 - **Catatan:** diambil dari AniList (ANIME, status RELEASING, urut TRENDING_DESC, bukan dewasa, 16 item). Hanya item ber-banner yang dipertahankan; jika kurang dari 5, diisi item yang punya `coverImage.extraLarge` (bannerImage = null) sampai 8. `description` adalah teks biasa (tanpa HTML, entitas didecode, spasi dirapikan, maks 220 karakter, dipotong di batas kata dengan "..."), atau null jika kosong; render sebagai teks. Di-cache 30 menit (terpisah dari cache daftar). Timeout 10 detik. Rute ini sebelum `/catalog/anime/:id`.
-- **Error:** 400 parameter dikenali tidak ada (query apa pun), 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal, atau membalas error GraphQL, 504 AniList timeout
+- **Error:** 400 parameter apa pun ditolak, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal, atau membalas error GraphQL, 504 AniList timeout
 
 #### `GET /catalog/anime/:id`
 
-- **Param:** `id` = ID AniList
-- **Sukses 200:** `data: Media` (detail lengkap dari AniList)
-- **Catatan:** deskripsi bisa berisi HTML, wajib disanitasi di frontend. Detail di-cache 5 menit. Timeout 10 detik.
-- **Error:** 400 ID bukan angka positif, 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 / 504 sama seperti pencarian (502 untuk status gagal selain 429 dan 404)
+- **Auth:** tidak
+- **Param:** `id` = ID AniList (bilangan bulat positif)
+- **Sukses 200:** `data: Media`. Field yang dikirim (tidak ada field lain):
+  `{ id, title: { romaji, english, native }, description: string|null, episodes, duration, format, status, averageScore, genres: string[], season: "WINTER"|"SPRING"|"SUMMER"|"FALL"|null, seasonYear: number|null, source: string|null (mis. "LIGHT_NOVEL"), popularity: number|null, favourites: number|null, studios: { nodes: [ { id, name } ] } (hanya studio utama), externalLinks: [ { id, url, site, language: string|null, isDisabled: boolean|null } ], trailer: { id, site, thumbnail }|null, coverImage: { large, extraLarge, color: string|null }, bannerImage: string|null, startDate: { year, month, day }, endDate: { year, month, day } }`
+- **Catatan:** `description` diminta sebagai teks (`asHtml: false`) tetapi tetap WAJIB disanitasi di frontend. `trailer.site` bisa `youtube`, `dailymotion`, atau lainnya; frontend hanya memakai dua yang pertama dan memvalidasi `id`. Semua URL dari AniList (`externalLinks`, `trailer.thumbnail`) harus divalidasi di frontend. Detail di-cache 5 menit. Timeout 10 detik.
+- **Error:** 400 ID bukan angka positif, 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 dan 404, atau membalas error GraphQL, 504 AniList timeout
+
+#### `GET /catalog/anime/:id/characters?page=<n>&perPage=<n>`
+
+- **Auth:** tidak
+- **Param:** `id` = ID AniList, bilangan bulat positif, maks 2147483647 (selain itu 400)
+- **Query** (strict, parameter lain ditolak 400):
+  - `page` (opsional, bilangan bulat >= 1, default 1)
+  - `perPage` (opsional, bilangan bulat 1-25, default 10)
+- **Sukses 200:** `data: [Character]`, `meta: { page, perPage, hasNextPage, total: number|null }`
+  `Character`: `{ id: number (ID karakter AniList), name: { full, native }, image: { large }|null, role: "MAIN"|"SUPPORTING"|"BACKGROUND", voiceActors: [ { id, name: { full, native }, image: { large }|null } ] }`
+- **Catatan:** urutan dari AniList: `sort: [ROLE, RELEVANCE, ID]` (MAIN dulu). `voiceActors` hanya berisi pengisi suara berbahasa Jepang; karakter tanpa pengisi suara Jepang punya `[]`. Anime tanpa karakter: 200 dengan `data: []`. `Character.id` adalah ID karakter AniList dan menjadi kunci untuk favorit karakter (F2), jangan diubah. `meta.total` null bila AniList tidak mengirimnya. Di-cache 5 menit per kombinasi `id:page:perPage`. Timeout 10 detik. Rute ini memakai pembatas katalog yang sama dengan endpoint katalog lain.
+- **Error:** 400 `id`, `page`, atau `perPage` tidak valid (parameter lain ditolak), 404 anime tidak ditemukan, 429 pembatas laju server (60 per menit per IP) atau AniList membatasi (pesan: 'AniList rate limit reached. Try again in N seconds', atau '... Try again shortly' bila AniList tidak memberi waktu), 502 AniList tidak bisa dihubungi, membalas status gagal selain 429 dan 404, atau membalas error GraphQL, 504 AniList timeout
 
 ---
 
@@ -335,3 +349,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-05: Favorit anime (F1A): GET /favorites/anime, PUT dan DELETE /favorites/anime/:externalId (auth + CSRF, idempotent, maks 10 favorit per user, 409 bila penuh, pembatas laju 60/15 menit per user bersama untuk PUT dan DELETE). Kontrak lain tidak berubah.
 - 2026-12-05: Profil (D6A): objek `Profile` bertambah `accent` (kunci aksen, "default" bila belum diatur). PUT /users/profile menerima `accent` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). Endpoint baru GET /users/:username/favorites/anime dan GET /users/:username/anime (auth opsional, 403 "This profile is private" untuk profil privat bila pemanggil bukan pemilik, pembatas laju 60/menit per IP bersama). Kontrak lain tidak berubah.
 - 2026-12-07: PUT /users/profile: displayName maks 20 karakter (sebelumnya 100). Nilai lama yang lebih panjang tetap diterima bila tidak diubah, jadi perubahan lain (mis. accent) tidak gagal. Kontrak lain tidak berubah.
+- 2026-12-08: Katalog (D4B-1): `GET /catalog/anime/:id` kini mengirim juga `season`, `seasonYear`, `source`, `popularity`, `favourites`, `studios`, `externalLinks`, `trailer`, dan `coverImage.color` (sebelumnya tidak diminta ke AniList, sehingga sidebar Detail tampil "-"). Endpoint baru `GET /catalog/anime/:id/characters` (publik, `page`, `perPage` 1-25, pengisi suara Jepang, cache 5 menit, memakai pembatas katalog). Perbaikan dokumen: baris Error `GET /catalog/anime` dan `/featured`, titik ganda di Catatan. Kontrak lain tidak berubah.

@@ -1,19 +1,21 @@
 import { useState } from "react";
 
 import EditAnimeModal from "../../components/features/anime/EditAnimeModal";
-import { Check, Pencil, Play, Star } from "../../components/common/icons";
+import { Check, Pencil, Star } from "../../components/common/icons";
 import {
   formatLabel,
   getAnimeTitle,
+  getTrailer,
   statusLabel,
   watchStatus,
 } from "../../utils/animeLabels";
+import TrailerButton from "./TrailerButton";
 import { useWatchlist } from "../watchlist/useWatchlist";
 import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import useAddToList from "../watchlist/useAddToList";
 import AnimeScoreCard from "./AnimeScoreCard";
-import ComingSoonButton from "./ComingSoonButton";
+// import ComingSoonButton from "./ComingSoonButton";
 import FavoriteButton from "../favorites/FavoriteButton";
 
 const STATUS_TONES = {
@@ -55,6 +57,8 @@ function AnimeHero({ anime }) {
     ? anime.coverImage.color
     : null;
   const format = formatLabel(anime.format);
+
+  const trailer = getTrailer(anime.trailer);
 
   const handleAdd = async (status) => {
     setFeedback(null);
@@ -139,10 +143,14 @@ function AnimeHero({ anime }) {
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <ComingSoonButton label="Watch trailer" variant="danger">
-              <Play size={18} aria-hidden="true" />
-            </ComingSoonButton>
+          <div className="relative flex gap-2 *:h-11! [&_button]:h-11!">
+            {trailer && (
+              <TrailerButton
+                url={trailer.url}
+                thumbnail={trailer.thumbnail}
+                siteLabel={trailer.siteLabel}
+              />
+            )}
             <FavoriteButton
               key={anime.id}
               externalId={anime.id}
@@ -162,75 +170,76 @@ function AnimeHero({ anime }) {
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-            {format && <Badge>{format}</Badge>}
-            {anime.status && (
-              <Badge tone={STATUS_TONES[anime.status] ?? "neutral"}>
-                {statusLabel(anime.status)}
-              </Badge>
-            )}
-            {anime.averageScore != null && (
-              <Badge className="lg:hidden">
-                <Star size={12} aria-hidden="true" />
-                <span className="sr-only">Score </span>
-                {(anime.averageScore / 10).toFixed(1)}
-              </Badge>
-            )}
-          </div>
+          <div className="relative min-w-0 lg:flex-1 space-y-3 text-center lg:pt-4 md:text-left md:flex-initial">
+            <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+              {format && <Badge>{format}</Badge>}
+              {anime.status && (
+                <Badge tone={STATUS_TONES[anime.status] ?? "neutral"}>
+                  {statusLabel(anime.status)}
+                </Badge>
+              )}
+              {anime.averageScore != null && (
+                <Badge className="lg:hidden">
+                  <Star size={12} aria-hidden="true" />
+                  <span className="sr-only">Score </span>
+                  {(anime.averageScore / 10).toFixed(1)}
+                </Badge>
+              )}
+            </div>
 
-          {anime.genres?.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {anime.genres.map((genre) => (
-                <li key={genre}>
-                  <Badge tone="accent">{genre}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
+            {anime.genres?.length > 0 && (
+              <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
+                {anime.genres.map((genre) => (
+                  <li key={genre}>
+                    <Badge tone="accent">{genre}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          {/* <div className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
+            {/* <div className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
             {renderAddButton("watching", "+ Watchlist", "primary")}
             {renderAddButton("plan to watch", "+ Plan to Watch", "secondary")}
           </div> */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 md:justify-start">
-            {entry ? (
-              <>
-                <Badge tone={listStatus.tone}>
-                  <Check size={12} aria-hidden="true" />
-                  In your list: {listStatus.label}
-                </Badge>
-                <Button variant="secondary" onClick={() => setEditing(true)}>
-                  <Pencil size={16} aria-hidden="true" />
-                  Edit entry
-                </Button>
-              </>
-            ) : (
-              <>
-                {renderAddButton("watching", "+ Watchlist", "primary")}
-                {renderAddButton(
-                  "plan to watch",
-                  "+ Plan to Watch",
-                  "secondary",
-                )}
-              </>
-            )}
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 md:justify-start">
+              {entry ? (
+                <>
+                  <Badge tone={listStatus.tone}>
+                    <Check size={12} aria-hidden="true" />
+                    In your list: {listStatus.label}
+                  </Badge>
+                  <Button variant="secondary" onClick={() => setEditing(true)}>
+                    <Pencil size={16} aria-hidden="true" />
+                    Edit entry
+                  </Button>
+                </>
+              ) : (
+                <>
+                  {renderAddButton("watching", "+ Watchlist", "primary")}
+                  {renderAddButton(
+                    "plan to watch",
+                    "+ Plan to Watch",
+                    "secondary",
+                  )}
+                </>
+              )}
+            </div>
+
+            <p
+              aria-live="polite"
+              className={`min-h-5 text-sm ${
+                feedback && !feedback.ok ? "text-danger" : "text-muted"
+              }`}
+            >
+              {feedback?.text}
+            </p>
+            {/* Laptop only; below lg the small score badge above is used instead */}
+            <AnimeScoreCard
+              averageScore={anime.averageScore}
+              className="hidden w-52 shrink-0 lg:flex absolute lg:right-8 top-1/2 -translate-y-1/2"
+            />
           </div>
-
-          <p
-            aria-live="polite"
-            className={`min-h-5 text-sm ${
-              feedback && !feedback.ok ? "text-danger" : "text-muted"
-            }`}
-          >
-            {feedback?.text}
-          </p>
         </div>
-
-        {/* Laptop only; below lg the small score badge above is used instead */}
-        <AnimeScoreCard
-          averageScore={anime.averageScore}
-          className="hidden w-52 shrink-0 lg:flex absolute lg:right-8 top-1/2 -translate-y-1/2"
-        />
       </div>
       {editing && entry && (
         <EditAnimeModal

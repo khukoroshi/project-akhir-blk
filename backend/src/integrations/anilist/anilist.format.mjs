@@ -84,3 +84,37 @@ export const pickFeatured = (media) => {
 
   return picked.slice(0, FEATURED_MAX_ITEMS).map(toFeaturedItem);
 };
+
+const CHARACTER_ROLES = new Set(["MAIN", "SUPPORTING", "BACKGROUND"]);
+
+const toImage = (image) => (image?.large ? { large: image.large } : null);
+
+const toPerson = (person) => ({
+  id: person.id,
+  name: {
+    full: person.name?.full ?? null,
+    native: person.name?.native ?? null,
+  },
+  image: toImage(person.image),
+});
+
+// One AniList character edge -> API shape. Only Japanese voice actors are kept
+// (the query already asks for them; this check is a safety net).
+// Returns null for an edge without a valid character, so callers can drop it.
+export const toCharacterItem = (edge) => {
+  const node = edge?.node;
+  if (!node || !Number.isInteger(node.id)) return null;
+
+  return {
+    ...toPerson(node),
+    role: CHARACTER_ROLES.has(edge.role) ? edge.role : "BACKGROUND",
+    voiceActors: (edge.voiceActors ?? [])
+      .filter(
+        (actor) =>
+          actor &&
+          Number.isInteger(actor.id) &&
+          actor.languageV2 === "Japanese",
+      )
+      .map(toPerson),
+  };
+};

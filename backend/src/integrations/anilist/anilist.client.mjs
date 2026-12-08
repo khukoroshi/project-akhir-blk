@@ -2,6 +2,7 @@ import {
   FEATURED_FETCH_COUNT,
   limitGenres,
   pickFeatured,
+  toCharacterItem,
 } from "./anilist.format.mjs";
 const ANILIST_URL = "https://graphql.anilist.co";
 
@@ -111,40 +112,26 @@ const ANIME_DETAIL_QUERY = `
   query ($id: Int!) {
     Media(id: $id, type: ANIME) {
       id
-
-      title {
-        romaji
-        english
-        native
-      }
-
+      title { romaji english native }
       description(asHtml: false)
-
       episodes
       duration
       format
       status
       averageScore
       genres
-
-      coverImage {
-        large
-        extraLarge
-      }
-
+      season
+      seasonYear
+      source
+      popularity
+      favourites
+      studios(isMain: true) { nodes { id name } }
+      externalLinks { id url site language isDisabled }
+      trailer { id site thumbnail }
+      coverImage { large extraLarge color }
       bannerImage
-
-      startDate {
-        year
-        month
-        day
-      }
-
-      endDate {
-        year
-        month
-        day
-      }
+      startDate { year month day }
+      endDate { year month day }
     }
   }
 `;
@@ -179,6 +166,26 @@ const ANIME_BATCH_QUERY = `
         episodes
         format
         coverImage { large }
+      }
+    }
+  }
+`;
+
+const ANIME_CHARACTERS_QUERY = `
+  query ($id: Int!, $page: Int!, $perPage: Int!) {
+    Media(id: $id, type: ANIME) {
+      characters(page: $page, perPage: $perPage, sort: [ROLE, RELEVANCE, ID]) {
+        pageInfo { total currentPage hasNextPage }
+        edges {
+          role
+          node { id name { full native } image { large } }
+          voiceActors(language: JAPANESE) {
+            id
+            name { full native }
+            image { large }
+            languageV2
+          }
+        }
       }
     }
   }
@@ -259,13 +266,18 @@ const requestAniList = async (
   return result.data;
 };
 
-const getAnimeDetail = async (id) => {
+const toAnimeId = (id) => {
   const numericId = Number(id);
 
   if (!Number.isInteger(numericId) || numericId <= 0) {
     throw createError("Anime ID must be a positive whole number", 400);
   }
 
+  return numericId;
+};
+
+const getAnimeDetail = async (id) => {
+  const numericId = toAnimeId(id);
   const cacheKey = `detail:${numericId}`;
   const cached = getCached(cacheKey);
   if (cached !== undefined) return cached;
@@ -278,6 +290,38 @@ const getAnimeDetail = async (id) => {
 
   setCached(cacheKey, data.Media);
   return data.Media;
+};
+
+const getAnimeCharacters = async (id, page = 1, perPage = 10) => {
+  const numericId = toAnimeId(id);
+
+  const cacheKey = `characters:${numericId}:${page}:${perPage}`;
+  const cached = getCached(cacheKey);
+  if (cached !== undefined) return cached;
+
+  const data = await requestAniList(
+    ANIME_CHARACTERS_QUERY,
+    { id: numericId, page, perPage },
+    { allowNotFound: true },
+  );
+
+  if (!data.Media) throw createError("Anime not found on AniList", 404);
+
+  const connection = data.Media.characters;
+  const pageInfo = connection?.pageInfo;
+
+  const result = {
+    items: (connection?.edges ?? []).map(toCharacterItem).filter(Boolean),
+    meta: {
+      page,
+      perPage,
+      hasNextPage: Boolean(pageInfo?.hasNextPage),
+      total: Number.isInteger(pageInfo?.total) ? pageInfo.total : null,
+    },
+  };
+
+  setCached(cacheKey, result);
+  return result;
 };
 
 const getAnime = async (query = "", page = 1, filter = "all") => {
@@ -392,6 +436,7 @@ const clearCacheForTests = () => {
 export {
   getAnime,
   getAnimeDetail,
+  getAnimeCharacters,
   getFeaturedAnime,
   getAnimeBatches,
   clearCacheForTests,

@@ -23,23 +23,74 @@ const SEASON_LABELS = {
   FALL: "Fall",
 };
 
-const SOURCE_LABELS = {
-  ORIGINAL: "Original",
-  MANGA: "Manga",
-  LIGHT_NOVEL: "Light novel",
-  VISUAL_NOVEL: "Visual novel",
-  VIDEO_GAME: "Video game",
-  OTHER: "Other",
-  NOVEL: "Novel",
-  DOUJINSHI: "Doujinshi",
-  ANIME: "Anime",
-  WEB_NOVEL: "Web novel",
-  LIVE_ACTION: "Live action",
-  GAME: "Game",
-  COMIC: "Comic",
-  MULTIMEDIA_PROJECT: "Multimedia project",
-  PICTURE_BOOK: "Picture book",
+// const SOURCE_LABELS = {
+//   ORIGINAL: "Original",
+//   MANGA: "Manga",
+//   LIGHT_NOVEL: "Light novel",
+//   VISUAL_NOVEL: "Visual novel",
+//   VIDEO_GAME: "Video game",
+//   OTHER: "Other",
+//   NOVEL: "Novel",
+//   DOUJINSHI: "Doujinshi",
+//   ANIME: "Anime",
+//   WEB_NOVEL: "Web novel",
+//   LIVE_ACTION: "Live action",
+//   GAME: "Game",
+//   COMIC: "Comic",
+//   MULTIMEDIA_PROJECT: "Multimedia project",
+//   PICTURE_BOOK: "Picture book",
+// };
+
+// "LIGHT_NOVEL" -> "Light Novel"
+const toTitleCase = (value) =>
+  value
+    .toLowerCase()
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+export function sourceLabel(source) {
+  if (!source) return null;
+  return toTitleCase(source);
+}
+
+const TRAILER_SITES = {
+  youtube: {
+    label: "YouTube",
+    url: (id) => `https://www.youtube.com/watch?v=${id}`,
+  },
+  dailymotion: {
+    label: "Dailymotion",
+    url: (id) => `https://www.dailymotion.com/video/${id}`,
+  },
 };
+const TRAILER_ID = /^[\w-]+$/;
+
+// Trailer data comes from an external API.
+// Returns { url, thumbnail, siteLabel } or null.
+export function getTrailer(trailer) {
+  if (!trailer || typeof trailer.id !== "string") return null;
+  if (!TRAILER_ID.test(trailer.id)) return null;
+
+  const site =
+    typeof trailer.site === "string" ? trailer.site.toLowerCase() : "";
+  if (!Object.hasOwn(TRAILER_SITES, site)) return null;
+
+  let thumbnail = null;
+  try {
+    if (new URL(trailer.thumbnail).protocol === "https:") {
+      thumbnail = trailer.thumbnail;
+    }
+  } catch {
+    // Missing or invalid thumbnail: the button is shown without a preview.
+  }
+
+  return {
+    url: TRAILER_SITES[site].url(trailer.id),
+    thumbnail,
+    siteLabel: TRAILER_SITES[site].label,
+  };
+}
 
 export function seasonLabel(season) {
   if (!season) return null;
@@ -62,10 +113,10 @@ export function statusLabel(status) {
   return STATUS_LABELS[status] ?? status.replaceAll("_", " ");
 }
 
-export function sourceLabel(source) {
-  if (!source) return null;
-  return SOURCE_LABELS[source] ?? source.replaceAll("_", " ");
-}
+// export function sourceLabel(source) {
+//   if (!source) return null;
+//   return SOURCE_LABELS[source] ?? source.replaceAll("_", " ");
+// }
 
 const WATCH_STATUS = {
   watching: {

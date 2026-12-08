@@ -1,6 +1,7 @@
 import {
   getAnime,
   getAnimeDetail,
+  getAnimeCharacters,
   getFeaturedAnime,
 } from "../../integrations/anilist/index.mjs";
 
@@ -49,6 +50,28 @@ const getDetail = async (req, res, next) => {
   }
 };
 
+const getCharacters = async (req, res, next) => {
+  try {
+    const page = Number(req.query.page) || 1; // already validated by Zod
+    const perPage = Number(req.query.perPage) || 10;
+
+    const { items, meta } = await getAnimeCharacters(
+      req.params.id,
+      page,
+      perPage,
+    );
+
+    res.status(200).json({ status: "success", data: items, meta });
+  } catch (error) {
+    next(
+      new AppError(
+        error.message || "Could not fetch characters from AniList",
+        error.statusCode || 500,
+      ),
+    );
+  }
+};
+
 const getFeatured = async (req, res, next) => {
   try {
     const items = await getFeaturedAnime();
@@ -64,4 +87,4 @@ const getFeatured = async (req, res, next) => {
   }
 };
 
-export { searchAnime, getDetail, getFeatured };
+export { searchAnime, getDetail, getFeatured, getCharacters };

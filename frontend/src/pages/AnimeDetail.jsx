@@ -93,7 +93,7 @@ function AnimeDetail() {
             <AnimeRelations />
           </div>
           <div className="min-w-0 lg:col-start-2 lg:row-start-3 lg:self-start">
-            <AnimeCharacters />
+            <AnimeCharacters animeId={anime.id} />
           </div>
         </div>
       </>
