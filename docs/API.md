@@ -202,7 +202,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Auth:** opsional (cookie valid mengenali pemilik; tanpa cookie atau cookie tidak valid = anonim)
 - **Param:** `username` string, trim, 3-50 karakter (ter-encode di URL)
 - **Sukses 200:** `results`, `limit` (selalu 10), `data: [FavoriteAnime]`, terbaru dulu (bentuk `FavoriteAnime` sama dengan `GET /favorites/anime`)
-- **Error:** 400 username tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan `GET /users/:username/anime`)
+- **Error:** 400 username tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan dua endpoint daftar profil lain)
 - **Catatan:** profil publik: semua orang. Profil privat: hanya pemilik; anonim, pengguna lain, dan pengikut mendapat 403. Pemilik memakai `GET /favorites/anime` atau endpoint ini (hasil sama).
 
 #### `GET /users/:username/favorites/characters`

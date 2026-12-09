@@ -216,7 +216,7 @@ frontend/src/
 - `GET /api/favorites/anime` — List my favorite anime
 - `GET /api/users/:username/favorites/anime` — Favorite anime of a profile (respects privacy)
 - `GET /api/users/:username/anime` — Public anime list of a profile (respects privacy)
-- `GET /api/favorites/characters`, `POST /api/favorites/characters`, `DELETE /api/favorites/characters/:externalId` — Favorite characters (idempotent, maks 20)
+- `GET /api/favorites/characters`, `POST /api/favorites/characters`, `DELETE /api/favorites/characters/:externalId` — Favorite characters (idempotent, max 20)
 - `GET /api/users/:username/favorites/characters` — Favorite characters of a profile (respects privacy)
 
 ### Anime Catalog & Watchlist

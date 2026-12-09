@@ -39,6 +39,7 @@
 - Desain: lihat DESIGN.md (tema terang/gelap/sistem ala GitHub, aksen global biru, aksen profil 5 pilihan + default, ponsel dulu dengan titik pisah 1024px). Perombakan hanya mengubah tampilan, bukan logika atau kontrak.
 - UI dan pesan API berbahasa Inggris; dokumen kerja Indonesia; judul anime selalu romaji (pesan server diterjemahkan di server, bukan dipetakan di klien).
 - Favorit: anime maks 10 per user (409 bila lewat); karakter favorit maks 20 (tugas terpisah nanti, tabel dan batas sendiri). Tabel user_favorite_anime, path /favorites/anime. Favorit dan anime list pengguna terlihat orang lain mengikuti profil publik/privat; detail di D6.
+- Karakter favorit (F2A): katalog karakter bersama (character_catalog) diisi server dari AniList saat pertama difavoritkan (hanya name.full, name.native, image.large; tanpa penyegaran); tabel user_favorite_characters; maks 20 (409); POST /favorites/characters (body externalId), DELETE /favorites/characters/:externalId, GET /favorites/characters; publik lewat /users/:username/favorites/characters; privasi seperti favorit anime.
 - Karakter di Detail: endpoint terpisah GET /catalog/anime/:id/characters (page, perPage 1-25); 10 item di Detail, 24 per halaman di /anime/:id/characters (?page=); kartu menampilkan semua pengisi suara Jepang; id karakter AniList = kunci F2. Kerangka Detail dipakai bersama lewat AnimeDetailFrame.
 - Trailer: modal embed youtube-nocookie/dailymotion, tanpa autoplay, tombol sumber di tab baru.
 
@@ -48,7 +49,7 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. F2B: frontend
+1. F2B: frontend karakter favorit: hati di kartu karakter (ganti CharacterFavoriteButton placeholder) dan kartu Characters di profil (ganti ComingSoonListCard).
 2. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
 3. D7: Login dan Register.
 4. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
@@ -61,14 +62,13 @@ Urutan yang tersisa:
 - DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup, di luar runner migrasi. Lalu hapus tests/base-legacy-animes.sql, rapikan project_akhir_blk.sql dan migrasi 001/002, dan catat di sini.
 - Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 009. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
-- Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik).
-- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder. ComingSoonButton.jsx kemungkinan tidak dipakai lagi; hapus bila git grep -n ComingSoonButton -- frontend/src tidak menemukan pemakai. CharacterFavoriteButton.jsx adalah placeholder dan diganti versi features/favorites/ di F2.
+- Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik); bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com)
+- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder. ComingSoonButton.jsx kemungkinan tidak dipakai lagi; hapus bila git grep -n ComingSoonButton -- frontend/src tidak menemukan pemakai. CharacterFavoriteButton.jsx adalah placeholder dan F2B.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
 - FeaturedSlide (Home) masih memakai state "In your list" lokal, belum memakai WatchlistProvider; rapikan di D8 atau tugas kecil.
 - Alert +1 episode di MyList masih memakai window alert; ganti di D8. Daftar watchlist di-cache selama sesi (perubahan dari perangkat lain baru terlihat setelah muat ulang).
-- "Sebelum produksi": bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com)
 
 ## 6. Template Serah-Terima (tempel di akhir tiap tugas)
 
@@ -89,7 +89,7 @@ Urutan yang tersisa:
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
-- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer).
+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer)
 - Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi); Profil: batas displayName 20 (di service, bukan Zod).
 
 - **2026-12-08** — D4B-2 (halaman All characters)
@@ -111,7 +111,6 @@ Urutan yang tersisa:
   - Selesai: migrasi 009 (character_catalog dan user_favorite_characters). getCharacterById di integrations/anilist (query Character(id), cache 5 menit, 404 jadi "Character not found on AniList", 429/502/504 sama seperti detail anime). ensureCharacterEntry di modules/anime (AniList dipanggil hanya bila karakter belum ada di katalog; tanpa penyegaran). Endpoint GET, POST /favorites/characters dan DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20, 409 bila penuh, transaksi dengan kunci per user). GET /users/:username/favorites/characters (privasi sama dengan favorit anime). Limiter baru favoriteCharacter (60/15 menit per user, bersama untuk POST dan DELETE). Tes favorite-characters.test.mjs lolos.
   - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format,index}.mjs, backend/src/modules/anime/index.mjs, backend/src/modules/favorites/{favorites.controller,favorites.routes,favorites.validator,index}.mjs, backend/src/modules/users/{users.service,users.controller,users.routes}.mjs, backend/src/config/{env,rateLimit}.mjs, backend/tests/support/{db,anilist}.mjs, API.md, PRD bagian 5
   - File baru: backend/src/db/migrations/009_create_character_catalog_and_favorite_characters.sql, backend/src/modules/anime/character.catalog.service.mjs, backend/src/modules/favorites/{favorites.characters.model,favorites.characters.service}.mjs, backend/tests/favorite-characters.test.mjs
-  - Keputusan baru: POST selalu 200 (baru atau duplikat), respons daftar memakai results dan limit (20) di level atas seperti F1A. Katalog karakter disimpan dengan kunci unik external_id (ID AniList) dan hanya menyimpan name.full, name.native, image.large. Nama: full, lalu native, lalu "Unknown". Metadata katalog tidak pernah disegarkan (di luar lingkup). GET publik berbagi limiter userLists dengan dua endpoint daftar profil lain. Variabel env opsional baru: RATE_LIMIT_FAVORITE_CHARACTER_MAX dan \_WINDOW_MIN (default 60 per 15 menit). Tes body: externalId teks seperti "5" ditolak (wajib number).
+  - Keputusan baru: POST selalu 200 (baru atau duplikat), respons daftar memakai results dan limit (20) di level atas seperti F1A. Katalog karakter disimpan dengan kunci unik external_id (ID AniList) dan hanya menyimpan name.full, name.native, image.large. Nama: full, lalu native, lalu "Unknown". Metadata katalog tidak pernah disegarkan (di luar lingkup). GET publik berbagi limiter userLists dengan dua endpoint daftar profil lain. Variabel env opsional baru: RATE_LIMIT_FAVORITE_CHARACTER_MAX dan RATE_LIMIT_FAVORITE_CHARACTER_WINDOW_MIN (default 60 per 15 menit). Tes body: externalId teks seperti "5" ditolak (wajib number).
   - Utang: model dan service favorit karakter menduplikasi pola favorit anime (addWithLimit, cek batas); bisa disatukan jadi pembuat generik bila ada jenis favorit ketiga. Baris katalog karakter tidak pernah diperbarui (nama atau gambar lama bisa basi). Karakter hanya bisa difavoritkan lewat ID, belum ada pengecekan bahwa karakter berasal dari anime tertentu.
-  - Wajib dilakukan sendiri: migrasi terbaru 009; jalankan pnpm migrate di kedua perangkat setelah git pull, backup dulu.
   - Berikutnya: F2B (hati di kartu karakter, kartu Characters di profil; ganti CharacterFavoriteButton placeholder), D6C, D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
