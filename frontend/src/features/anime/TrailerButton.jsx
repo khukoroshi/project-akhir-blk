@@ -1,21 +1,38 @@
-import { Play } from "../../components/common/icons";
+import { useRef, useState } from "react";
 
-// Icon link to the trailer. On hover or keyboard focus a dialog-style card
-// with the thumbnail shows above the poster controls. The card is decoration
-// only: the link works without it, so touch screens still open the trailer
-// on tap. The parent row must be `relative` (the card is positioned from it).
-function TrailerButton({ url, thumbnail, siteLabel }) {
+import { ExternalLink, Play } from "../../components/common/icons";
+import Modal from "../../components/common/Modal";
+import { LINK_BUTTON_SECONDARY } from "../../components/common/linkButtonClasses";
+import { getTrailerSource } from "./trailerSource";
+
+// Icon button that opens the trailer in a modal. On hover or keyboard focus a
+// card with the thumbnail shows above the poster controls (decoration only).
+// The parent row must be `relative` (the card is positioned from it).
+function TrailerButton({ site, videoId, thumbnail, title }) {
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef(null);
+  const source = getTrailerSource(site, videoId);
+
+  if (!source) return null;
+
+  const handleClose = () => {
+    setOpen(false);
+    // Safari does not focus buttons on click, so restore focus ourselves.
+    buttonRef.current?.focus();
+  };
+
   return (
     <span className="group flex-1">
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Watch trailer (opens in a new tab)"
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label="Watch trailer"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
         className="flex h-11 w-full items-center justify-center rounded-md border border-danger text-danger transition-colors hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
       >
         <Play size={18} aria-hidden="true" />
-      </a>
+      </button>
 
       {thumbnail && (
         <span
@@ -35,10 +52,44 @@ function TrailerButton({ url, thumbnail, siteLabel }) {
             className="aspect-video w-full rounded-md object-cover"
           />
           <span className="mt-2 block text-xs text-muted">
-            Click to watch on {siteLabel}
+            Click to play the trailer
           </span>
         </span>
       )}
+
+      {/* Modal renders nothing while closed, so the iframe only exists when open */}
+      <Modal
+        open={open}
+        onClose={handleClose}
+        title="Trailer"
+        size="xl"
+        footer={
+          <a
+            href={source.watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${LINK_BUTTON_SECONDARY} gap-2`}
+          >
+            Watch on {source.label}
+            <ExternalLink size={16} aria-hidden="true" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        }
+      >
+        <div className="aspect-video w-full overflow-hidden rounded-md border border-border bg-subtle">
+          <iframe
+            src={source.embedUrl}
+            title={title}
+            allow="fullscreen; picture-in-picture; encrypted-media"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+            className="size-full border-0"
+          />
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          If the video doesn&rsquo;t play, open it on {source.label}.
+        </p>
+      </Modal>
     </span>
   );
 }

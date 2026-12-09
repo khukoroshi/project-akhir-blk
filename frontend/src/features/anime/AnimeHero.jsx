@@ -146,9 +146,10 @@ function AnimeHero({ anime }) {
           <div className="relative flex gap-2 *:h-11! [&_button]:h-11!">
             {trailer && (
               <TrailerButton
-                url={trailer.url}
+                site={anime.trailer?.site}
+                videoId={anime.trailer?.id}
                 thumbnail={trailer.thumbnail}
-                siteLabel={trailer.siteLabel}
+                title={`${title} trailer`}
               />
             )}
             <FavoriteButton

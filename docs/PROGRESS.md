@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D4B-3, F2, D6C, D7, D8, L3, Phase 3.
+- **Berikutnya:** F2, D6C, D7, D8, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -40,20 +40,20 @@
 - UI dan pesan API berbahasa Inggris; dokumen kerja Indonesia; judul anime selalu romaji (pesan server diterjemahkan di server, bukan dipetakan di klien).
 - Favorit: anime maks 10 per user (409 bila lewat); karakter favorit maks 20 (tugas terpisah nanti, tabel dan batas sendiri). Tabel user_favorite_anime, path /favorites/anime. Favorit dan anime list pengguna terlihat orang lain mengikuti profil publik/privat; detail di D6.
 - Karakter di Detail: endpoint terpisah GET /catalog/anime/:id/characters (page, perPage 1-25); 10 item di Detail, 24 per halaman di /anime/:id/characters (?page=); kartu menampilkan semua pengisi suara Jepang; id karakter AniList = kunci F2. Kerangka Detail dipakai bersama lewat AnimeDetailFrame.
+- Trailer: modal embed youtube-nocookie/dailymotion, tanpa autoplay, tombol sumber di tab baru
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3.
 
 Urutan yang tersisa:
 
-1. D4B-3: modal trailer. Klik tombol Trailer membuka modal berisi video (embed YouTube/Dailymotion) yang bisa langsung ditonton, plus tombol "Watch on YouTube" ke tab baru. Membalik keputusan D4B-1 "trailer tanpa embed" dan sekaligus menyelesaikan masalah hover di ponsel. Relations di Detail (masih placeholder) dijadwalkan sebagai tugas kecil terpisah.
-2. F2: karakter favorit (maks 20), (Characters di Detail sudah berdata; ganti CharacterFavoriteButton placeholder).
-3. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
-4. D7: Login dan Register.
-5. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-6. L3: pesan 500 generik di produksi.
-7. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+1. F2: karakter favorit (maks 20), (Characters di Detail sudah berdata; ganti CharacterFavoriteButton placeholder).
+2. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
+3. D7: Login dan Register.
+4. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+5. L3: pesan 500 generik di produksi.
+6. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
 
 ## 5. Pengingat dan Utang Penting
 
@@ -61,7 +61,7 @@ Urutan yang tersisa:
 - Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 008. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik).
-- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder. Thumbnail trailer hanya muncul saat hover atau fokus, jadi tinjau di ponsel (D8). ComingSoonButton.jsx kemungkinan tidak dipakai lagi; hapus bila git grep -n ComingSoonButton -- frontend/src tidak menemukan pemakai. CharacterFavoriteButton.jsx adalah placeholder dan diganti versi features/favorites/ di F2.
+- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder. ComingSoonButton.jsx kemungkinan tidak dipakai lagi; hapus bila git grep -n ComingSoonButton -- frontend/src tidak menemukan pemakai. CharacterFavoriteButton.jsx adalah placeholder dan diganti versi features/favorites/ di F2.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
@@ -90,13 +90,6 @@ Urutan yang tersisa:
 - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen).
 - Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi); Profil: batas displayName 20 (di service, bukan Zod).
 
-- **2026-12-07** — D6B-3 (Profil: favorit anime, Characters placeholder)
-  - Selesai: bagian "Favorites" (H2) di bawah Score distribution, berisi kartu "Anime (n/limit)" dan kartu "Characters" (placeholder Coming soon). Kartu anime: satu tautan per item ke /anime/<externalId>, poster 48x72 (alt kosong, lazy, fallback "No image"), judul lewat getAnimeTitle (maks 2 baris), keterangan "<tipe> · <n> eps" ("? eps" bila total 0 atau kosong); 1 kolom di ponsel, 2 kolom dari sm. State: skeleton setinggi kartu asli, kosong (pemilik: pesan + tautan "Browse anime"; pengunjung: "No favorite anime yet."), error umum, 429 (pesan server), 403 (pesan privat, tanpa Retry), 404 sebagai error umum, semua dengan Retry kecuali 403. Profil privat milik orang lain: bagian tidak dirender dan tidak ada request.
-  - File diubah: frontend/src/pages/Profile.jsx, frontend/src/features/profile/{profileApi.js, ProfileStats.jsx}
-  - File baru: frontend/src/features/profile/{useProfileFavorites.js, ProfileFavorites.jsx, FavoriteAnimeItem.jsx, ComingSoonListCard.jsx}
-  - File dihapus: frontend/src/features/profile/LastAnimeUpdatesCard.jsx (digantikan ComingSoonListCard)
-  - Keputusan baru: hook dipanggil di Profile.jsx dengan enabled = profil dimuat dan (isSelf atau tidak privat); request berjalan sekali tiap halaman profil dibuka, jadi pemilik selalu melihat favorit terbaru (tanpa cache bersama, tanpa FavoritesProvider). Kunci hasil = percobaan:userId:username (lebih ketat dari username saja, mengikuti useProfile). Judul "Anime (n/limit)" hanya menampilkan angka setelah data siap, selain itu "Anime". Placeholder "Last anime updates" dan "Characters" memakai satu komponen ComingSoonListCard (headingId wajib unik). Tidak ada perubahan backend, API.md, rute, atau library.
-  - Berikutnya: D4B (opsional, field tambahan GET /catalog/anime/:id termasuk Characters; prasyarat F2), lalu F2 (karakter favorit, maks 20), D6C (halaman list publik read-only dan ?limit= untuk "Last anime updates"), D7, D8. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-08** — D4B-1 (Detail: sidebar, Characters, Trailer)
   - Selesai: penyebab "-" di sidebar = ANIME_DETAIL_QUERY tidak meminta season, seasonYear, source, studios, popularity, favourites, externalLinks, trailer (format.mjs tidak terlibat); semuanya ditambah, plus coverImage.color (dibaca AnimeHero untuk gradien tapi tidak pernah dikirim). Endpoint baru GET /catalog/anime/:id/characters (page, perPage 1-25, default 10; pengisi suara Jepang dari AniList dengan penyaringan languageV2 di server; cache 5 menit per id:page:perPage). Frontend: useAnimeCharacters (terpisah dari useAnimeDetail), AnimeCharacters dan CharacterCard (skeleton, kosong, error + Retry, termasuk 429), TrailerButton (youtube/dailymotion saja, tab baru, thumbnail muncul saat hover/fokus). Sidebar: Source dirapikan (title case), Popularity dan Favorites lewat formatNumber, "-" hanya bila null. API.md diperbarui (bentuk Media, endpoint characters, perbaikan a/b/c).
   - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format,index}.mjs, backend/src/modules/anime/{anime.controller,anime.routes,anime.validator}.mjs, frontend/src/features/anime/{AnimeCharacters,AnimeHero,AnimeInfoSidebar}.jsx, frontend/src/pages/AnimeDetail.jsx, frontend/src/utils/animeLabels.js, API.md
@@ -111,3 +104,11 @@ Urutan yang tersisa:
   - Keputusan baru: Pagination bersama tidak dipakai (tanpa "of N" dan aria-current); CharactersPager di folder fitur. Grid maks 2 kolom. Di ponsel, halaman penuh memakai prop compactOnPhone: satu baris "Voice: nama", tanpa foto. Di bawah lg urutan DOM: karakter dulu, Information di bawah. ID tidak valid = NotFound; 404 anime = error Detail. Tooltip "Coming soon" di hati karakter dihapus; status merah hanya di memori sampai F2. Tanpa perubahan backend, API.md, migrasi, atau library.
   - Utang/ditunda: tombol Back di kerangka memakai navigate(-1), jadi setelah ganti halaman Back kembali ke halaman karakter sebelumnya (bukan ke Detail; tautan "Back to details" tersedia). Skeleton loading awal masih bentuk Detail (Synopsis) di halaman ini. document.title belum memuat kata "Characters". Skeleton karakter 24 kotak berukuran tetap h-20, tinggi kartu asli bisa lebih besar bila pengisi suara banyak. Hati karakter masih placeholder (F2). Tautan H2 "Characters" dan "All characters" di Detail menuju tujuan yang sama (sesuai permintaan).
   - Berikutnya: D4B-3 (modal trailer), F2 (karakter favorit, maks 20; ganti CharacterFavoriteButton), D6C, D7, D8, L3. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-09** — D4B-3 (modal trailer di Detail)
+  - Selesai: tombol Trailer kini membuka Modal bersama berisi iframe embed 16:9 (YouTube via youtube-nocookie.com, Dailymotion via dailymotion.com), tanpa autoplay; iframe hanya dibuat saat modal terbuka. Footer: "Watch on YouTube/Dailymotion" (tab baru) dan teks bantu di bawah video. Fokus kembali ke tombol saat ditutup. Thumbnail hover dipertahankan. Berlaku di Detail dan /anime/:id/characters (lewat AnimeHero). Membalik keputusan D4B-1 "trailer tanpa embed".
+  - File diubah: frontend/src/features/anime/{TrailerButton.jsx, AnimeHero.jsx}, docs/DESIGN.md
+  - File baru: frontend/src/features/anime/trailerSource.js
+  - Keputusan baru: validasi site dan id dipindah ke trailerSource.js (getTrailerSource); TrailerButton menerima site, videoId, thumbnail, title (bukan url dan siteLabel). API Modal tidak diubah. Tanpa atribut sandbox pada iframe (tidak bisa diuji; opsi tercatat di bawah). Tombol sumber memakai LINK_BUTTON_SECONDARY (utang "kelas manual TrailerButton" dari D4B-1 selesai).
+  - Utang: getTrailer di utils/animeLabels.js masih mengembalikan url dan siteLabel yang kini tidak dipakai (sederhanakan di D8). Coba sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" setelah embed terverifikasi. Embed bisa diblokir pemilik video dan tidak terdeteksi (hanya ada teks bantu). Thumbnail hover tetap tidak muncul di ponsel (sentuh langsung membuka modal). Modal di ponsel berupa lembar bawah, bukan layar penuh.
+  - Pengingat "Sebelum produksi": index.html dan vite.config.js tidak punya Content-Security-Policy (sudah diperiksa 2026-12-09), jadi embed tidak terblokir saat ini. Jika nanti memasang CSP (header di server produksi, bukan di Vite), izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (AniList mengirim thumbnail dari i.ytimg.com untuk YouTube).
+  - Berikutnya: F2 (karakter favorit, maks 20), D6C, D7, D8, L3, tugas kecil Relations di Detail. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
