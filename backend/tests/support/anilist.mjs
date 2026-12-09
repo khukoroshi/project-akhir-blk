@@ -25,28 +25,63 @@ export const makeMedia = (id, overrides = {}) => ({
   ...overrides,
 });
 
+export const makeCharacter = (id, overrides = {}) => ({
+  id,
+  name: { full: `Character ${id}`, native: `キャラ ${id}` },
+  image: { large: `https://img.example.com/c${id}.jpg` },
+  ...overrides,
+});
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json" },
   });
 
-// Stubs global fetch for AniList detail queries and clears the AniList cache.
-// anilist.set(id, media | "down" | "not-found") changes what AniList answers.
-// anilist.calls lists every id that was requested (cache hits do not count).
+// Stubs global fetch for AniList detail and character queries and clears the cache.
+// anilist.set(id, media | "down" | "not-found") changes the anime answer;
+// anilist.setCharacter(id, character | "down" | "not-found" | "rate-limited")
+// does the same for Character(id). calls / characterCalls list every id that
+// was requested (cache hits do not count).
 export const stubAniListDetail = () => {
   clearCacheForTests();
   const registry = new Map();
+  const characterRegistry = new Map();
   const calls = [];
+  const characterCalls = [];
 
   const fetchMock = vi.fn(async (_url, init) => {
-    const { variables } = JSON.parse(init.body);
+    const { query, variables } = JSON.parse(init.body);
     const id = variables?.id;
     if (!Number.isInteger(id)) {
-      throw new Error("Stub only supports the AniList detail query");
+      throw new Error("Stub only supports the AniList detail queries");
     }
-    calls.push(id);
 
+    if (typeof query === "string" && query.includes("Character(")) {
+      characterCalls.push(id);
+      const entry = characterRegistry.has(id)
+        ? characterRegistry.get(id)
+        : makeCharacter(id);
+      if (entry === "down") throw new TypeError("fetch failed");
+      if (entry === "not-found") {
+        return json({ errors: [{ message: "Not Found." }] }, 404);
+      }
+      if (entry === "rate-limited") {
+        return new Response(
+          JSON.stringify({ errors: [{ message: "Too Many Requests." }] }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              "Retry-After": "30",
+            },
+          },
+        );
+      }
+      return json({ data: { Character: entry } });
+    }
+
+    calls.push(id);
     const entry = registry.has(id) ? registry.get(id) : makeMedia(id);
     if (entry === "down") throw new TypeError("fetch failed");
     if (entry === "not-found") {
@@ -59,7 +94,9 @@ export const stubAniListDetail = () => {
 
   return {
     calls,
+    characterCalls,
     set: (id, entry) => registry.set(id, entry),
+    setCharacter: (id, entry) => characterRegistry.set(id, entry),
     clearCache: clearCacheForTests,
   };
 };

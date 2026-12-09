@@ -1,6 +1,11 @@
 import AppError from "../../utils/appError.mjs";
 import { getUserStats, listAnimeByUser } from "../watchlist/index.mjs";
-import { listFavoriteAnime, MAX_FAVORITE_ANIME } from "../favorites/index.mjs";
+import {
+  listFavoriteAnime,
+  MAX_FAVORITE_ANIME,
+  listFavoriteCharacters,
+  MAX_FAVORITE_CHARACTERS,
+} from "../favorites/index.mjs";
 import User from "./users.model.mjs";
 
 export const isEmailTaken = (email) => User.emailExists(email);
@@ -115,4 +120,10 @@ export const getUserFavorites = async (username, viewerId) => {
 export const getUserAnimeList = async (username, viewerId) => {
   const row = await findViewableProfile(username, viewerId);
   return listAnimeByUser(row.us_id);
+};
+
+export const getUserFavoriteCharacters = async (username, viewerId) => {
+  const row = await findViewableProfile(username, viewerId);
+  const data = await listFavoriteCharacters(row.us_id);
+  return { data, limit: MAX_FAVORITE_CHARACTERS };
 };

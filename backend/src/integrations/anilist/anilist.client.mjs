@@ -3,6 +3,7 @@ import {
   limitGenres,
   pickFeatured,
   toCharacterItem,
+  toCharacterRecord,
 } from "./anilist.format.mjs";
 const ANILIST_URL = "https://graphql.anilist.co";
 
@@ -191,6 +192,18 @@ const ANIME_CHARACTERS_QUERY = `
   }
 `;
 
+const CHARACTER_QUERY = `
+  query ($id: Int!) {
+    Character(id: $id) {
+      id
+      name { full native }
+      image { large }
+    }
+  }
+`;
+
+const CHARACTER_NOT_FOUND = "Character not found on AniList";
+
 const requestAniList = async (
   query,
   variables = {},
@@ -324,6 +337,36 @@ const getAnimeCharacters = async (id, page = 1, perPage = 10) => {
   return result;
 };
 
+const getCharacterById = async (id) => {
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    throw createError("Character ID must be a positive whole number", 400);
+  }
+
+  const cacheKey = `character:${numericId}`;
+  const cached = getCached(cacheKey);
+  if (cached !== undefined) return cached;
+
+  let data;
+  try {
+    data = await requestAniList(
+      CHARACTER_QUERY,
+      { id: numericId },
+      { allowNotFound: true },
+    );
+  } catch (error) {
+    // AniList's own 404 text ("Not Found.") is replaced by our message.
+    if (error.statusCode === 404) throw createError(CHARACTER_NOT_FOUND, 404);
+    throw error;
+  }
+
+  const record = toCharacterRecord(data.Character);
+  if (!record) throw createError(CHARACTER_NOT_FOUND, 404);
+
+  setCached(cacheKey, record);
+  return record;
+};
+
 const getAnime = async (query = "", page = 1, filter = "all") => {
   const search = query.trim();
   const filterKey = Object.hasOwn(CATALOG_FILTERS, filter) ? filter : "all";
@@ -440,4 +483,5 @@ export {
   getFeaturedAnime,
   getAnimeBatches,
   clearCacheForTests,
+  getCharacterById,
 };

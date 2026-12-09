@@ -118,3 +118,8 @@ export const toCharacterItem = (edge) => {
       .map(toPerson),
   };
 };
+
+// AniList Character -> { id, name: { full, native }, image: { large }|null }.
+// Returns null when there is no valid character (caller maps this to 404).
+export const toCharacterRecord = (character) =>
+  character && Number.isInteger(character.id) ? toPerson(character) : null;

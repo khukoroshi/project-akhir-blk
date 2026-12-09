@@ -15,3 +15,15 @@ export const externalIdParamSchema = z.strictObject(
   },
   bodyStrictOptions,
 );
+
+// Body of POST /favorites/characters. Only externalId; the server fills the rest.
+export const addFavoriteCharacterSchema = z.strictObject(
+  {
+    externalId: z
+      .number({ error: EXTERNAL_ID_MESSAGE })
+      .int(EXTERNAL_ID_MESSAGE)
+      .positive(EXTERNAL_ID_MESSAGE)
+      .max(MAX_EXTERNAL_ID, EXTERNAL_ID_MESSAGE),
+  },
+  bodyStrictOptions,
+);

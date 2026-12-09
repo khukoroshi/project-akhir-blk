@@ -5,4 +5,5 @@ export {
   getFeaturedAnime,
   getAnimeBatches,
   clearCacheForTests,
+  getCharacterById,
 } from "./anilist.client.mjs";

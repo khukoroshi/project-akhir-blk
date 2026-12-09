@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-08.
+> Terakhir diperbarui: 2026-12-09.
 
 ## 1. Konvensi Umum
 
@@ -49,7 +49,8 @@ Server membatasi jumlah request. Jika terlampaui: **429**, `body { "status": "er
 | `PUT /users/profile`                                                                                               | 30 / 15 menit  | user (sesi) | semua request ber-sesi dihitung                                                         |
 | `POST` / `DELETE /users/:username/follow`                                                                          | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung                              |
 | `PUT` / `DELETE /favorites/anime/:externalId`                                                                      | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
-| `GET /users/:username/favorites/anime`, `GET /users/:username/anime`                                               | 60 / 1 menit   | IP          | satu batas untuk keduanya; berlaku juga bagi pemanggil login                            |
+| `POST` / `DELETE /favorites/characters` (`DELETE .../:externalId`)                                                 | 60 / 15 menit  | user (sesi) | satu batas untuk keduanya; semua request ber-sesi dihitung; GET hanya kena batas global |
+| `GET /users/:username/favorites/anime`, `GET /users/:username/favorites/characters`, `GET /users/:username/anime`  | 60 / 1 menit   | IP          | satu batas untuk ketiganya; berlaku juga bagi pemanggil login                           |
 
 Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, password benar pun ditolak 429. Frontend sebaiknya menampilkan `message` dan jangan mengulang request sebelum `Retry-After` lewat.
 
@@ -204,6 +205,14 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Error:** 400 username tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan `GET /users/:username/anime`)
 - **Catatan:** profil publik: semua orang. Profil privat: hanya pemilik; anonim, pengguna lain, dan pengikut mendapat 403. Pemilik memakai `GET /favorites/anime` atau endpoint ini (hasil sama).
 
+#### `GET /users/:username/favorites/characters`
+
+- **Auth:** opsional (cookie valid mengenali pemilik; tanpa cookie atau cookie tidak valid = anonim)
+- **Param:** `username` string, trim, 3-50 karakter (ter-encode di URL)
+- **Sukses 200:** `results`, `limit` (selalu 20), `data: [FavoriteCharacter]`, terbaru dulu (bentuk `FavoriteCharacter` sama dengan `GET /favorites/characters`)
+- **Error:** 400 username tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan `GET /users/:username/favorites/anime` dan `GET /users/:username/anime`)
+- **Catatan:** aturan privasi sama dengan favorit anime: profil publik terlihat semua orang; profil privat hanya pemilik (anonim, pengguna lain, dan pengikut mendapat 403).
+
 #### `GET /users/:username/anime`
 
 - **Auth:** opsional
@@ -244,6 +253,41 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Sukses 200:** `data: { externalId, isFavorite: false }`
 - **Error:** 400 `externalId` tidak valid, 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (dibagi dengan PUT)
 - **Catatan:** idempotent: tetap 200 meski anime itu bukan favorit. Tidak pernah memanggil AniList.
+
+### Favorit Karakter (semua endpoint di bawah wajib auth)
+
+> Maksimum **20** karakter favorit per user. Kunci = `externalId` (ID karakter AniList). Metadata (nama, gambar) disimpan SERVER dari AniList ke katalog karakter bersama; klien hanya mengirim `externalId`. Favorit karakter independen dari favorit anime dan watchlist.
+> Bentuk objek `FavoriteCharacter`:
+> `{ externalId: number, name: { full: string, native: string|null }, image: { large: string }|null, favoritedAt: string (ISO 8601) }`
+
+#### `GET /favorites/characters`
+
+- **Auth:** ya
+- **Sukses 200:** `results`, `limit` (selalu 20), `data: [FavoriteCharacter]`, terbaru dulu.
+- **Error:** 401 belum login, 429 pembatas laju global
+- **Catatan:** data diambil dari katalog (bukan dari AniList saat itu juga).
+
+#### `POST /favorites/characters`
+
+- **Auth:** ya (CSRF wajib)
+- **Body** (strict, field lain ditolak 400 "Unknown field: ..."):
+
+| Field        | Tipe   | Wajib | Aturan Zod                                                         |
+| ------------ | ------ | ----- | ------------------------------------------------------------------ |
+| `externalId` | number | ya    | bilangan bulat positif, maks 2147483647 (teks seperti "5" ditolak) |
+
+- **Sukses 200:** `data: { externalId, isFavorite: true }`
+- **Error:** 400 body tidak valid, 401 belum login, 403 Invalid CSRF token, 404 "Character not found on AniList" (hanya bila karakter belum ada di katalog), 409 "You can have at most 20 favorite characters", 429 pembatas laju server (60 per 15 menit per user, dibagi dengan DELETE) atau AniList membatasi, 502 / 504 AniList gagal atau timeout (hanya bila karakter belum ada di katalog)
+- **Catatan:** idempotent, bukan toggle, selalu 200 (baru atau sudah favorit). Urutan: bila sudah favorit, langsung 200 (tanpa AniList). Bila belum dan sudah 20, 409 tanpa AniList. Lainnya: AniList dipanggil HANYA bila karakter belum ada di katalog; baris katalog yang sudah ada tidak disegarkan. Penghitungan akhir di dalam transaksi dengan kunci per user, jadi permintaan paralel tidak bisa melewati batas.
+
+#### `DELETE /favorites/characters/:externalId`
+
+- **Auth:** ya (CSRF wajib)
+- **Param:** `externalId` bilangan bulat positif, maks 2147483647 (selain itu 400)
+- **Body:** tidak ada
+- **Sukses 200:** `data: { externalId, isFavorite: false }`
+- **Error:** 400 `externalId` tidak valid, 401 belum login, 403 Invalid CSRF token, 429 pembatas laju (dibagi dengan POST)
+- **Catatan:** idempotent: tetap 200 meski karakter itu bukan favorit. Tidak pernah memanggil AniList. Baris katalog tidak dihapus.
 
 ### Katalog AniList (publik, tanpa auth)
 
@@ -350,3 +394,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-05: Profil (D6A): objek `Profile` bertambah `accent` (kunci aksen, "default" bila belum diatur). PUT /users/profile menerima `accent` opsional (bila tidak dikirim, nilai tersimpan tidak berubah). Endpoint baru GET /users/:username/favorites/anime dan GET /users/:username/anime (auth opsional, 403 "This profile is private" untuk profil privat bila pemanggil bukan pemilik, pembatas laju 60/menit per IP bersama). Kontrak lain tidak berubah.
 - 2026-12-07: PUT /users/profile: displayName maks 20 karakter (sebelumnya 100). Nilai lama yang lebih panjang tetap diterima bila tidak diubah, jadi perubahan lain (mis. accent) tidak gagal. Kontrak lain tidak berubah.
 - 2026-12-08: Katalog (D4B-1): `GET /catalog/anime/:id` kini mengirim juga `season`, `seasonYear`, `source`, `popularity`, `favourites`, `studios`, `externalLinks`, `trailer`, dan `coverImage.color` (sebelumnya tidak diminta ke AniList, sehingga sidebar Detail tampil "-"). Endpoint baru `GET /catalog/anime/:id/characters` (publik, `page`, `perPage` 1-25, pengisi suara Jepang, cache 5 menit, memakai pembatas katalog). Perbaikan dokumen: baris Error `GET /catalog/anime` dan `/featured`, titik ganda di Catatan. Kontrak lain tidak berubah.
+- 2026-12-09: Favorit karakter (F2A): GET /favorites/characters, POST /favorites/characters (body `{ externalId }`), DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20 favorit per user, 409 bila penuh, katalog karakter diisi server dari AniList hanya saat belum ada, pembatas laju 60/15 menit per user bersama untuk POST dan DELETE). Endpoint baru GET /users/:username/favorites/characters (auth opsional, privasi sama dengan favorit anime); pembatas laju `userLists` kini dibagi tiga endpoint. Kontrak lain tidak berubah.

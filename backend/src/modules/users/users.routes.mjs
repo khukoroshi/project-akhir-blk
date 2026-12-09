@@ -12,6 +12,7 @@ import {
   unfollowUserHandler,
   getUserFavoritesHandler,
   getUserAnimeListHandler,
+  getUserFavoriteCharactersHandler,
 } from "./users.controller.mjs";
 
 // Factory because the per-user limiter is injected from app.mjs.
@@ -33,13 +34,21 @@ export const createUsersRoutes = (limiters) => {
     getUserProfile,
   );
 
-  // Both routes share ONE limiter instance, so they count together (per IP).
+  // The three public list routes share ONE limiter instance (per IP).
   router.get(
     "/:username/favorites/anime",
     limiters.userLists,
     optionalAuth,
     validate(usernameParamSchema, "params"),
     getUserFavoritesHandler,
+  );
+
+  router.get(
+    "/:username/favorites/characters",
+    limiters.userLists,
+    optionalAuth,
+    validate(usernameParamSchema, "params"),
+    getUserFavoriteCharactersHandler,
   );
 
   router.get(
@@ -50,7 +59,7 @@ export const createUsersRoutes = (limiters) => {
     getUserAnimeListHandler,
   );
 
-  // Both routes share ONE limiter instance, so follow + unfollow count together.
+  // The three public list routes share ONE limiter instance (per IP).
   router.post(
     "/:username/follow",
     protect,

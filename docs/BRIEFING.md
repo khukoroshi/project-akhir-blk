@@ -27,9 +27,9 @@ AniSphere: pelacak anime dengan komunitas. Frontend React 19 + Vite + Tailwind 4
 
 ## Kondisi (2026-12-09)
 
-Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3.
-Berikutnya: F2 (karakter favorit), D6C, D7, D8, L3, lalu Phase 3.
-Migrasi terbaru: 008 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`).
+Selesai: Phase 0, refactor modules/, Phase 2 (profil, follow), desain D0 sampai D4, T1, L1, L2, W1 (migrasi 006), D5A sampai D5D, F1A (favorit anime backend, migrasi 007), F1B, D6A (migrasi 008), D6B-1, D6B-2, D6B-3, batas displayName 20, D4B-1, D4B-2, D4B-3, F2A.
+Berikutnya: F2B frontend, D6C, D7, D8, L3, lalu Phase 3.
+Migrasi terbaru: 009 (jalankan `pnpm migrate`, backup dulu, di kedua perangkat setelah `git pull`).
 Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah backup.
 
 ## Keputusan yang masih berlaku

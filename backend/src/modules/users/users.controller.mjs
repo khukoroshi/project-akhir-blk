@@ -5,6 +5,7 @@ import {
   unfollowUser,
   getUserFavorites,
   getUserAnimeList,
+  getUserFavoriteCharacters,
 } from "./users.service.mjs";
 
 export const getUserProfile = async (req, res) => {
@@ -40,4 +41,14 @@ export const getUserFavoritesHandler = async (req, res) => {
 export const getUserAnimeListHandler = async (req, res) => {
   const data = await getUserAnimeList(req.params.username.trim(), req.user?.id);
   res.status(200).json({ status: "success", results: data.length, data });
+};
+
+export const getUserFavoriteCharactersHandler = async (req, res) => {
+  const { data, limit } = await getUserFavoriteCharacters(
+    req.params.username.trim(),
+    req.user?.id,
+  );
+  res
+    .status(200)
+    .json({ status: "success", results: data.length, limit, data });
 };

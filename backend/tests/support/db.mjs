@@ -15,5 +15,7 @@ export const cleanDatabase = async () => {
   await db.query("DELETE FROM user_anime");
   await db.query("DELETE FROM anime_catalog");
   await db.query("DELETE FROM user_favorite_anime");
+  await db.query("DELETE FROM user_favorite_characters");
+  await db.query("DELETE FROM character_catalog");
   await db.query("DELETE FROM users");
 };
