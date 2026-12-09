@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3 selesai, D4B-1, D4B-2.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D4B-3, F2, D6C, D7, D8, L3
+- **Berikutnya:** D4B-3, F2, D6C, D7, D8, L3, Phase 3.
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -39,7 +39,7 @@
 - Desain: lihat DESIGN.md (tema terang/gelap/sistem ala GitHub, aksen global biru, aksen profil 5 pilihan + default, ponsel dulu dengan titik pisah 1024px). Perombakan hanya mengubah tampilan, bukan logika atau kontrak.
 - UI dan pesan API berbahasa Inggris; dokumen kerja Indonesia; judul anime selalu romaji (pesan server diterjemahkan di server, bukan dipetakan di klien).
 - Favorit: anime maks 10 per user (409 bila lewat); karakter favorit maks 20 (tugas terpisah nanti, tabel dan batas sendiri). Tabel user_favorite_anime, path /favorites/anime. Favorit dan anime list pengguna terlihat orang lain mengikuti profil publik/privat; detail di D6.
-- Karakter di Detail: endpoint terpisah GET /catalog/anime/:id/characters (page, perPage 1-25), 10 item di Detail, pengisi suara Jepang saja, id karakter AniList = kunci F2.
+- Karakter di Detail: endpoint terpisah GET /catalog/anime/:id/characters (page, perPage 1-25); 10 item di Detail, 24 per halaman di /anime/:id/characters (?page=); kartu menampilkan semua pengisi suara Jepang; id karakter AniList = kunci F2. Kerangka Detail dipakai bersama lewat AnimeDetailFrame.
 
 ## 4. Rencana Berikutnya
 
@@ -47,8 +47,8 @@ Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), 
 
 Urutan yang tersisa:
 
-1. D4B-3: modal trailer
-2. F2: karakter favorit (maks 20), setelah Characters di Detail punya data.
+1. D4B-3: modal trailer. Klik tombol Trailer membuka modal berisi video (embed YouTube/Dailymotion) yang bisa langsung ditonton, plus tombol "Watch on YouTube" ke tab baru. Membalik keputusan D4B-1 "trailer tanpa embed" dan sekaligus menyelesaikan masalah hover di ponsel. Relations di Detail (masih placeholder) dijadwalkan sebagai tugas kecil terpisah.
+2. F2: karakter favorit (maks 20), (Characters di Detail sudah berdata; ganti CharacterFavoriteButton placeholder).
 3. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
 4. D7: Login dan Register.
 5. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
