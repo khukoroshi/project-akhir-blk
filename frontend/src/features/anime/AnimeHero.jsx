@@ -15,7 +15,6 @@ import Badge from "../../components/common/Badge";
 import Button from "../../components/common/Button";
 import useAddToList from "../watchlist/useAddToList";
 import AnimeScoreCard from "./AnimeScoreCard";
-// import ComingSoonButton from "./ComingSoonButton";
 import FavoriteButton from "../favorites/FavoriteButton";
 
 const STATUS_TONES = {
@@ -198,10 +197,6 @@ function AnimeHero({ anime }) {
               </ul>
             )}
 
-            {/* <div className="flex flex-wrap justify-center gap-2 pt-1 md:justify-start">
-            {renderAddButton("watching", "+ Watchlist", "primary")}
-            {renderAddButton("plan to watch", "+ Plan to Watch", "secondary")}
-          </div> */}
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1 md:justify-start">
               {entry ? (
                 <>

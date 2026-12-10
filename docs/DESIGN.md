@@ -123,7 +123,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                            | selesai                                  |
 | D6B-2 | statistik dan distribusi skor                                                                | selesai                                  |
 | D6B-3 | favorit di profil (anime; karakter placeholder)                                              | selesai                                  |
-| F2    | Karakter favorit (maks 20)                                                                   | belum                                    |
+| F2    | Karakter favorit (maks 20): F2A backend, F2B frontend                                        | selesai                                  |
 | D7    | Login dan Register                                                                           | belum                                    |
 | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                         | belum                                    |
 | T1    | Judul romaji di server (skrip catalog:refresh)                                               | selesai                                  |
@@ -177,7 +177,7 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 
 - **Statistics (H2):** kartu "Anime stats" (bar status bertumpuk dekoratif, legenda dengan jumlah, tiga angka: Total entries, Episodes watched, Mean score) dan kartu "Last anime updates" (placeholder Coming soon). Dari xl dua kolom; di bawah xl bertumpuk. Lebar segmen bar = proporsional terhadap jumlah empat status; Total entries = `stats.total`.
 - **Score distribution (H2):** tabel skor 10 sampai 1 (bar, jumlah, persen), lalu Mean score dan Total scores, dan catatan bahwa skor desimal dihitung ke bagian bulatnya. Panjang bar relatif ke jumlah terbesar; persen = round(jumlah / total skor).
-- **Favorites (H2):** "Anime (n/limit)": satu tautan per item ke `/anime/<externalId>`, poster 48x72 (alt kosong, lazy, fallback "No image"), judul lewat getAnimeTitle (maks 2 baris), keterangan "<tipe> · <n> eps"; 1 kolom di ponsel, 2 kolom dari sm. "Characters": placeholder Coming soon (F2).
+- **Favorites (H2):** "Anime (n/limit)": satu tautan per item ke `/anime/<externalId>`, poster 48x72 (alt kosong, lazy, fallback "No image"), judul lewat getAnimeTitle (maks 2 baris), keterangan "<tipe> · <n> eps"; 1 kolom di ponsel, 2 kolom dari sm. "Characters (n/limit)": satu item per karakter (poster 48x72, alt kosong, lazy, fallback "No image", nama maks 2 baris, tanpa tautan), 1 kolom di ponsel, 2 kolom dari sm. Keadaan sama dengan kartu Anime (skeleton, kosong, error dengan Retry; 403 tanpa Retry). Profil privat milik orang lain: kartu tidak dirender dan tanpa request.
 
 ### Keadaan
 
@@ -191,7 +191,7 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Grid kartu: 1 kolom (ponsel), 2 kolom dari sm, tidak lebih (kolom utama sempit). 24 per halaman, `?page=` di URL (tidak valid = halaman 1 lewat replace); ganti halaman = entri riwayat baru, gulir ke bagian Characters, fokus ke H2.
 - Paginasi `CharactersPager` (fitur, bukan Pagination bersama): ponsel "Page N of M", dari sm nomor halaman dengan `aria-current`. Bila `meta.total` null: Previous/Next berdasarkan `hasNextPage`.
 - CharacterCard menampilkan SEMUA pengisi suara Jepang (bertumpuk, foto kecil, label "Japanese"). Di halaman penuh dengan prop `compactOnPhone`: di bawah sm hanya satu baris "Voice: nama" tanpa foto.
-- Tombol hati karakter (placeholder F2): lingkaran bg-canvas berisi hati; hover = hati terisi danger; klik = tetap merah (state lokal, belum disimpan).
+- Tombol hati karakter (F2B, nyata): lingkaran bg-canvas berisi hati; hover = hati terisi danger; favorit = merah terisi, aria-pressed, label "Add/Remove <nama> to/from favorites". Tersimpan ke server lewat CharacterFavoritesProvider (satu state untuk Detail dan halaman ini). Tamu diarahkan ke /login. Pesan error tampil sebagai balon fixed dekat tombol (kartu memakai overflow-hidden) dan diumumkan lewat aria-live.
 
 ### 14. Modal trailer (D4B-3)
 

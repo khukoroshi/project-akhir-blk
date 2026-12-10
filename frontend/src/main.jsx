@@ -6,13 +6,16 @@ import WatchlistProvider from "./features/watchlist/WatchlistProvider";
 import "./utils/theme";
 import "./assets/styles/index.css";
 import FavoritesProvider from "./features/favorites/FavoritesProvider";
+import CharacterFavoritesProvider from "./features/favorites/CharacterFavoritesProvider";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <AuthProvider>
       <WatchlistProvider>
         <FavoritesProvider>
-          <App />
+          <CharacterFavoritesProvider>
+            + <App />+{" "}
+          </CharacterFavoritesProvider>
         </FavoritesProvider>
       </WatchlistProvider>
     </AuthProvider>

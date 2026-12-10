@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** F2B frontend, D6C, D7, D8, L3, Phase 3
+- **Berikutnya:** D6C, D7, D8, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -45,17 +45,16 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B.
 
 Urutan yang tersisa:
 
-1. F2B: frontend karakter favorit: hati di kartu karakter (ganti CharacterFavoriteButton placeholder) dan kartu Characters di profil (ganti ComingSoonListCard).
-2. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
-3. D7: Login dan Register.
-4. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-5. L3: pesan 500 generik di produksi.
-6. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-7. Relations di Detail (tugas kecil, belum dijadwalkan).
+1. D6C: halaman list publik read-only (GET /users/:username/anime), dan ?limit= di backend untuk "Last anime updates".
+2. D7: Login dan Register.
+3. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+4. L3: pesan 500 generik di produksi.
+5. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+6. Relations di Detail (tugas kecil, belum dijadwalkan).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -63,7 +62,7 @@ Urutan yang tersisa:
 - Dua perangkat (Windows dan Linux): setelah `git pull` jalankan `pnpm install` bila perlu dan `pnpm migrate` (backup dulu). Migrasi terbaru: 009. `.env`, `.env.test`, dan isi database per perangkat; wajib ada CORS_ORIGINS, COOKIE_SECURE, COOKIE_SAMESITE.
 - Skrip sekali pakai `pnpm catalog:refresh` (T1): jalankan `--dry-run` lalu sungguhan di tiap perangkat (backup dulu). Setelah itu skrip, fungsi refreshCatalog dan getAnimeBatches, serta tesnya boleh dihapus.
 - Sebelum produksi: COOKIE_SECURE=true, HTTPS, CORS_ORIGINS produksi, frontend dan backend satu domain induk, NODE_ENV=production, TRUST_PROXY sesuai jumlah proxy, pembatas laju di memori (Redis bila multi-instance), dan L3 (500 generik); bila memasang CSP, izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (i.ytimg.com)
-- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder. ComingSoonButton.jsx kemungkinan tidak dipakai lagi; hapus bila git grep -n ComingSoonButton -- frontend/src tidak menemukan pemakai. CharacterFavoriteButton.jsx adalah placeholder dan F2B.
+- Detail: sidebar, Characters (10 item), dan Trailer sudah berdata (D4B-1); Relations masih placeholder.
 - Frontend belum punya test runner (UI diuji manual). Pratinjau /design belum memuat komponen baru D5A dan FavoriteButton. Menutup modal edit tidak meminta konfirmasi perubahan yang belum disimpan (D8).
 - Daftar lengkap utang teknis dan riwayat: `docs/PROGRESS-DETAIL.md`.
 - MyList (D5B): tombol aksi tabel hanya muncul saat hover atau fokus, di tablet landscape perlu ketuk poster dulu; tinjau di D8.
@@ -89,16 +88,9 @@ Urutan yang tersisa:
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
-- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer)
+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters).
 - Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi); Profil: batas displayName 20 (di service, bukan Zod).
 
-- **2026-12-08** — D4B-2 (halaman All characters)
-  - Selesai: rute /anime/:id/characters dengan paginasi 24 per halaman (?page=), semua pengisi suara Jepang di kartu, tautan "All characters" di Detail (hanya bila hasNextPage). Kerangka Detail dipakai bersama lewat AnimeDetailFrame. Hati karakter diubah jadi hati putih, hover merah, klik tetap merah (state lokal).
-  - File diubah: frontend/src/App.jsx, frontend/src/pages/AnimeDetail.jsx, frontend/src/features/anime/{useAnimeCharacters.js, CharacterCard.jsx, CharacterFavoriteButton.jsx, AnimeCharacters.jsx}, docs/DESIGN.md
-  - File baru: frontend/src/pages/AnimeCharactersPage.jsx, frontend/src/features/anime/{AnimeDetailFrame.jsx, AllCharactersSection.jsx, CharactersPager.jsx}
-  - Keputusan baru: Pagination bersama tidak dipakai (tanpa "of N" dan aria-current); CharactersPager di folder fitur. Grid maks 2 kolom. Di ponsel, halaman penuh memakai prop compactOnPhone: satu baris "Voice: nama", tanpa foto. Di bawah lg urutan DOM: karakter dulu, Information di bawah. ID tidak valid = NotFound; 404 anime = error Detail. Tooltip "Coming soon" di hati karakter dihapus; status merah hanya di memori sampai F2. Tanpa perubahan backend, API.md, migrasi, atau library.
-  - Utang/ditunda: tombol Back di kerangka memakai navigate(-1), jadi setelah ganti halaman Back kembali ke halaman karakter sebelumnya (bukan ke Detail; tautan "Back to details" tersedia). Skeleton loading awal masih bentuk Detail (Synopsis) di halaman ini. document.title belum memuat kata "Characters". Skeleton karakter 24 kotak berukuran tetap h-20, tinggi kartu asli bisa lebih besar bila pengisi suara banyak. Hati karakter masih placeholder (F2). Tautan H2 "Characters" dan "All characters" di Detail menuju tujuan yang sama (sesuai permintaan).
-  - Berikutnya: D4B-3 (modal trailer), F2 (karakter favorit, maks 20; ganti CharacterFavoriteButton), D6C, D7, D8, L3. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-09** — D4B-3 (modal trailer di Detail)
   - Selesai: tombol Trailer kini membuka Modal bersama berisi iframe embed 16:9 (YouTube via youtube-nocookie.com, Dailymotion via dailymotion.com), tanpa autoplay; iframe hanya dibuat saat modal terbuka. Footer: "Watch on YouTube/Dailymotion" (tab baru) dan teks bantu di bawah video. Fokus kembali ke tombol saat ditutup. Thumbnail hover dipertahankan. Berlaku di Detail dan /anime/:id/characters (lewat AnimeHero). Membalik keputusan D4B-1 "trailer tanpa embed".
   - File diubah: frontend/src/features/anime/{TrailerButton.jsx, AnimeHero.jsx}, docs/DESIGN.md
@@ -114,3 +106,11 @@ Urutan yang tersisa:
   - Keputusan baru: POST selalu 200 (baru atau duplikat), respons daftar memakai results dan limit (20) di level atas seperti F1A. Katalog karakter disimpan dengan kunci unik external_id (ID AniList) dan hanya menyimpan name.full, name.native, image.large. Nama: full, lalu native, lalu "Unknown". Metadata katalog tidak pernah disegarkan (di luar lingkup). GET publik berbagi limiter userLists dengan dua endpoint daftar profil lain. Variabel env opsional baru: RATE_LIMIT_FAVORITE_CHARACTER_MAX dan RATE_LIMIT_FAVORITE_CHARACTER_WINDOW_MIN (default 60 per 15 menit). Tes body: externalId teks seperti "5" ditolak (wajib number).
   - Utang: model dan service favorit karakter menduplikasi pola favorit anime (addWithLimit, cek batas); bisa disatukan jadi pembuat generik bila ada jenis favorit ketiga. Baris katalog karakter tidak pernah diperbarui (nama atau gambar lama bisa basi). Karakter hanya bisa difavoritkan lewat ID, belum ada pengecekan bahwa karakter berasal dari anime tertentu.
   - Berikutnya: F2B (hati di kartu karakter, kartu Characters di profil; ganti CharacterFavoriteButton placeholder), D6C, D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-10** — F2B (karakter favorit, frontend)
+  - Selesai: provider terpisah untuk karakter favorit (dimuat sekali per user.id, kosong saat logout, tanpa request saat anonim, pending per karakter, anti klik ganda). CharacterFavoriteButton kini nyata: aria-pressed, label "Add/Remove <nama> to/from favorites", tamu ke /login dengan state.from, error 409/404/429/502/504/jaringan/403 ditampilkan; sinkron antara Detail dan All characters. Profil: kartu "Characters (n/20)" menggantikan placeholder (skeleton, kosong untuk pemilik dan pengunjung, error dengan Retry kecuali 403, 429 memakai pesan server); profil privat milik orang lain tanpa kartu dan tanpa request.
+  - File diubah: frontend/src/main.jsx, frontend/src/features/anime/{CharacterFavoriteButton,CharacterCard,AnimeHero}.jsx, frontend/src/features/profile/{profileApi.js,ProfileFavorites.jsx}, frontend/src/pages/Profile.jsx, docs/DESIGN.md
+  - File baru: frontend/src/features/favorites/{CharacterFavoritesContext.js,CharacterFavoritesProvider.jsx,useCharacterFavorites.js}, frontend/src/features/profile/{useProfileCharacterFavorites.js,FavoriteCharacterItem.jsx,FavoriteCharactersCard.jsx}
+  - File dihapus: tidak ada. Kode berkomentar di AnimeHero.jsx (import ComingSoonButton dan blok tombol add lama) dibuang.
+  - Keputusan baru: FavoritesProvider (anime) tidak diubah; karakter punya provider sendiri (bentuk data dan batas berbeda, error muat terpisah). State berubah hanya setelah server sukses (tanpa update optimistis), jadi gagal = hati tetap seperti semula. Pesan error hati karakter berupa balon position:fixed (kartu overflow-hidden) plus region aria-live. Bookmark: git grep tidak menemukan apa pun (sudah hilang). ComingSoonButton.jsx DIPERTAHANKAN karena dipakai ProfileActions.jsx (tombol "Anime list", sampai D6C).
+  - Utang: pola run/pending/inFlight terduplikasi di FavoritesProvider dan CharacterFavoritesProvider (satukan bila ada jenis ketiga). FavoriteSkeleton/FavoriteError (anime) dan CharactersSkeleton/CharactersError duplikat, begitu juga toFavoritesError di dua hook profil (satukan di D8). Profil memuat ulang daftar karakter hanya saat dibuka (tidak ikut berubah bila hati diubah di tab lain). Balon pesan fixed tidak mengikuti scroll (hilang sendiri setelah 6 detik). Karakter tanpa tautan (halaman karakter di luar lingkup). Baris katalog karakter tidak disegarkan (utang F2A).
+  - Berikutnya: D6C, D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.

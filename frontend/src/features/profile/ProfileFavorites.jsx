@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Button from "../../components/common/Button";
 import Card from "../../components/common/Card";
 import Skeleton from "../../components/common/Skeleton";
-import ComingSoonListCard from "./ComingSoonListCard";
+import FavoriteCharactersCard from "./FavoriteCharactersCard";
 import FavoriteAnimeItem from "./FavoriteAnimeItem";
 
 const SKELETON_COUNT = 4;
@@ -95,7 +95,7 @@ function FavoriteAnimeBody({ favorites, isSelf }) {
   );
 }
 
-function ProfileFavorites({ favorites, isSelf }) {
+function ProfileFavorites({ favorites, characterFavorites, isSelf }) {
   const showCount = !favorites.loading && !favorites.error;
   const animeHeading = showCount
     ? `Anime (${favorites.items.length}/${favorites.limit})`
@@ -119,9 +119,9 @@ function ProfileFavorites({ favorites, isSelf }) {
           <FavoriteAnimeBody favorites={favorites} isSelf={isSelf} />
         </Card>
 
-        <ComingSoonListCard
-          headingId="favorite-characters-heading"
-          title="Characters"
+        <FavoriteCharactersCard
+          favorites={characterFavorites}
+          isSelf={isSelf}
         />
       </div>
     </section>

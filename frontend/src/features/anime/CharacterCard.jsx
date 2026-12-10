@@ -41,7 +41,7 @@ function CharacterCard({ character, compactOnPhone = false }) {
     <li className="flex min-h-20 overflow-hidden rounded-md border border-border bg-canvas">
       <div className="relative w-14 shrink-0">
         <Portrait src={character.image?.large} />
-        <CharacterFavoriteButton name={name} />
+        <CharacterFavoriteButton externalId={character.id} name={name} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1 p-2">

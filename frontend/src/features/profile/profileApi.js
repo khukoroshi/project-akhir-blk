@@ -47,3 +47,16 @@ export async function getProfileFavoriteAnime(username, { signal } = {}) {
     limit: Number.isFinite(body.limit) ? body.limit : 10,
   };
 }
+
+export async function getProfileFavoriteCharacters(username, { signal } = {}) {
+  const response = await api.get(
+    `/users/${encodeURIComponent(username)}/favorites/characters`,
+    { signal },
+  );
+  const body = response.data;
+
+  return {
+    items: Array.isArray(body.data) ? body.data : [],
+    limit: Number.isFinite(body.limit) ? body.limit : 20,
+  };
+}

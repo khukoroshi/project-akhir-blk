@@ -18,6 +18,7 @@ import {
 } from "../features/profile/ProfileStatus";
 import useProfileFavorites from "../features/profile/useProfileFavorites";
 import ProfileFavorites from "../features/profile/ProfileFavorites";
+import useProfileCharacterFavorites from "../features/profile/useProfileCharacterFavorites";
 
 function Profile() {
   const { username } = useParams();
@@ -34,6 +35,10 @@ function Profile() {
   const canShowFavorites =
     Boolean(profile) && (profile.isSelf || !profile.isPrivate);
   const favorites = useProfileFavorites(username, canShowFavorites);
+  const characterFavorites = useProfileCharacterFavorites(
+    username,
+    canShowFavorites,
+  );
 
   // Browser tab title, restored when the page closes.
   useEffect(() => {
@@ -75,7 +80,11 @@ function Profile() {
           <div className="space-y-8">
             <ProfileStats stats={profile.stats} isSelf={profile.isSelf} />
             {canShowFavorites && (
-              <ProfileFavorites favorites={favorites} isSelf={profile.isSelf} />
+              <ProfileFavorites
+                favorites={favorites}
+                characterFavorites={characterFavorites}
+                isSelf={profile.isSelf}
+              />
             )}
           </div>
         ) : (
