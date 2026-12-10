@@ -219,7 +219,7 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - **Param:** sama seperti di atas
 - **Sukses 200:** `results`, `data: [PublicAnime]`, baris terbaru dulu (urutan sama dengan `GET /anime`), tanpa paginasi.
   `PublicAnime`: `{ externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, status: "watching"|"completed"|"dropped"|"plan to watch", episodesWatched: number, score: number|null, tier: "S"|"A"|"B"|"C"|"D"|null, rewatches: number, addedAt: string (ISO 8601) }`
-- **Error:** sama seperti `GET /users/:username/favorites/anime`
+- **Error:** dibagi dengan dua endpoint daftar profil lain
 - **Catatan:** TIDAK memuat catatan pribadi, `anim_id`, `us_id`, atau email. Aturan privasi sama dengan `stats` pada `Profile`. Bentuknya baru (camelCase), berbeda dari objek `Anime` milik sendiri.
 
 ### Favorit Anime (semua endpoint di bawah wajib auth)

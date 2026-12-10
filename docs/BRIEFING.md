@@ -34,7 +34,7 @@ Pengingat: DROP manual `animes_legacy` pada atau setelah 2026-12-16, setelah bac
 
 ## Keputusan yang masih berlaku
 
-- Favorit: kunci = externalId (AniList). Anime maks 10 per user (409 bila penuh); karakter maks 20 (F2, /favorites/characters; butuh penyimpanan metadata karakter, karakter maks 20 (/favorites/characters; katalog karakter bersama diisi server dari AniList; backend F2A selesai, frontend F2B). Favorit dan anime list pengguna terlihat orang lain hanya bila profil publik; profil privat hanya untuk pemilik (follow tidak memberi akses; 403 untuk non-pemilik).
+- Favorit: kunci = externalId (AniList). Anime maks 10 per user (409 bila penuh); karakter maks 20 (/favorites/characters; katalog karakter bersama diisi server dari AniList; F2A dan F2B selesai). Favorit dan anime list pengguna terlihat orang lain hanya bila profil publik; profil privat hanya untuk pemilik (follow tidak memberi akses; 403 untuk non-pemilik).
 - Profil: tata letak tiga tingkat; satu banner di DOM; aksen lewat data-accent hanya di halaman profil (kunci: default, violet, teal, orange, pink, green); banner placeholder gradien (gambar di Phase 3); displayName 1-20 karakter.
 - Menunggu: Relations di Detail (belum dijadwalkan); "Last anime updates" dan tombol Anime List pengunjung (D6C, butuh ?limit= dan halaman list publik). Dilewati: Days watched, Rewatched, Std Dev, lokasi, website, achievements.
 - MyList, Detail, dan Profil yang sudah selesai tercatat di PROGRESS-DETAIL dan DESIGN.md; tidak diulang di sini.
