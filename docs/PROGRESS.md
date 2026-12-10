@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D6C-1 (BE), D6C (FE), D7, D8, L3, Phase 3
+- **Berikutnya:** D6C (FE), D7, D8, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -46,17 +46,16 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1.
 
 Urutan yang tersisa:
 
-1. D6C-1 (backend kecil): ?limit= pada GET /users/:username/anime dan memastikan datanya cukup.
-2. D6C-2 (frontend): kartu "Last anime updates", halaman list publik read-only, dan tombol "Anime list" pengunjung (ganti ComingSoonButton).
-3. D7: Login dan Register.
-4. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-5. L3: pesan 500 generik di produksi.
-6. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-7. Relations di Detail (tugas kecil, belum dijadwalkan).
+1. D6C-2 (frontend): kartu "Last anime updates", halaman list publik read-only, dan tombol "Anime list" pengunjung (ganti ComingSoonButton).
+2. D7: Login dan Register.
+3. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+4. L3: pesan 500 generik di produksi.
+5. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+6. Relations di Detail (tugas kecil, belum dijadwalkan).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -90,17 +89,9 @@ Urutan yang tersisa:
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
-- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters).
+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail).
 - Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi); Profil: batas displayName 20 (di service, bukan Zod).
 
-- **2026-12-09** — D4B-3 (modal trailer di Detail)
-  - Selesai: tombol Trailer kini membuka Modal bersama berisi iframe embed 16:9 (YouTube via youtube-nocookie.com, Dailymotion via dailymotion.com), tanpa autoplay; iframe hanya dibuat saat modal terbuka. Footer: "Watch on YouTube/Dailymotion" (tab baru) dan teks bantu di bawah video. Fokus kembali ke tombol saat ditutup. Thumbnail hover dipertahankan. Berlaku di Detail dan /anime/:id/characters (lewat AnimeHero). Membalik keputusan D4B-1 "trailer tanpa embed".
-  - File diubah: frontend/src/features/anime/{TrailerButton.jsx, AnimeHero.jsx}, docs/DESIGN.md
-  - File baru: frontend/src/features/anime/trailerSource.js
-  - Keputusan baru: validasi site dan id dipindah ke trailerSource.js (getTrailerSource); TrailerButton menerima site, videoId, thumbnail, title (bukan url dan siteLabel). API Modal tidak diubah. Tanpa atribut sandbox pada iframe (tidak bisa diuji; opsi tercatat di bawah). Tombol sumber memakai LINK_BUTTON_SECONDARY (utang "kelas manual TrailerButton" dari D4B-1 selesai).
-  - Utang: getTrailer di utils/animeLabels.js masih mengembalikan url dan siteLabel yang kini tidak dipakai (sederhanakan di D8). Coba sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" setelah embed terverifikasi. Embed bisa diblokir pemilik video dan tidak terdeteksi (hanya ada teks bantu). Thumbnail hover tetap tidak muncul di ponsel (sentuh langsung membuka modal). Modal di ponsel berupa lembar bawah, bukan layar penuh.
-  - Pengingat "Sebelum produksi": index.html dan vite.config.js tidak punya Content-Security-Policy (sudah diperiksa 2026-12-09), jadi embed tidak terblokir saat ini. Jika nanti memasang CSP (header di server produksi, bukan di Vite), izinkan frame-src https://www.youtube-nocookie.com https://www.dailymotion.com dan img-src untuk host thumbnail trailer (AniList mengirim thumbnail dari i.ytimg.com untuk YouTube).
-  - Berikutnya: F2 (karakter favorit, maks 20), D6C, D7, D8, L3, tugas kecil Relations di Detail. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-09** — F2A (karakter favorit, backend)
   - Selesai: migrasi 009 (character_catalog dan user_favorite_characters). getCharacterById di integrations/anilist (query Character(id), cache 5 menit, 404 jadi "Character not found on AniList", 429/502/504 sama seperti detail anime). ensureCharacterEntry di modules/anime (AniList dipanggil hanya bila karakter belum ada di katalog; tanpa penyegaran). Endpoint GET, POST /favorites/characters dan DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20, 409 bila penuh, transaksi dengan kunci per user). GET /users/:username/favorites/characters (privasi sama dengan favorit anime). Limiter baru favoriteCharacter (60/15 menit per user, bersama untuk POST dan DELETE). Tes favorite-characters.test.mjs lolos.
   - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format,index}.mjs, backend/src/modules/anime/index.mjs, backend/src/modules/favorites/{favorites.controller,favorites.routes,favorites.validator,index}.mjs, backend/src/modules/users/{users.service,users.controller,users.routes}.mjs, backend/src/config/{env,rateLimit}.mjs, backend/tests/support/{db,anilist}.mjs, API.md, PRD bagian 5
@@ -116,3 +107,10 @@ Urutan yang tersisa:
   - Keputusan baru: FavoritesProvider (anime) tidak diubah; karakter punya provider sendiri (bentuk data dan batas berbeda, error muat terpisah). State berubah hanya setelah server sukses (tanpa update optimistis), jadi gagal = hati tetap seperti semula. Pesan error hati karakter berupa balon position:fixed (kartu overflow-hidden) plus region aria-live. Bookmark: git grep tidak menemukan apa pun (sudah hilang). ComingSoonButton.jsx DIPERTAHANKAN karena dipakai ProfileActions.jsx (tombol "Anime list", sampai D6C).
   - Utang: pola run/pending/inFlight terduplikasi di FavoritesProvider dan CharacterFavoritesProvider (satukan bila ada jenis ketiga). FavoriteSkeleton/FavoriteError (anime) dan CharactersSkeleton/CharactersError duplikat, begitu juga toFavoritesError di dua hook profil (satukan di D8). Profil memuat ulang daftar karakter hanya saat dibuka (tidak ikut berubah bila hati diubah di tab lain). Balon pesan fixed tidak mengikuti scroll (hilang sendiri setelah 6 detik). Karakter tanpa tautan (halaman karakter di luar lingkup). Baris katalog karakter tidak disegarkan (utang F2A).
   - Berikutnya: D6C, D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-10** — D6C-1 (backend: ?limit= pada daftar anime publik)
+  - Selesai: GET /users/:username/anime menerima ?limit= (1-50, 400 "Limit must be a whole number from 1 to 50" untuk 0, 51, negatif, desimal, kosong, teks, atau diulang). Dengan limit: urutan terakhir diperbarui dulu (updated_at DESC, id DESC) dan respons menambah total (jumlah semua entri). Tanpa limit: urutan id DESC dan bentuk respons sama seperti sebelumnya. Semua item menambah updatedAt (ISO 8601). Tanpa migrasi: user_anime.updated_at sudah ada sejak migrasi 001 (ON UPDATE CURRENT_TIMESTAMP).
+  - File diubah: backend/src/modules/users/{users.validator,users.routes,users.controller,users.service}.mjs, backend/src/modules/watchlist/{watchlist.service,watchlist.model}.mjs, backend/tests/profile-lists.test.mjs, API.md
+  - File baru: -
+  - Keputusan baru: urutan "terakhir diperbarui" hanya berlaku saat limit ada, supaya kontrak lama aman; total hanya ada saat limit ada. Query limit tidak strict (parameter asing tetap diabaikan). listAnimeByUser sekarang mengembalikan { data, total }. LIMIT ditulis langsung ke SQL setelah dipastikan bilangan bulat 1-50.
+  - Utang: baris lama dari migrasi 001 punya updated_at = waktu migrasi (sama semua), jadi "terakhir diperbarui" untuk data lama jatuh ke urutan id sampai diubah pengguna. Dengan limit ada satu query COUNT tambahan. updated_at berubah hanya bila nilai kolom benar-benar berubah.
+  - Berikutnya: D6C-2 (kartu "Last anime updates", halaman list publik read-only, tombol "Anime list" pengunjung; sidebar laci bisa memakai ?limit=3 yang sama, tugas FE terpisah), D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.

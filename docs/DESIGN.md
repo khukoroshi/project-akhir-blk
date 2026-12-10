@@ -123,7 +123,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                                                       | selesai                                  |
 | D6B-2 | statistik dan distribusi skor                                                                                           | selesai                                  |
 | D6B-3 | favorit di profil (anime; karakter placeholder)                                                                         | selesai                                  |
-| D6C-1 | ?limit= pada GET /users/:username/anime dan memastikan datanya cukup.                                                   | belum                                    |
+| D6C-1 | ?limit= pada GET /users/:username/anime dan memastikan datanya cukup.                                                   | selesai                                  |
 | D6C-2 | kartu "Last anime updates", halaman list publik read-only, dan tombol "Anime list" pengunjung (ganti ComingSoonButton). | belum                                    |
 | F2    | Karakter favorit (maks 20): F2A backend, F2B frontend                                                                   | selesai                                  |
 | D7    | Login dan Register                                                                                                      | belum                                    |

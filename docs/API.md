@@ -3,7 +3,7 @@
 > Kontrak API antara frontend dan backend. Satu-satunya sumber kebenaran untuk endpoint.
 > Tugas frontend cukup membaca file ini, tidak perlu membaca kode backend (dan sebaliknya).
 > **Aturan:** setiap menambah atau mengubah endpoint, perbarui file ini di tugas yang sama.
-> Terakhir diperbarui: 2026-12-09.
+> Terakhir diperbarui: 2026-12-10.
 
 ## 1. Konvensi Umum
 
@@ -216,11 +216,11 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 #### `GET /users/:username/anime`
 
 - **Auth:** opsional
-- **Param:** sama seperti di atas
-- **Sukses 200:** `results`, `data: [PublicAnime]`, baris terbaru dulu (urutan sama dengan `GET /anime`), tanpa paginasi.
-  `PublicAnime`: `{ externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, status: "watching"|"completed"|"dropped"|"plan to watch", episodesWatched: number, score: number|null, tier: "S"|"A"|"B"|"C"|"D"|null, rewatches: number, addedAt: string (ISO 8601) }`
+- **Param:** `username` seperti di atas. Query opsional: `limit` (bilangan bulat 1-50, string angka murni; 0, 51, negatif, desimal, kosong, teks, atau diulang = 400 "Limit must be a whole number from 1 to 50"). Parameter lain diabaikan.
+- **Sukses 200:** tanpa `limit`: `results`, `data: [PublicAnime]`, baris terbaru ditambahkan dulu (urutan sama dengan `GET /anime`), seluruh entri. Dengan `limit`: `results` (jumlah yang dikembalikan), `total` (jumlah SEMUA entri pengguna itu), `data` maks `limit` item, diurutkan terakhir DIPERBARUI dulu (`updatedAt DESC`, seri: baris terbaru ditambahkan dulu).
+  `PublicAnime`: `{ externalId, title (romaji), imgUrl, type, totalEpisodes, status, episodesWatched, score, tier, rewatches, addedAt: string (ISO 8601), updatedAt: string (ISO 8601) }`
 - **Error:** dibagi dengan dua endpoint daftar profil lain
-- **Catatan:** TIDAK memuat catatan pribadi, `anim_id`, `us_id`, atau email. Aturan privasi sama dengan `stats` pada `Profile`. Bentuknya baru (camelCase), berbeda dari objek `Anime` milik sendiri.
+- **Catatan:** `updatedAt` = waktu terakhir baris watchlist berubah (status, episode, skor, tier, catatan, rewatches). Menyimpan tanpa mengubah nilai tidak menggesernya. Baris lama dari migrasi 001 memakai waktu migrasi sebagai `updatedAt` sampai diubah. `total` hanya ada bila `limit` dikirim. Selain itu aturan privasi, error, dan batas laju tidak berubah; permintaan ber-`limit` dihitung di batas yang sama.
 
 ### Favorit Anime (semua endpoint di bawah wajib auth)
 
@@ -395,3 +395,4 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 - 2026-12-07: PUT /users/profile: displayName maks 20 karakter (sebelumnya 100). Nilai lama yang lebih panjang tetap diterima bila tidak diubah, jadi perubahan lain (mis. accent) tidak gagal. Kontrak lain tidak berubah.
 - 2026-12-08: Katalog (D4B-1): `GET /catalog/anime/:id` kini mengirim juga `season`, `seasonYear`, `source`, `popularity`, `favourites`, `studios`, `externalLinks`, `trailer`, dan `coverImage.color` (sebelumnya tidak diminta ke AniList, sehingga sidebar Detail tampil "-"). Endpoint baru `GET /catalog/anime/:id/characters` (publik, `page`, `perPage` 1-25, pengisi suara Jepang, cache 5 menit, memakai pembatas katalog). Perbaikan dokumen: baris Error `GET /catalog/anime` dan `/featured`, titik ganda di Catatan. Kontrak lain tidak berubah.
 - 2026-12-09: Favorit karakter (F2A): GET /favorites/characters, POST /favorites/characters (body `{ externalId }`), DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20 favorit per user, 409 bila penuh, katalog karakter diisi server dari AniList hanya saat belum ada, pembatas laju 60/15 menit per user bersama untuk POST dan DELETE). Endpoint baru GET /users/:username/favorites/characters (auth opsional, privasi sama dengan favorit anime); pembatas laju `userLists` kini dibagi tiga endpoint. Kontrak lain tidak berubah.
+- 2026-12-10: Profil (D6C-1): `GET /users/:username/anime` menerima `limit` opsional (1-50, 400 bila tidak valid); dengan `limit`, urutan = terakhir diperbarui dulu dan respons menambah `total`. Semua item menambah `updatedAt` (ISO 8601). Respons tanpa `limit` tidak berubah selain field `updatedAt`.
