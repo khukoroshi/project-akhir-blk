@@ -39,8 +39,22 @@ export const getUserFavoritesHandler = async (req, res) => {
 };
 
 export const getUserAnimeListHandler = async (req, res) => {
-  const data = await getUserAnimeList(req.params.username.trim(), req.user?.id);
-  res.status(200).json({ status: "success", results: data.length, data });
+  // The route already validated limit (1-50). The query is not overwritten
+  // by validate(), so it is still a string here. Absent = full list.
+  const limit =
+    req.query.limit === undefined ? undefined : Number(req.query.limit);
+  const { data, total } = await getUserAnimeList(
+    req.params.username.trim(),
+    req.user?.id,
+    { limit },
+  );
+  res.status(200).json({
+    status: "success",
+    results: data.length,
+    // `total` only exists when limit is sent, so the old response is unchanged.
+    ...(limit !== undefined && { total }),
+    data,
+  });
 };
 
 export const getUserFavoriteCharactersHandler = async (req, res) => {

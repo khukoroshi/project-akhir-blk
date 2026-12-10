@@ -117,9 +117,9 @@ export const getUserFavorites = async (username, viewerId) => {
   return { data, limit: MAX_FAVORITE_ANIME };
 };
 
-export const getUserAnimeList = async (username, viewerId) => {
+export const getUserAnimeList = async (username, viewerId, { limit } = {}) => {
   const row = await findViewableProfile(username, viewerId);
-  return listAnimeByUser(row.us_id);
+  return listAnimeByUser(row.us_id, { limit }); // returns { data, total }
 };
 
 export const getUserFavoriteCharacters = async (username, viewerId) => {

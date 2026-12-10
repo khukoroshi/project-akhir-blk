@@ -157,18 +157,34 @@ const Anime = {
 
   // Public view of someone's list. Never selects notes, ua.id, or user_id.
   // Same order as the owner's own list (newest row first).
-  getPublicListByUser: async (usId) => {
+  // Public view of someone's list. Never selects notes, ua.id, or user_id.
+  // No limit: newest row first (ua.id DESC), same as the owner's own list.
+  // With limit: most recently updated first, ties broken by id DESC.
+  getPublicListByUser: async (usId, { limit } = {}) => {
+    const hasLimit = limit !== undefined;
+    if (hasLimit && !(Number.isInteger(limit) && limit >= 1 && limit <= 50)) {
+      throw new Error("getPublicListByUser: limit must be an integer 1-50");
+    }
+    const order = hasLimit ? "ua.updated_at DESC, ua.id DESC" : "ua.id DESC";
+    // limit is a validated integer, so it is safe to inline (placeholders in
+    // LIMIT are unreliable with execute()).
     const [rows] = await db.execute(
       `SELECT c.external_id, c.title, c.cover_image, c.anim_type,
               c.total_episodes, ua.status, ua.episodes_watched, ua.score,
-              ua.tier, ua.rewatches, ua.created_at
+              ua.tier, ua.rewatches, ua.created_at, ua.updated_at
        FROM user_anime ua
        JOIN anime_catalog c ON c.id = ua.anime_id
        WHERE ua.user_id = ?
-       ORDER BY ua.id DESC`,
+       ORDER BY ${order}${hasLimit ? ` LIMIT ${limit}` : ""}`,
       [usId],
     );
-    return rows;
+    if (!hasLimit) return { rows, total: rows.length };
+
+    const [[countRow]] = await db.execute(
+      "SELECT COUNT(*) AS total FROM user_anime WHERE user_id = ?",
+      [usId],
+    );
+    return { rows, total: Number(countRow.total) };
   },
 
   // Hapus anime dari watchlist

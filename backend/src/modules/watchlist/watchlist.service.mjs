@@ -37,9 +37,10 @@ export const getUserStats = async (userId) => {
 
 // Public shape (camelCase). No notes, anim_id, us_id, or email.
 // The caller (users module) decides WHO may see this; privacy is not checked here.
-export const listAnimeByUser = async (userId) => {
-  const rows = await Anime.getPublicListByUser(userId);
-  return rows.map((row) => ({
+// Returns { data, total }. total = all entries of the user, not data.length.
+export const listAnimeByUser = async (userId, { limit } = {}) => {
+  const { rows, total } = await Anime.getPublicListByUser(userId, { limit });
+  const data = rows.map((row) => ({
     externalId: row.external_id,
     title: row.title,
     imgUrl: row.cover_image ?? null,
@@ -51,5 +52,7 @@ export const listAnimeByUser = async (userId) => {
     tier: row.tier ?? null,
     rewatches: row.rewatches,
     addedAt: new Date(row.created_at).toISOString(),
+    updatedAt: new Date(row.updated_at).toISOString(),
   }));
+  return { data, total };
 };

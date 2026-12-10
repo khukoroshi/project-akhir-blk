@@ -19,6 +19,18 @@ export const usernameParamSchema = z.object({
     .max(50, "Username must be at most 50 characters"),
 });
 
+const LIMIT_MESSAGE = "Limit must be a whole number from 1 to 50";
+
+// Not strict on purpose: unknown query parameters stay ignored, as before.
+// A repeated ?limit=1&limit=2 arrives as an array and fails the string check.
+export const userAnimeQuerySchema = z.object({
+  limit: z
+    .string({ error: LIMIT_MESSAGE })
+    .regex(/^\d{1,3}$/, LIMIT_MESSAGE)
+    .refine((v) => Number(v) >= 1 && Number(v) <= 50, LIMIT_MESSAGE)
+    .optional(),
+});
+
 // Full update: all three fields must be sent. avatarUrl/bannerUrl are rejected
 // by strict mode until uploads exist (Phase 3).
 export const updateProfileSchema = z.strictObject(

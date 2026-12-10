@@ -86,6 +86,20 @@ const seedListItem = async (userId, item = {}) => {
   return catalog.externalId;
 };
 
+// Sets updated_at relative to NOW (minutes) or to a fixed literal (for ties).
+const setUpdatedAt = (userId, externalId, when) =>
+  db.query(
+    `UPDATE user_anime ua JOIN anime_catalog c ON c.id = ua.anime_id
+     SET ua.updated_at = ${
+       typeof when === "number" ? "DATE_SUB(NOW(), INTERVAL ? MINUTE)" : "?"
+     }
+     WHERE ua.user_id = ? AND c.external_id = ?`,
+    [when, userId, externalId],
+  );
+
+const limitUrl = (value, username = "otaku") =>
+  `${animeUrl(username)}?limit=${value}`;
+
 describe.each([
   ["GET /users/:username/favorites/anime", favoritesUrl, seedFavorite],
   ["GET /users/:username/anime", animeUrl, (id) => seedListItem(id)],
@@ -231,6 +245,7 @@ describe("GET /users/:username/anime: isi", () => {
       "title",
       "totalEpisodes",
       "type",
+      "updatedAt",
     ]);
     expect(item).toMatchObject({
       title: "Frieren",
@@ -277,6 +292,156 @@ describe("GET /users/:username/anime: isi", () => {
   });
 });
 
+describe("GET /users/:username/anime: updatedAt dan ?limit=", () => {
+  it("tanpa limit: tanpa field total, urutan id DESC, updatedAt ISO", async () => {
+    const o = await owner();
+    const a = await seedListItem(o.user.id, { title: "A" });
+    await seedListItem(o.user.id, { title: "B" });
+    await seedListItem(o.user.id, { title: "C" });
+    await setUpdatedAt(o.user.id, a, 1); // A paling baru diperbarui
+
+    const res = await get(animeUrl("otaku"));
+
+    expect(Object.keys(res.body).sort()).toEqual(["data", "results", "status"]);
+    expect(res.body.data.map((i) => i.title)).toEqual(["C", "B", "A"]);
+    for (const item of res.body.data) {
+      expect(new Date(item.updatedAt).toISOString()).toBe(item.updatedAt);
+    }
+  });
+
+  it("dengan limit: terakhir diperbarui dulu, results = jumlah dikembalikan, total = semua", async () => {
+    const o = await owner();
+    const a = await seedListItem(o.user.id, { title: "A" });
+    const b = await seedListItem(o.user.id, { title: "B" });
+    const c = await seedListItem(o.user.id, { title: "C" });
+    const d = await seedListItem(o.user.id, { title: "D" });
+    await setUpdatedAt(o.user.id, a, 1);
+    await setUpdatedAt(o.user.id, b, 40);
+    await setUpdatedAt(o.user.id, c, 20);
+    await setUpdatedAt(o.user.id, d, 30);
+
+    const res = await get(limitUrl(2));
+
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual([
+      "data",
+      "results",
+      "status",
+      "total",
+    ]);
+    expect(res.body.results).toBe(2);
+    expect(res.body.total).toBe(4);
+    expect(res.body.data.map((i) => i.title)).toEqual(["A", "C"]);
+  });
+
+  it("limit lebih besar dari jumlah entri: semua entri, total sama", async () => {
+    const o = await owner();
+    await seedListItem(o.user.id);
+    await seedListItem(o.user.id);
+
+    const res = await get(limitUrl(50));
+
+    expect(res.status).toBe(200);
+    expect(res.body.results).toBe(2);
+    expect(res.body.total).toBe(2);
+  });
+
+  it("limit pada daftar kosong: results 0, total 0, data []", async () => {
+    await owner();
+    const res = await get(limitUrl(5));
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ results: 0, total: 0, data: [] });
+  });
+
+  it("updated_at sama: urutan jatuh ke id DESC", async () => {
+    const o = await owner();
+    for (const title of ["A", "B", "C"]) {
+      const id = await seedListItem(o.user.id, { title });
+      await setUpdatedAt(o.user.id, id, "2026-01-01 00:00:00");
+    }
+
+    const res = await get(limitUrl(3));
+
+    expect(res.body.data.map((i) => i.title)).toEqual(["C", "B", "A"]);
+  });
+
+  it("mengubah item lewat PUT memindahkannya ke urutan teratas", async () => {
+    const o = await owner();
+    const lama = await seedListItem(o.user.id, { title: "Lama" });
+    const baru = await seedListItem(o.user.id, { title: "Baru" });
+    await setUpdatedAt(o.user.id, lama, 60);
+    await setUpdatedAt(o.user.id, baru, 30);
+    expect((await get(limitUrl(1))).body.data[0].title).toBe("Baru");
+
+    const own = await withSession(api().get("/api/anime"), o.token);
+    const target = own.body.data.find((i) => i.external_id === lama);
+    const put = await withSession(
+      api().put(`/api/anime/${target.anim_id}`),
+      o.token,
+    ).send({
+      eps: 3,
+      status: "watching",
+      tier: null,
+      score: null,
+      notes: null,
+    });
+    expect(put.status).toBe(200);
+
+    expect((await get(limitUrl(1))).body.data[0].title).toBe("Lama");
+  });
+
+  it.each([["0"], ["51"], ["-1"], ["abc"], ["1.5"], [""], ["1e1"], ["%205"]])(
+    "400: limit tidak valid (%j)",
+    async (value) => {
+      const o = await owner();
+      await seedListItem(o.user.id);
+      const res = await get(`${animeUrl("otaku")}?limit=${value}`);
+      expectError(res, 400);
+      expect(res.body.message).toBe(
+        "Limit must be a whole number from 1 to 50",
+      );
+    },
+  );
+
+  it("400: limit diulang (?limit=1&limit=2)", async () => {
+    await owner();
+    expectError(await get(`${animeUrl("otaku")}?limit=1&limit=2`), 400);
+  });
+
+  it("parameter asing diabaikan seperti sebelumnya", async () => {
+    const o = await owner();
+    await seedListItem(o.user.id);
+    const res = await get(`${animeUrl("otaku")}?foo=bar`);
+    expect(res.status).toBe(200);
+    expect(res.body.results).toBe(1);
+    expect(res.body.total).toBeUndefined();
+  });
+
+  it("profil privat + limit: 403 non-pemilik, 200 pemilik dengan total", async () => {
+    const o = await owner();
+    const v = await visitor();
+    await seedListItem(o.user.id);
+    await seedListItem(o.user.id);
+    await setPrivate(o.token);
+
+    for (const token of [undefined, v.token]) {
+      const res = await get(limitUrl(1), token);
+      expectError(res, 403);
+      expect(res.body.message).toBe(PRIVATE_MESSAGE);
+    }
+    const own = await get(limitUrl(1), o.token);
+    expect(own.status).toBe(200);
+    expect(own.body.results).toBe(1);
+    expect(own.body.total).toBe(2);
+  });
+
+  it("404: pengguna tidak ada, dengan limit", async () => {
+    const res = await get(limitUrl(3, "tidakada"));
+    expectError(res, 404);
+    expect(res.body.message).toBe("User not found");
+  });
+});
+
 describe("daftar profil publik: pembatas laju", () => {
   // A fresh app has its own limiter memory, so state never leaks between tests.
   const limitedApp = () =>
@@ -303,5 +468,13 @@ describe("daftar profil publik: pembatas laju", () => {
     expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(0);
 
     expectError(await get(animeUrl("otaku"), undefined, app), 429);
+  });
+
+  it("429 juga berlaku bagi permintaan dengan ?limit=", async () => {
+    const app = limitedApp();
+    await owner();
+    expect((await get(limitUrl(3), undefined, app)).status).toBe(200);
+    expect((await get(limitUrl(3), undefined, app)).status).toBe(200);
+    expectError(await get(limitUrl(3), undefined, app), 429);
   });
 });

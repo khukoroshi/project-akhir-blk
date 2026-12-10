@@ -4,6 +4,7 @@ import { validate } from "../../middlewares/validate.middleware.mjs"; // sesuaik
 import {
   updateProfileSchema,
   usernameParamSchema,
+  userAnimeQuerySchema,
 } from "./users.validator.mjs";
 import {
   getUserProfile,
@@ -56,9 +57,9 @@ export const createUsersRoutes = (limiters) => {
     limiters.userLists,
     optionalAuth,
     validate(usernameParamSchema, "params"),
+    validate(userAnimeQuerySchema, "query"),
     getUserAnimeListHandler,
   );
-
   // The three public list routes share ONE limiter instance (per IP).
   router.post(
     "/:username/follow",
