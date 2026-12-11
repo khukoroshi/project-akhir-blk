@@ -217,9 +217,10 @@ Di login, batas dicek sebelum validasi dan pengecekan password: jika terkunci, p
 
 - **Auth:** opsional
 - **Param:** `username` seperti di atas. Query opsional: `limit` (bilangan bulat 1-50, string angka murni; 0, 51, negatif, desimal, kosong, teks, atau diulang = 400 "Limit must be a whole number from 1 to 50"). Parameter lain diabaikan.
-- **Sukses 200:** tanpa `limit`: `results`, `data: [PublicAnime]`, baris terbaru ditambahkan dulu (urutan sama dengan `GET /anime`), seluruh entri. Dengan `limit`: `results` (jumlah yang dikembalikan), `total` (jumlah SEMUA entri pengguna itu), `data` maks `limit` item, diurutkan terakhir DIPERBARUI dulu (`updatedAt DESC`, seri: baris terbaru ditambahkan dulu).
+- **Sukses 200:** tanpa `limit`: `results`, `data: [PublicAnime]`, updatedAt:
+  PublicAnime: { externalId: number, title: string (romaji), imgUrl: string|null, type: "TV"|"Movie"|"OVA"|"ONA"|"Special"|"TV Short"|"Music", totalEpisodes: number, status: "watching"|"completed"|"dropped"|"plan to watch", episodesWatched: number, score: number|null, tier: "S"|"A"|"B"|"C"|"D"|null, rewatches: number, addedAt: string (ISO 8601), updatedAt: string (ISO 8601) }, baris terbaru ditambahkan dulu (urutan sama dengan `GET /anime`), seluruh entri. Dengan `limit`: `results` (jumlah yang dikembalikan), `total` (jumlah SEMUA entri pengguna itu), `data` maks `limit` item, diurutkan terakhir DIPERBARUI dulu (`updatedAt DESC`, seri: baris terbaru ditambahkan dulu).
   `PublicAnime`: `{ externalId, title (romaji), imgUrl, type, totalEpisodes, status, episodesWatched, score, tier, rewatches, addedAt: string (ISO 8601), updatedAt: string (ISO 8601) }`
-- **Error:** dibagi dengan dua endpoint daftar profil lain
+- **Error:** 400 username atau `\limit` tidak valid, 403 "This profile is private", 404 "User not found", 429 pembatas laju (60 per menit per IP, dibagi dengan dua endpoint daftar profil lain)
 - **Catatan:** `updatedAt` = waktu terakhir baris watchlist berubah (status, episode, skor, tier, catatan, rewatches). Menyimpan tanpa mengubah nilai tidak menggesernya. Baris lama dari migrasi 001 memakai waktu migrasi sebagai `updatedAt` sampai diubah. `total` hanya ada bila `limit` dikirim. Selain itu aturan privasi, error, dan batas laju tidak berubah; permintaan ber-`limit` dihitung di batas yang sama.
 
 ### Favorit Anime (semua endpoint di bawah wajib auth)
