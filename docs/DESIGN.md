@@ -102,35 +102,36 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 
 ## 9. Status chat desain
 
-| Chat  | Isi                                                                                                                     | Status                                   |
-| ----- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| D0    | DESIGN.md                                                                                                               | selesai                                  |
-| D1    | Fondasi: tema, token, komponen dasar, ikon                                                                              | selesai                                  |
-| D2    | Kerangka: header, navigasi ponsel, footer, wadah halaman                                                                | selesai                                  |
-| D3    | Home dan katalog                                                                                                        | selesai (D3A sampai D3D)                 |
-| D4    | Detail anime                                                                                                            | selesai                                  |
-| W1    | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                                                       | selesai                                  |
-| D5A   | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus                            | selesai                                  |
-| D5B   | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel                                         | selesai                                  |
-| D5C   | Currently Watching: kartu diperkaya, 2 kolom di laptop                                                                  | selesai                                  |
-| D5D   | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                                                    | selesai                                  |
-| D4B-1 | Detail: sidebar berdata, Characters (10 item), Trailer                                                                  | selesai                                  |
-| D4B-2 | halaman All characters                                                                                                  | selesai                                  |
-| D4B-3 | modal trailer                                                                                                           | selesai                                  |
-| F1A   | backend favorit anime                                                                                                   | selesai                                  |
-| F1B   | hati berfungsi di Detail dan modal edit                                                                                 | selesai                                  |
-| D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                                             | selesai                                  |
-| D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                                                       | selesai                                  |
-| D6B-2 | statistik dan distribusi skor                                                                                           | selesai                                  |
-| D6B-3 | favorit di profil (anime; karakter placeholder)                                                                         | selesai                                  |
-| D6C-1 | ?limit= pada GET /users/:username/anime dan memastikan datanya cukup.                                                   | selesai                                  |
-| D6C-2 | kartu "Last anime updates", halaman list publik read-only, dan tombol "Anime list" pengunjung (ganti ComingSoonButton). | belum                                    |
-| F2    | Karakter favorit (maks 20): F2A backend, F2B frontend                                                                   | selesai                                  |
-| D7    | Login dan Register                                                                                                      | belum                                    |
-| D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                                                    | belum                                    |
-| T1    | Judul romaji di server (skrip catalog:refresh)                                                                          | selesai                                  |
-| L1    | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat                                                   | selesai (kerangka; MainLayout menyusul). |
-| L2    | Terjemahan pesan server ke bahasa Inggris                                                                               | selesai                                  |
+| Chat  | Isi                                                                                                 | Status                                   |
+| ----- | --------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| D0    | DESIGN.md                                                                                           | selesai                                  |
+| D1    | Fondasi: tema, token, komponen dasar, ikon                                                          | selesai                                  |
+| D2    | Kerangka: header, navigasi ponsel, footer, wadah halaman                                            | selesai                                  |
+| D3    | Home dan katalog                                                                                    | selesai (D3A sampai D3D)                 |
+| D4    | Detail anime                                                                                        | selesai                                  |
+| W1    | Backend: Total Rewatches (migrasi, model, validator, tes, API.md)                                   | selesai                                  |
+| D5A   | Modal diperluas, modal edit baru (termasuk Rewatches dan hati placeholder), konfirmasi hapus        | selesai                                  |
+| D5B   | MyList: tabel gabungan, select status, urut lewat header, kartu baris di ponsel                     | selesai                                  |
+| D5C   | Currently Watching: kartu diperkaya, 2 kolom di laptop                                              | selesai                                  |
+| D5D   | WatchlistProvider, "In your list" di Detail, ikon hati (placeholder)                                | selesai                                  |
+| D4B-1 | Detail: sidebar berdata, Characters (10 item), Trailer                                              | selesai                                  |
+| D4B-2 | halaman All characters                                                                              | selesai                                  |
+| D4B-3 | modal trailer                                                                                       | selesai                                  |
+| F1A   | backend favorit anime                                                                               | selesai                                  |
+| F1B   | hati berfungsi di Detail dan modal edit                                                             | selesai                                  |
+| D6A   | Backend profil: aksen (migrasi 008), favorit dan list publik sesuai privasi                         | selesai                                  |
+| D6B-1 | kerangka, aksen, status, terjemahan, picker aksen                                                   | selesai                                  |
+| D6B-2 | statistik dan distribusi skor                                                                       | selesai                                  |
+| D6B-3 | favorit di profil (anime; karakter placeholder)                                                     | selesai                                  |
+| D6C-1 | ?limit= pada GET /users/:username/anime dan memastikan datanya cukup.                               | selesai                                  |
+| D6C-2 | halaman list publik read-only (/u/:username/list) dan tombol "Anime list" (ganti ComingSoonButton). | selesai                                  |
+| D6C-3 | kartu "Last anime updates" (5 entri, ?limit=5) di profil, ganti ComingSoonListCard.                 | belum                                    |
+| F2    | Karakter favorit (maks 20): F2A backend, F2B frontend                                               | selesai                                  |
+| D7    | Login dan Register                                                                                  | belum                                    |
+| D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                                | belum                                    |
+| T1    | Judul romaji di server (skrip catalog:refresh)                                                      | selesai                                  |
+| L1    | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat                               | selesai (kerangka; MainLayout menyusul). |
+| L2    | Terjemahan pesan server ke bahasa Inggris                                                           | selesai                                  |
 
 ## 10. Halaman Home (D3)
 
@@ -173,7 +174,7 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 
 ### Aksi
 
-- Pemilik: "Edit profile". Pengunjung: Follow. "Anime List": pemilik menaut ke My List; pengunjung melihat ComingSoonButton (halaman list publik: D6C).
+- Pemilik: "Edit profile". Pengunjung: Follow. "Anime List": pemilik menaut ke /myList; pengunjung ke /u/:username/list.
 
 ### Konten utama
 
@@ -201,3 +202,10 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Isi: bingkai `aspect-video` berisi iframe embed (youtube-nocookie.com atau dailymotion.com), tanpa autoplay. Iframe hanya ada saat modal terbuka; menutup modal menghentikan video.
 - Footer: tombol "Watch on YouTube/Dailymotion" (tab baru). Di bawah video: "If the video doesn't play, open it on <sumber>."
 - Fokus kembali ke tombol Trailer saat modal ditutup. Di ponsel Modal tampil sebagai lembar bawah dengan margin px-4 di sekitar video.
+
+## 15. Halaman list publik (D6C-2)
+
+- Rute publik `/u/:username/list`, bisa dibuka siapa saja termasuk pemilik (read-only, tanpa edit/hapus/tambah/catatan/pencarian). Tautan "Back to profile" di atas H1 "<displayName>'s anime list".
+- Tab status (All + 4 status, jumlah di label; role="tablist", panah/Home/End) dan urut memakai parameter URL yang sama dengan MyList (?status, ?sort, ?dir lewat useMyListView). Dari lg: tabel (PublicListTable); di bawah lg: kartu poster (PublicListCard) dan select "Sort by".
+- Data lewat GET /users/:username/anime tanpa limit; PublicAnime diubah ke bentuk anim\_\* oleh publicAnimeAdapter. Judul = `title` dari server (sudah romaji).
+- State: skeleton, 429 (pesan server) dan error umum dengan Retry, 403 tanpa Retry, kosong "No anime in this list yet.". Profil privat milik orang lain: panel privat tanpa request.

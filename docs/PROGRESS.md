@@ -2,13 +2,13 @@
 
 > Baca di awal setiap chat. Berisi kondisi sekarang, keputusan, rencana, dan pengingat penting.
 > Struktur kode, database, utang teknis lengkap, dan riwayat penuh ada di `docs/PROGRESS-DETAIL.md` (repo saja; lampirkan ke chat hanya bila tugasnya membutuhkan).
-> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-10.
+> Dokumen lain: `API.md` (kontrak API), `DESIGN.md` (desain), PRD (target). Ringkas ini diperbarui 2026-12-11.
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D6C-2, D7, D8, L3, Phase 3
+- **Berikutnya:** D6C-3, D7, D8, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -47,11 +47,11 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2.
 
 Urutan yang tersisa:
 
-1. D6C-2 (frontend): kartu "Last anime updates", halaman list publik read-only, dan tombol "Anime list" pengunjung (ganti ComingSoonButton).
+1. D6C-3: kartu "Last anime updates" (5 entri, ?limit=5) di profil, ganti ComingSoonListCard.
 2. D7: Login dan Register.
 3. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
 4. L3: pesan 500 generik di produksi.
@@ -92,15 +92,8 @@ Urutan yang tersisa:
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
 - Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail).
-- Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi); Profil: batas displayName 20 (di service, bukan Zod).
+- Favorit dan profil (backend): F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik). Favorit (frontend): F1B (hati berfungsi); Profil: batas displayName 20 (di service, bukan Zod), F2A (karakter favorit, backend).
 
-- **2026-12-09** — F2A (karakter favorit, backend)
-  - Selesai: migrasi 009 (character_catalog dan user_favorite_characters). getCharacterById di integrations/anilist (query Character(id), cache 5 menit, 404 jadi "Character not found on AniList", 429/502/504 sama seperti detail anime). ensureCharacterEntry di modules/anime (AniList dipanggil hanya bila karakter belum ada di katalog; tanpa penyegaran). Endpoint GET, POST /favorites/characters dan DELETE /favorites/characters/:externalId (auth + CSRF, idempotent, maks 20, 409 bila penuh, transaksi dengan kunci per user). GET /users/:username/favorites/characters (privasi sama dengan favorit anime). Limiter baru favoriteCharacter (60/15 menit per user, bersama untuk POST dan DELETE). Tes favorite-characters.test.mjs lolos.
-  - File diubah: backend/src/integrations/anilist/{anilist.client,anilist.format,index}.mjs, backend/src/modules/anime/index.mjs, backend/src/modules/favorites/{favorites.controller,favorites.routes,favorites.validator,index}.mjs, backend/src/modules/users/{users.service,users.controller,users.routes}.mjs, backend/src/config/{env,rateLimit}.mjs, backend/tests/support/{db,anilist}.mjs, API.md, PRD bagian 5
-  - File baru: backend/src/db/migrations/009_create_character_catalog_and_favorite_characters.sql, backend/src/modules/anime/character.catalog.service.mjs, backend/src/modules/favorites/{favorites.characters.model,favorites.characters.service}.mjs, backend/tests/favorite-characters.test.mjs
-  - Keputusan baru: POST selalu 200 (baru atau duplikat), respons daftar memakai results dan limit (20) di level atas seperti F1A. Katalog karakter disimpan dengan kunci unik external_id (ID AniList) dan hanya menyimpan name.full, name.native, image.large. Nama: full, lalu native, lalu "Unknown". Metadata katalog tidak pernah disegarkan (di luar lingkup). GET publik berbagi limiter userLists dengan dua endpoint daftar profil lain. Variabel env opsional baru: RATE_LIMIT_FAVORITE_CHARACTER_MAX dan RATE_LIMIT_FAVORITE_CHARACTER_WINDOW_MIN (default 60 per 15 menit). Tes body: externalId teks seperti "5" ditolak (wajib number).
-  - Utang: model dan service favorit karakter menduplikasi pola favorit anime (addWithLimit, cek batas); bisa disatukan jadi pembuat generik bila ada jenis favorit ketiga. Baris katalog karakter tidak pernah diperbarui (nama atau gambar lama bisa basi). Karakter hanya bisa difavoritkan lewat ID, belum ada pengecekan bahwa karakter berasal dari anime tertentu.
-  - Berikutnya: F2B (hati di kartu karakter, kartu Characters di profil; ganti CharacterFavoriteButton placeholder), D6C, D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-10** — F2B (karakter favorit, frontend)
   - Selesai: provider terpisah untuk karakter favorit (dimuat sekali per user.id, kosong saat logout, tanpa request saat anonim, pending per karakter, anti klik ganda). CharacterFavoriteButton kini nyata: aria-pressed, label "Add/Remove <nama> to/from favorites", tamu ke /login dengan state.from, error 409/404/429/502/504/jaringan/403 ditampilkan; sinkron antara Detail dan All characters. Profil: kartu "Characters (n/20)" menggantikan placeholder (skeleton, kosong untuk pemilik dan pengunjung, error dengan Retry kecuali 403, 429 memakai pesan server); profil privat milik orang lain tanpa kartu dan tanpa request.
   - File diubah: frontend/src/main.jsx, frontend/src/features/anime/{CharacterFavoriteButton,CharacterCard,AnimeHero}.jsx, frontend/src/features/profile/{profileApi.js,ProfileFavorites.jsx}, frontend/src/pages/Profile.jsx, docs/DESIGN.md
@@ -116,3 +109,11 @@ Urutan yang tersisa:
   - Keputusan baru: urutan "terakhir diperbarui" hanya berlaku saat limit ada, supaya kontrak lama aman; total hanya ada saat limit ada. Query limit tidak strict (parameter asing tetap diabaikan). listAnimeByUser sekarang mengembalikan { data, total }. LIMIT ditulis langsung ke SQL setelah dipastikan bilangan bulat 1-50.
   - Utang: baris lama dari migrasi 001 punya updated_at = waktu migrasi (sama semua), jadi "terakhir diperbarui" untuk data lama jatuh ke urutan id sampai diubah pengguna. Dengan limit ada satu query COUNT tambahan. updated_at berubah hanya bila nilai kolom benar-benar berubah.
   - Berikutnya: D6C-2 (kartu "Last anime updates", halaman list publik read-only, tombol "Anime list" pengunjung; sidebar laci bisa memakai ?limit=3 yang sama, tugas FE terpisah), D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-11** — D6C-2 (frontend: halaman list publik dan tombol "Anime list")
+  - Selesai: halaman read-only /u/:username/list (rute publik): H1 "<nama>'s anime list", tautan "Back to profile", tab status (role="tablist", panah/Home/End, jumlah per status), urut lewat header (lg ke atas) atau select "Sort by" (di bawah lg), tabel dan kartu poster tanpa kontrol edit/hapus/catatan. State: skeleton, 429 (pesan server) dan error umum dengan Retry, 403 tanpa Retry, kosong "No anime in this list yet.". Profil privat milik orang lain: panel privat tanpa request. Tombol "Anime List" di ProfileActions kini tautan nyata (pemilik ke /myList, lainnya ke halaman publik).
+  - File diubah: frontend/src/App.jsx, frontend/src/features/profile/{profileApi.js,ProfileActions.jsx}, frontend/src/features/watchlist/MyListTable.jsx (hanya `export` pada SortHeader), docs/DESIGN.md
+  - File baru: frontend/src/pages/ProfileAnimeList.jsx, frontend/src/features/profile/{useProfileAnimeList.js,publicAnimeAdapter.js,PublicListTabs.jsx,PublicListTable.jsx,PublicListCard.jsx}
+  - File dihapus: features/anime/ComingSoonButton.jsx (hanya bila git grep bersih; ComingSoonListCard.jsx dipertahankan sampai D6C-3)
+  - Keputusan baru: PublicAnime diadaptasi ke bentuk anim\_\* di lapisan data (publicAnimeAdapter) agar sortAnime, Progress, dan statusFilters dipakai ulang tanpa mengubah MyList; anim_personal_notes selalu null. Judul memakai `title` dari server apa adanya (sudah romaji), bukan getAnimeTitle (yang menerima objek). useMyListView dipakai ulang (?status, ?sort, ?dir, replace). useProfileAnimeList menerima opsi { limit } agar kartu D6C-3 memakai hook yang sama. Tanpa perubahan backend, API.md, atau library.
+  - Utang: PublicListTable/PublicListCard menduplikasi sebagian MyListTable/MyListCardRow (tanpa aksi); satukan di D8 bila perlu. Skeleton/error list menduplikasi pola kartu favorit (D8). Halaman memuat seluruh entri tanpa paginasi (sesuai kontrak). Data lama migrasi 001 punya updatedAt sama (bukan bug).
+  - Berikutnya: D6C-3 (kartu "Last anime updates": 5 entri lewat useProfileAnimeList(..., { limit: 5 }), tautan "View all" bila total > 5, ganti ComingSoonListCard di ProfileStats, lalu hapus ComingSoonListCard.jsx), D7, D8, L3, Relations. Sidebar laci ?limit=3 tetap tugas FE terpisah. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.

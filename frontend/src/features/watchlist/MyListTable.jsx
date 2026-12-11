@@ -13,7 +13,7 @@ import { formatIsoDate } from "../../utils/formatDate";
 import { IconAction, Poster, Progress } from "./MyListParts";
 import { SORT_OPTIONS } from "./sortAnime";
 
-function SortHeader({
+export function SortHeader({
   label,
   column,
   sort,

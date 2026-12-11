@@ -60,3 +60,18 @@ export async function getProfileFavoriteCharacters(username, { signal } = {}) {
     limit: Number.isFinite(body.limit) ? body.limit : 20,
   };
 }
+
+// limit omitted: all entries (newest added first). limit 1-50: latest updated first + total.
+export async function getProfileAnimeList(username, { signal, limit } = {}) {
+  const response = await api.get(
+    `/users/${encodeURIComponent(username)}/anime`,
+    { signal, params: limit ? { limit } : undefined },
+  );
+  const body = response.data;
+  const items = Array.isArray(body.data) ? body.data : [];
+
+  return {
+    items,
+    total: Number.isFinite(body.total) ? body.total : items.length,
+  };
+}

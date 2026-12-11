@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { ListVideo } from "../../components/common/icons";
 import { LINK_BUTTON_SECONDARY } from "../../components/common/linkButtonClasses";
 import cx from "../../utils/cx";
-import ComingSoonButton from "../anime/ComingSoonButton";
 import FollowButton from "./FollowButton";
 
 // Phone: two buttons side by side. Tablet: stacked in the free right column.
@@ -22,20 +21,17 @@ function ProfileActions({ profile, onProfileChange }) {
         <FollowButton profile={profile} onChange={onProfileChange} />
       )}
 
-      {profile.isSelf ? (
-        <Link
-          to="/myList"
-          className={cx(LINK_BUTTON_SECONDARY, "w-full gap-2")}
-        >
-          <ListVideo size={18} aria-hidden="true" />
-          Anime List
-        </Link>
-      ) : (
-        <ComingSoonButton label="Anime list" variant="secondary">
-          <ListVideo size={18} aria-hidden="true" />
-          Anime List
-        </ComingSoonButton>
-      )}
+      <Link
+        to={
+          profile.isSelf
+            ? "/myList"
+            : `/u/${encodeURIComponent(profile.username)}/list`
+        }
+        className={cx(LINK_BUTTON_SECONDARY, "w-full gap-2")}
+      >
+        <ListVideo size={18} aria-hidden="true" />
+        Anime List
+      </Link>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import RegisterForm from "./components/features/aunt/RegisterForm";
 
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import Profile from "./pages/Profile";
+import ProfileAnimeList from "./pages/ProfileAnimeList";
 import ProfileEdit from "./pages/ProfileEdit";
 
 // Dev-only: removed from the production build (import.meta.env.DEV is false there).
@@ -30,6 +31,7 @@ function App() {
         <Route path="/anime/:id" element={<AnimeDetail />} />
         <Route path="/anime/:id/characters" element={<AnimeCharactersPage />} />
         <Route path="/u/:username" element={<Profile />} />
+        <Route path="/u/:username/list" element={<ProfileAnimeList />} />
 
         <Route path="/login" element={<LoginForm />} />
         <Route path="/register" element={<RegisterForm />} />
