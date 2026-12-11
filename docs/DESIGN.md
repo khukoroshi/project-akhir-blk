@@ -125,7 +125,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6B-3 | favorit di profil (anime; karakter placeholder)                                                     | selesai                                  |
 | D6C-1 | ?limit= pada GET /users/:username/anime dan memastikan datanya cukup.                               | selesai                                  |
 | D6C-2 | halaman list publik read-only (/u/:username/list) dan tombol "Anime list" (ganti ComingSoonButton). | selesai                                  |
-| D6C-3 | kartu "Last anime updates" (5 entri, ?limit=5) di profil, ganti ComingSoonListCard.                 | belum                                    |
+| D6C-3 | kartu "Last anime updates" (5 entri, ?limit=5) di profil, ganti ComingSoonListCard.                 | selesai                                  |
 | F2    | Karakter favorit (maks 20): F2A backend, F2B frontend                                               | selesai                                  |
 | D7    | Login dan Register                                                                                  | belum                                    |
 | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                                | belum                                    |
@@ -178,7 +178,7 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 
 ### Konten utama
 
-- **Statistics (H2):** kartu "Anime stats" (bar status bertumpuk dekoratif, legenda dengan jumlah, tiga angka: Total entries, Episodes watched, Mean score) dan kartu "Last anime updates" (placeholder Coming soon). Dari xl dua kolom; di bawah xl bertumpuk. Lebar segmen bar = proporsional terhadap jumlah empat status; Total entries = `stats.total`.
+- **Statistics (H2):** kartu "Anime stats" (bar status bertumpuk dekoratif, legenda dengan jumlah, tiga angka: Total entries, Episodes watched, Mean score) dan kartu "Last anime updates" (D6C-3): 5 entri terakhir diperbarui lewat GET /users/:username/anime?limit=5. Satu kolom, tiap item satu tautan ke /anime/<externalId> (poster 48x72, judul 1 baris, label status berwarna, "n/total eps" ("?" bila total 0), "Score: x" bila ada, "Updated <tanggal>"). "View all" ke /u/:username/list hanya bila total > 5. Skeleton, kosong (pemilik: tautan "Browse anime"), error dengan Retry (403 tanpa Retry). Profil privat milik orang lain: kartu tidak dirender dan tanpa request. Di xl kedua kartu statistik sama tinggi. Dari xl dua kolom; di bawah xl bertumpuk. Lebar segmen bar = proporsional terhadap jumlah empat status; Total entries = `stats.total`.
 - **Score distribution (H2):** tabel skor 10 sampai 1 (bar, jumlah, persen), lalu Mean score dan Total scores, dan catatan bahwa skor desimal dihitung ke bagian bulatnya. Panjang bar relatif ke jumlah terbesar; persen = round(jumlah / total skor).
 - **Favorites (H2):** "Anime (n/limit)": satu tautan per item ke `/anime/<externalId>`, poster 48x72 (alt kosong, lazy, fallback "No image"), judul lewat getAnimeTitle (maks 2 baris), keterangan "<tipe> · <n> eps"; 1 kolom di ponsel, 2 kolom dari sm. "Characters (n/limit)": satu item per karakter (poster 48x72, alt kosong, lazy, fallback "No image", nama maks 2 baris, tanpa tautan), 1 kolom di ponsel, 2 kolom dari sm. Keadaan sama dengan kartu Anime (skeleton, kosong, error dengan Retry; 403 tanpa Retry). Profil privat milik orang lain: kartu tidak dirender dan tanpa request.
 

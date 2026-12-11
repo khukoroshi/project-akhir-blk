@@ -19,6 +19,7 @@ import {
 import useProfileFavorites from "../features/profile/useProfileFavorites";
 import ProfileFavorites from "../features/profile/ProfileFavorites";
 import useProfileCharacterFavorites from "../features/profile/useProfileCharacterFavorites";
+import useProfileAnimeList from "../features/profile/useProfileAnimeList";
 
 function Profile() {
   const { username } = useParams();
@@ -39,6 +40,9 @@ function Profile() {
     username,
     canShowFavorites,
   );
+  const lastUpdates = useProfileAnimeList(username, canShowFavorites, {
+    limit: 5,
+  });
 
   // Browser tab title, restored when the page closes.
   useEffect(() => {
@@ -78,7 +82,12 @@ function Profile() {
       >
         {profile.stats ? (
           <div className="space-y-8">
-            <ProfileStats stats={profile.stats} isSelf={profile.isSelf} />
+            <ProfileStats
+              stats={profile.stats}
+              isSelf={profile.isSelf}
+              username={profile.username}
+              lastUpdates={lastUpdates}
+            />
             {canShowFavorites && (
               <ProfileFavorites
                 favorites={favorites}

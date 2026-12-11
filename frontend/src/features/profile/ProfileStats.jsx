@@ -1,8 +1,8 @@
 import AnimeStatsCard from "./AnimeStatsCard";
-import ComingSoonListCard from "./ComingSoonListCard";
+import LastUpdatesCard from "./LastUpdatesCard";
 import ScoreDistribution from "./ScoreDistribution";
 
-function ProfileStats({ stats, isSelf }) {
+function ProfileStats({ stats, isSelf, username, lastUpdates }) {
   return (
     <div className="space-y-8">
       <section aria-labelledby="profile-statistics-heading">
@@ -10,11 +10,13 @@ function ProfileStats({ stats, isSelf }) {
           Statistics
         </h2>
 
-        <div className="mt-3 grid gap-4 xl:grid-cols-2 xl:items-start">
+        {/* No items-start: both cards stretch to the same height at xl. */}
+        <div className="mt-3 grid gap-4 xl:grid-cols-2">
           <AnimeStatsCard stats={stats} isSelf={isSelf} />
-          <ComingSoonListCard
-            headingId="last-updates-heading"
-            title="Last anime updates"
+          <LastUpdatesCard
+            updates={lastUpdates}
+            username={username}
+            isSelf={isSelf}
           />
         </div>
       </section>
