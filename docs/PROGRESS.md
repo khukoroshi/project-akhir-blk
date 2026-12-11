@@ -6,9 +6,9 @@
 
 ## 1. Posisi Saat Ini
 
-- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3.
+- **Phase aktif:** Phase 2 selesai. Fase desain: D0 sampai D5D selesai. L1 selesai (kerangka). F1A dan F1B selesai, D6A, D6B-1, D6B-2, D6B-3, D4B-1, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7.
 - **Sedang dikerjakan:** -
-- **Berikutnya:** D7, D8, L3, Phase 3
+- **Berikutnya:** D8, L3, Phase 3
 
 ## 2. Stack Aktual (sesuai repo)
 
@@ -48,16 +48,17 @@
 
 ## 4. Rencana Berikutnya
 
-Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3.
+Selesai: Phase 0 (keamanan, migrasi, test runner, cookie + CSRF, rate limiter), refactor modules/, Phase 2 (profil dan follow), desain D0 sampai D4, T1 (judul romaji), L1 dan L2 (terjemahan), W1 (Total Rewatches), D5A (modal edit baru), D5B (MyList: tabel gabungan), D5C, D5D, F1A, F1B, D6A, D6B-1, D6B-2, D6B-3, D4B-1, batas displayName 20, D4B-2, D4B-3, F2A, F2B, D6C-1, D6C-2, D6C-3, D7.
 
 Urutan yang tersisa:
 
-1. D7: Login dan Register.
-2. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
-3. L3: pesan 500 generik di produksi.
-4. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
-5. Relations di Detail (tugas kecil, belum dijadwalkan).
-6. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+1. D8: poles (kondisi kosong, error, loading, aksesibilitas, konfirmasi perubahan belum disimpan).
+2. L3: pesan 500 generik di produksi.
+3. Phase 3: posts, comments, likes, upload gambar, avatar dan banner.
+4. Relations di Detail (tugas kecil, belum dijadwalkan).
+5. Laci navigasi: sidebar kiri di header lokasinya di bagian bawah list menu yang ada, tampilkan 3 anime terakhir diperbarui lewat ?limit=3 (tugas FE terpisah, belum dijadwalkan).
+6. Email transaksional: verifikasi email lalu welcome email (modul integrations/mail, penyedia email, domain dengan SPF/DKIM/DMARC; belum dijadwalkan).
+7. Login dengan Google ("Continue with Google"): migrasi identitas, password boleh kosong untuk akun Google, pilih username, penautan akun hanya bila email terverifikasi (belum dijadwalkan; setelah email).
 
 ## 5. Pengingat dan Utang Penting
 
@@ -91,16 +92,9 @@ Urutan yang tersisa:
 - Desain: DESIGN.md (D0), fondasi (D1), kerangka (D2), Home (D3A sampai D3D), Detail (D4, D4b, D4c).
 - Terjemahan: T1 (judul romaji), L1 (frontend), L2 (pesan server).
 - Watchlist: W1 (Total Rewatches, migrasi 006).
-- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list).
+- Desain lanjutan: D5A (modal edit baru), D5B (MyList: tabel gabungan, filter, urut, kartu), D5C (Currently Watching diperkaya), D5D (WatchlistProvider, "In your list" di Detail, hati placeholder), D6B-1 (Profil: kerangka, aksen, status, terjemahan, picker aksen), D6B-2 (Profil: statistik dan distribusi skor), D6B-3 (Profil: favorit anime, Characters placeholder), D4B-1 (Detail: sidebar, Characters, Trailer), D4B-2 (halaman All characters), D4B-3 (modal trailer di Detail), D6C-2 (halaman list publik read-only dan tombol Anime list), D6C-3 (frontend: kartu "Last anime updates"), D7 (frontend: tampilan Login dan Register)..
 - Favorit dan profil, backend: F1A (favorit anime, migrasi 007), D6A (aksen profil migrasi 008, favorit dan list publik), F2A (karakter favorit, migrasi 009), D6C-1 (?limit= di daftar anime publik), batas displayName 20 (di service, bukan Zod). Frontend: F1B (hati berfungsi), F2B (karakter favorit di Detail dan profil).
 
-- **2026-12-10** — D6C-1 (backend: ?limit= pada daftar anime publik)
-  - Selesai: GET /users/:username/anime menerima ?limit= (1-50, 400 "Limit must be a whole number from 1 to 50" untuk 0, 51, negatif, desimal, kosong, teks, atau diulang). Dengan limit: urutan terakhir diperbarui dulu (updated_at DESC, id DESC) dan respons menambah total (jumlah semua entri). Tanpa limit: urutan id DESC dan bentuk respons sama seperti sebelumnya. Semua item menambah updatedAt (ISO 8601). Tanpa migrasi: user_anime.updated_at sudah ada sejak migrasi 001 (ON UPDATE CURRENT_TIMESTAMP).
-  - File diubah: backend/src/modules/users/{users.validator,users.routes,users.controller,users.service}.mjs, backend/src/modules/watchlist/{watchlist.service,watchlist.model}.mjs, backend/tests/profile-lists.test.mjs, API.md
-  - File baru: -
-  - Keputusan baru: urutan "terakhir diperbarui" hanya berlaku saat limit ada, supaya kontrak lama aman; total hanya ada saat limit ada. Query limit tidak strict (parameter asing tetap diabaikan). listAnimeByUser sekarang mengembalikan { data, total }. LIMIT ditulis langsung ke SQL setelah dipastikan bilangan bulat 1-50.
-  - Utang: baris lama dari migrasi 001 punya updated_at = waktu migrasi (sama semua), jadi "terakhir diperbarui" untuk data lama jatuh ke urutan id sampai diubah pengguna. Dengan limit ada satu query COUNT tambahan. updated_at berubah hanya bila nilai kolom benar-benar berubah.
-  - Berikutnya: D6C-2 (kartu "Last anime updates", halaman list publik read-only, tombol "Anime list" pengunjung; sidebar laci bisa memakai ?limit=3 yang sama, tugas FE terpisah), D7, D8, L3, Relations. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
 - **2026-12-11** — D6C-2 (frontend: halaman list publik dan tombol "Anime list")
   - Selesai: halaman read-only /u/:username/list (rute publik): H1 "<nama>'s anime list", tautan "Back to profile", tab status (role="tablist", panah/Home/End, jumlah per status), urut lewat header (lg ke atas) atau select "Sort by" (di bawah lg), tabel dan kartu poster tanpa kontrol edit/hapus/catatan. State: skeleton, 429 (pesan server) dan error umum dengan Retry, 403 tanpa Retry, kosong "No anime in this list yet.". Profil privat milik orang lain: panel privat tanpa request. Tombol "Anime List" di ProfileActions kini tautan nyata (pemilik ke /myList, lainnya ke halaman publik).
   - File diubah: frontend/src/App.jsx, frontend/src/features/profile/{profileApi.js,ProfileActions.jsx}, frontend/src/features/watchlist/MyListTable.jsx (hanya `export` pada SortHeader), docs/DESIGN.md
@@ -117,3 +111,11 @@ Urutan yang tersisa:
   - Keputusan baru: tidak ada perubahan hook, profileApi, backend, API.md, atau library. Kartu memakai bentuk anim\_\* dari publicAnimeAdapter. Tanggal lewat formatIsoDate karena updatedAt berupa string ISO. xl:items-start dihapus dari grid statistik supaya kedua kartu sama tinggi di xl (kartu Anime stats mendapat ruang kosong di bawah).
   - Utang: LastUpdatesCard menduplikasi pola skeleton/error/kosong kartu favorit (D8, sudah tercatat). Konstanta LIMIT = 5 ada di LastUpdatesCard dan Profile.jsx, jaga tetap sama. Data lama migrasi 001 punya updatedAt sama, jadi urutannya jatuh ke id sampai diubah pengguna (bukan bug). Profil memuat daftar ini hanya saat dibuka (tidak ikut berubah bila MyList diubah di tab lain).
   - Berikutnya: D7 (Login dan Register), D8 (poles), L3 (pesan 500 generik), Relations di Detail. Sidebar laci ?limit=3 tetap tugas FE terpisah. Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.
+- **2026-12-11** — D7 (frontend: tampilan Login dan Register)
+  - Selesai: halaman /login dan /register memakai AuthCard (Card, token warna, max-w-sm, ponsel dulu), H1 "Log in" / "Create account", tautan silang. Form noValidate dengan validasi klien sesuai API.md (nama: regex dan 3-50; email: format, maks 100; password baru: 8-72, huruf dan angka; login: email valid dan password terisi). Kolom "Confirm password" hanya di klien (tidak dikirim). Tombol lihat/sembunyikan password di semua kolom password (aria-label, aria-pressed). Teks bantu aturan nama dan password terhubung lewat aria-describedby. Error per kolom (aria-invalid), fokus ke kolom pertama yang salah, error server di region role="alert", tombol "Logging in..." / "Creating account...", atribut autocomplete (email, new-password, current-password; username). Perilaku lama dipertahankan: login ke state.from (path internal) atau "/", register ke /login tanpa auto-login, pengguna yang sudah login tidak dialihkan.
+  - File diubah: frontend/src/components/features/auth/{LoginForm,RegisterForm}.jsx, frontend/src/components/common/icons.jsx (Eye, EyeOff), docs/DESIGN.md
+  - File baru: frontend/src/components/features/auth/{AuthCard.jsx,PasswordInput.jsx,authValidation.js}
+  - File dihapus: -
+  - Keputusan baru: pesan server (400/409/429) tampil apa adanya di region role="alert"; pesan duplikat register tidak dipetakan ke kolom karena frontend tidak boleh membandingkan teks pesan. Login tidak menambah aturan panjang password (tidak terdokumentasi). Ruang untuk pemisah dan tombol "Continue with Google" disiapkan sebagai anak AuthCard di bawah form, belum dirender. Tanpa perubahan backend, API.md, migrasi, atau library.
+  - Utang: API.md tidak menyebut kode 409 untuk register (duplikat tampil sebagai 400); perlu diluruskan. Aturan regex nama, maks email 100, dan batas 72 password diduplikasi di authValidation.js dan validator server, jaga tetap sama. Halaman auth tidak punya Header/Footer (tanpa MainLayout) dan tidak mengalihkan pengguna yang sudah login. Posisi tombol mata di PasswordInput memakai offset tetap (top-[1.75rem]) yang bergantung tinggi label; tinjau di D8.
+  - Berikutnya: D8 (poles), L3 (pesan 500 generik), Relations di Detail, laci navigasi (?limit=3, tugas FE terpisah). Pengingat tetap: DROP manual animes_legacy pada atau setelah 2026-12-16, setelah backup.

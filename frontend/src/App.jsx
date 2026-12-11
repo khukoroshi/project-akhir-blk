@@ -8,8 +8,8 @@ import MyList from "./pages/MyList";
 import AnimeDetail from "./pages/AnimeDetail";
 import AnimeCharactersPage from "./pages/AnimeCharactersPage";
 
-import LoginForm from "./components/features/aunt/LoginForm";
-import RegisterForm from "./components/features/aunt/RegisterForm";
+import LoginForm from "./components/features/auth/LoginForm";
+import RegisterForm from "./components/features/auth/RegisterForm";
 
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import Profile from "./pages/Profile";

@@ -127,7 +127,7 @@ Teks putih di atas isi terang bernilai minimal 5,0:1; teks gelap di atas isi gel
 | D6C-2 | halaman list publik read-only (/u/:username/list) dan tombol "Anime list" (ganti ComingSoonButton). | selesai                                  |
 | D6C-3 | kartu "Last anime updates" (5 entri, ?limit=5) di profil, ganti ComingSoonListCard.                 | selesai                                  |
 | F2    | Karakter favorit (maks 20): F2A backend, F2B frontend                                               | selesai                                  |
-| D7    | Login dan Register                                                                                  | belum                                    |
+| D7    | Login dan Register                                                                                  | selesai                                  |
 | D8    | Poles: kondisi kosong, error, loading, aksesibilitas                                                | belum                                    |
 | T1    | Judul romaji di server (skrip catalog:refresh)                                                      | selesai                                  |
 | L1    | Terjemahan frontend: header, laci, footer, tema, Modal, halaman galat                               | selesai (kerangka; MainLayout menyusul). |
@@ -209,3 +209,12 @@ Satu elemen banner di DOM; posisi elemen diatur CSS grid (bukan duplikasi hidden
 - Tab status (All + 4 status, jumlah di label; role="tablist", panah/Home/End) dan urut memakai parameter URL yang sama dengan MyList (?status, ?sort, ?dir lewat useMyListView). Dari lg: tabel (PublicListTable); di bawah lg: kartu poster (PublicListCard) dan select "Sort by".
 - Data lewat GET /users/:username/anime tanpa limit; PublicAnime diubah ke bentuk anim\_\* oleh publicAnimeAdapter. Judul = `title` dari server (sudah romaji).
 - State: skeleton, 429 (pesan server) dan error umum dengan Retry, 403 tanpa Retry, kosong "No anime in this list yet.". Profil privat milik orang lain: panel privat tanpa request.
+
+## 16. Halaman Login dan Register (D7)
+
+- Rute publik `/login` dan `/register`, halaman penuh tanpa MainLayout: `AuthCard` (Card, max-w-sm, dipusatkan, H1) dengan tautan silang di bawah. Komponen di `components/features/auth/` (AuthCard, PasswordInput, authValidation.js).
+- Form `noValidate`; validasi klien hanya aturan yang terdokumentasi di API.md (name regex, email maks 100, password 8-72 dengan huruf dan angka). "Confirm password" hanya di klien dan tidak dikirim.
+- Error per kolom lewat Input (aria-invalid, aria-describedby); fokus pindah ke kolom pertama yang salah. Error server (400/409/429) tampil apa adanya di region role="alert" di atas form. Pesan duplikat register tidak dipetakan ke kolom (frontend tidak boleh membandingkan teks pesan).
+- PasswordInput: tombol mata (type="button", aria-label "Show/Hide password", aria-pressed).
+- Ruang untuk "Continue with Google" nanti: pemisah dan tombol masuk sebagai anak AuthCard di bawah form. Belum dirender.
+- Perilaku lama tidak berubah: login ke `state.from` (path internal) atau `/`, register ke `/login`, pengguna yang sudah login tidak dialihkan.

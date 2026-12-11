@@ -32,4 +32,6 @@ export {
   ArrowDown,
   Repeat,
   StickyNote,
+  Eye,
+  EyeOff,
 } from "lucide-react";
